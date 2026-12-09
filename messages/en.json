@@ -1,0 +1,30 @@
+{
+  "common": {
+    "platformName": "Clinic Platform",
+    "switchLanguageTo": "العربية",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Automatic",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "Check the address and try again."
+  },
+  "marketing": {
+    "title": "A booking platform for clinics",
+    "comingSoon": "The full page is coming soon."
+  },
+  "admin": {
+    "title": "Platform console",
+    "comingSoon": "Sign-in is coming soon."
+  },
+  "staff": {
+    "title": "Clinic dashboard",
+    "comingSoon": "Sign-in is coming soon."
+  },
+  "clinic": {
+    "welcome": "Welcome to {name}",
+    "comingSoon": "Online booking is coming soon.",
+    "unavailableTitle": "This website is temporarily unavailable",
+    "unavailableBody": "Please try again later."
+  }
+}

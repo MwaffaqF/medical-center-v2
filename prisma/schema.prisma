@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ClinicStatus {
+  active
+  suspended
+}
+
+/// A clinic on the platform. Its `slug` is its address: {slug}.ROOT_DOMAIN, or /_c/{slug} in preview mode.
+model Clinic {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  status        ClinicStatus @default(active)
+  nameAr        String
+  nameEn        String?
+  /// "ar" or "en": the website language for visitors with no remembered choice.
+  defaultLocale String       @default("ar")
+  timeZone      String       @default("Asia/Damascus")
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
