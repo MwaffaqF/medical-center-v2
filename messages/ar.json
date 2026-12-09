@@ -1,0 +1,30 @@
+{
+  "common": {
+    "platformName": "منصة العيادات",
+    "switchLanguageTo": "English",
+    "theme": "المظهر",
+    "themeLight": "فاتح",
+    "themeDark": "داكن",
+    "themeSystem": "تلقائي",
+    "notFoundTitle": "الصفحة غير موجودة",
+    "notFoundBody": "تحقق من العنوان وحاول مجدداً."
+  },
+  "marketing": {
+    "title": "منصة حجز للعيادات",
+    "comingSoon": "الصفحة الكاملة قادمة قريباً."
+  },
+  "admin": {
+    "title": "لوحة المنصة",
+    "comingSoon": "تسجيل الدخول قادم قريباً."
+  },
+  "staff": {
+    "title": "لوحة العيادة",
+    "comingSoon": "تسجيل الدخول قادم قريباً."
+  },
+  "clinic": {
+    "welcome": "أهلاً بكم في {name}",
+    "comingSoon": "الحجز عبر الإنترنت قادم قريباً.",
+    "unavailableTitle": "الموقع غير متاح مؤقتاً",
+    "unavailableBody": "يرجى المحاولة لاحقاً."
+  }
+}

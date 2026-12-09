@@ -1,0 +1,43 @@
+import "server-only";
+import { z } from "zod";
+
+const optional = (value: unknown) => (value === "" ? undefined : value);
+
+const envSchema = z
+  .object({
+    DATABASE_URL: z.string().min(1),
+    ROOT_DOMAIN: z.string().min(1),
+    AUDIT_SALT: z.string().min(16),
+    // Reverse proxies in front of the app that append to X-Forwarded-For (0 = none, e.g. local dev).
+    // Required in production: a wrong default would make the client IP spoofable. Vercel: 1.
+    TRUSTED_PROXY_HOPS: z.preprocess(optional, z.coerce.number().int().min(0).optional()),
+    // Single-host mode: sections live under /_admin, /_staff and /_c/{clinic} on ROOT_DOMAIN.
+    PREVIEW_PATH_ROUTING: z.preprocess(
+      optional,
+      z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    ),
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  })
+  .superRefine((value, ctx) => {
+    if (value.NODE_ENV === "production" && value.TRUSTED_PROXY_HOPS === undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["TRUSTED_PROXY_HOPS"],
+        message: "required in production (number of trusted reverse proxies, 0 if none)",
+      });
+    }
+  })
+  .transform((value) => ({ ...value, TRUSTED_PROXY_HOPS: value.TRUSTED_PROXY_HOPS ?? 0 }));
+
+export type Env = z.output<typeof envSchema>;
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const details = result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
+    throw new Error(`Invalid environment: ${details}`);
+  }
+  return result.data;
+}
+
+export const env = parseEnv(process.env);

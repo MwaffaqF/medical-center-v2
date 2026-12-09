@@ -1,0 +1,41 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { assertTestDatabaseUrl } from "../../setup/test-db-url";
+
+/**
+ * Section origins for the mode under test: subdomains (playwright.config.ts) or one host with
+ * path prefixes (playwright.preview.config.ts sets PREVIEW_PATH_ROUTING=true, ROOT_DOMAIN=localhost:3000).
+ */
+export const PREVIEW = process.env.PREVIEW_PATH_ROUTING === "true";
+const ROOT_DOMAIN = process.env.ROOT_DOMAIN!;
+export const ROOT = `http://${ROOT_DOMAIN}`;
+export const STAFF = PREVIEW ? `${ROOT}/_staff` : `http://staff.${ROOT_DOMAIN}`;
+export const ADMIN = PREVIEW ? `${ROOT}/_admin` : `http://admin.${ROOT_DOMAIN}`;
+/** Origin + prefix of a clinic website (no trailing slash). */
+export const clinicSite = (slug: string) => (PREVIEW ? `${ROOT}/_c/${slug}` : `http://${slug}.${ROOT_DOMAIN}`);
+
+const CLI = path.join(__dirname, "fixture-cli.ts");
+
+/** Runs a fixture command in a child process against the test database. */
+function runFixture<T>(command: string, args: Record<string, string>): T {
+  const url = assertTestDatabaseUrl(process.env.DATABASE_URL);
+  const out = execFileSync("npx", ["tsx", "--conditions=react-server", CLI, command, JSON.stringify(args)], {
+    env: { ...process.env, DATABASE_URL: url },
+    encoding: "utf8",
+  });
+  const lines = out.trim().split("\n");
+  return JSON.parse(lines[lines.length - 1]) as T;
+}
+
+export type TestClinic = { slug: string; nameAr: string; nameEn: string };
+
+/** A fresh clinic with a unique address. */
+export function createClinic(opts: { defaultLocale?: "ar" | "en" } = {}): TestClinic {
+  const tag = randomUUID().slice(0, 8);
+  const clinic = { slug: `clinic-${tag}`, nameAr: `عيادة ${tag}`, nameEn: `Clinic ${tag}` };
+  runFixture("clinic", { ...clinic, defaultLocale: opts.defaultLocale ?? "ar" });
+  return clinic;
+}
+
+export const suspendClinic = (slug: string) => runFixture("suspend", { slug });
