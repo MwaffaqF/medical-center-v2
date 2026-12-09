@@ -1,7 +1,7 @@
 # Medical Center v2: platform design
 
 Date: 2026-12-09
-Status: **Awaiting owner approval.** No app code is written until this document is approved.
+Status: **Awaiting owner approval.** Questions 1, 2, 4 and 5 answered on 2026-12-09; question 3 (platform name) is still open. No app code is written until this document is approved.
 
 Sources:
 - [`docs/BRIEF.md`](../BRIEF.md): the owner's brief for v2.
@@ -163,8 +163,8 @@ Every table has `id` (cuid), `createdAt` and `updatedAt`. Bilingual text uses pa
 
 | Table | Fields |
 |---|---|
-| `User` | email (unique), name, password hash, `platformRole` (`none` / `support` / `admin`; see Q1), `mustChangePassword`, TOTP secret (encrypted), `totpEnabledAt`, `isActive`, `lastLoginAt`, preferred locale and theme |
-| `Session` | id = SHA-256 of the token; `userId`; `section` (`admin` / `staff`); `expiresAt` (sliding); user agent; `mfaVerifiedAt`; `supportClinicId` (only when Q1 = full support access) |
+| `User` | email (unique), name, password hash, `platformRole` (`none` / `admin`), `mustChangePassword`, TOTP secret (encrypted), `totpEnabledAt`, `isActive`, `lastLoginAt`, preferred locale and theme |
+| `Session` | id = SHA-256 of the token; `userId`; `section` (`admin` / `staff`); `expiresAt` (sliding); user agent; `mfaVerifiedAt`; `supportClinicId` (set while the super admin is inside a clinic in support mode) |
 | `Clinic` | address slug (unique), `status` (`active` / `suspended`), names, slogan, about, contact phone, WhatsApp number, address, map link, opening hours, time zone (default `Asia/Damascus`), country code (default `SY`), currency code, default language, booking rules (`slotStepMinutes` 10, `minLeadMinutes` 120, `maxAdvanceDays` 30), branding (primary and secondary colours, logo, dark logo, cover, show-name flag), website numbers (years, patients), privacy text |
 | `Currency` | ISO code, names, symbol, decimal places, enabled. Admin-managed reference data; seeded with SYP first, then USD. |
 | `RateLimit` | key, count, window start. Shared by every Vercel instance. |
@@ -214,11 +214,10 @@ The second patient sees v1's message: "This time was just taken, please choose a
 
 | Role | Where | Can do |
 |---|---|---|
-| **Super admin** (platform `admin`) | console | everything across clinics: create, suspend and reactivate clinics, create a clinic's first manager, manage staff, reset staff passwords, support access (Q1), audit log |
-| **Support** (platform `support`), optional | console | read-only console and read-only support view. Only if the owner wants it (Q1). |
+| **Super admin** (platform `admin`) | console | everything across clinics: create, suspend and reactivate clinics, create a clinic's first manager, manage staff, reset staff passwords, **support mode with full rights inside any clinic** (§6.3), audit log |
 | **Manager** | one clinic | everything in the dashboard: settings, branding, specialties, doctors, prices, staff, reports, merging patients |
 | **Receptionist** | one clinic | appointments, requests, patients, availability, payments, WhatsApp |
-| **Doctor** | one clinic | read-only list of their own appointments |
+| **Doctor** | one clinic | read-only list of their own appointments. **Not in the first version** (owner's answer): doctors exist as profiles only; their sign-in comes later. |
 | **Patient** | no account | browse the website, book, send requests |
 
 v1's permissions matrix (spec §4) applies unchanged.
@@ -232,7 +231,7 @@ Ported from Matjari's `server/auth/*`.
 - **Session token.** The session is a random token in an HTTP-only, host-only cookie, with one cookie per section: `mc_session_admin` and `mc_session_staff`. The database keeps only the token's SHA-256. Sessions slide (12 hours of inactivity for staff, as in v1).
 - **Guards.** Every page and server action calls a guard:
   - `requireUser(section)`;
-  - `requirePlatformRole("admin" | "support")`, which returns 404 to everyone else;
+  - `requirePlatformRole("admin")`, which returns 404 to everyone else;
   - `requireClinicAccess({ roles })`, which returns the member, the clinic and `scopedDb(clinicId)`.
 
   A unit test walks every page file and fails if one has no guard.
@@ -242,13 +241,26 @@ Ported from Matjari's `server/auth/*`.
   - A session is not valid in the console until the code is verified.
 - **Temporary passwords.** Every password set by someone else (a new account or a reset) must be changed at the next sign-in.
 - **Password resets.**
-  - Support and admin can reset **clinic staff** passwords only, never an admin's. This repeats a security fix from Matjari.
+  - The super admin can reset **clinic staff** passwords only, never another admin's (a password reset can never be used to take over an admin account). This repeats a security fix from Matjari.
   - A manager can reset passwords for receptionists and doctors in their own clinic.
 - **Suspended clinic.**
   - Its staff cannot use the dashboard. They see a notice.
   - Its website shows a neutral "temporarily unavailable" page.
 
-### 6.3 Abuse limits (in the database)
+### 6.3 Support mode (owner's answer: full rights)
+
+- From the console, the super admin can **open any clinic's dashboard with full rights**, as in the v1 spec.
+- This needs a fresh 2FA-verified console session.
+- While support mode is on:
+  - a coloured banner shows on every page with the clinic's name and an "Exit support mode" button;
+  - every action is written to the audit log with `isSupportAction = true`.
+- Entering and leaving support mode are logged too.
+- Support mode ends after 1 hour, or when the super admin signs out of the console.
+- The console's **Activity** page lists support-mode history per clinic.
+- The clinic's agreement and privacy notice must say that the platform can access data for support (v1 spec §11.13).
+- There is no separate "support" helper role for now. It can be added later as a read-only role.
+
+### 6.4 Abuse limits (in the database)
 
 Limits are counted in the `RateLimit` table, not in memory. Memory is not shared between Vercel instances, which is a known gap in Matjari.
 
@@ -259,7 +271,7 @@ Limits are counted in the `RateLimit` table, not in memory. Memory is not shared
   - **Cloudflare Turnstile**, which is free and works on Vercel. It is required only when its keys are set, so the test site works before they exist.
 - **Client IP:** the app trusts exactly `TRUSTED_PROXY_HOPS=1` hop of `X-Forwarded-For`.
 
-### 6.4 Audit log
+### 6.5 Audit log
 
 - **Every write is audited**, through one `audit()` helper called by the services. Each entry records the actor, clinic, action, target, before and after values, and the IP address hashed with `AUDIT_SALT`.
 - Sign-ins, password changes and resets, and support access are logged too.
@@ -301,7 +313,8 @@ Ported from Matjari's `lib/client-resize`, `server/images/process.ts` and `serve
 The clinic website keeps v1's **"porcelain"** look:
 
 - **Type and space:** minimal and luxurious, with generous space, thin lines, and Readex Pro for Arabic and Latin.
-- **Doctor portraits are round.** The owner prefers them to arches. The arch can stay as the hero slider frame (Q4).
+- **Doctor portraits are round.** The owner prefers them to arches.
+- **The hero photo slider keeps v1's arch frame** (owner's answer).
 - **Motion:** purposeful and light. It includes:
   - the hero photo slider and counting numbers;
   - swipeable doctors and gentle reveals while scrolling;
@@ -418,7 +431,7 @@ Each plan is written as `docs/plans/<date>-plan-N-<name>.md` and split into slic
 
 1. **Foundation.** Repository setup; the four sections in both address modes; Postgres and Prisma; the isolation layer with its tests; staff sign-in, sessions and guards; super admin 2FA; forced password change; audit log; database rate limits; Arabic and English; light and dark; the Vercel build script; demo seed; the marketing page.
 2. **Clinics and configuration.**
-   - Console: create, suspend and reactivate clinics; a clinic's first manager; staff; password resets; support access.
+   - Console: create, suspend and reactivate clinics; a clinic's first manager; staff; password resets; support mode (full rights, banner, every action logged).
    - Clinic settings and branding.
    - Specialties, doctors (photos), booking types and prices.
    - WhatsApp templates.
@@ -432,9 +445,11 @@ Each plan is written as `docs/plans/<date>-plan-N-<name>.md` and split into slic
    - Today screen and calendar (doctors as columns).
    - Appointment panel: every status action, reschedule, re-visit flag, WhatsApp templates and history.
    - New appointment with override; requests inbox; patients with matching and merge.
-   - Notifications and web push; doctor read-only view.
+   - Notifications and web push.
 6. **Cash and reports.** Payments; daily cash report with day closing; appointments summary; CSV export. These are v1's unfinished M5.
 7. **Pilot.** Production setup; real clinic data; custom domain and subdomains; staff training; go-live checklist (new secrets, Turnstile on, the Vercel plan question, the legal check from v1 §17).
+
+**Later (after the pilot):** doctor sign-in with a read-only view of their own appointments.
 
 v1's "offline mode and printable daily list" (spec §19.3) fits into Plan 5 or 6. Its place will be decided with the owner then.
 
@@ -454,16 +469,20 @@ These were not in the brief. They are sensible defaults and can be changed.
 8. **Turnstile is required only when its keys are set.** Plan 7 turns it on for production.
 9. **The demo clinic is seeded only when `SEED_DEMO=true`**, so a real production database never gets demo data by accident.
 
-## 16. Open questions for the owner
+## 16. Owner's answers and open questions
 
-- **Q1. Super admin support access.**
-  - (a) **Full rights inside a clinic**, as in the v1 spec, with a banner and every action logged as support; or
-  - (b) **read-only "view as manager"**, as in Matjari. Changes are then made by the clinic's own manager, or through the console's own actions such as password reset and suspend.
+Answered on 2026-12-09:
 
-  Also: do you want a separate read-only **support** role for a future helper?
-- **Q2. How do clinics join?**
-  - (a) **the super admin creates every clinic** and its first manager, as in the v1 spec; or
-  - (b) clinics **sign up themselves** and wait for approval, as Matjari stores do.
-- **Q3. Platform name and marketing page.** What is the platform called (Arabic and English)? Is there a logo or colour preference for the platform itself (separate from each clinic's brand)? What should the marketing page say: just "for clinics, contact us", or a fuller page with features and a WhatsApp contact button?
-- **Q4. Hero slider shape.** v1's website frames the hero photos in an arch. Keep the arch there (with round doctor portraits), or use a simpler rounded rectangle everywhere?
-- **Q5. Doctor sign-in.** Should doctors get their read-only login from the start (Plan 5), or later?
+- **Q1. Super admin support access: full rights inside a clinic,** as in the v1 spec, with a banner and every action logged (§6.3). No separate support role for now.
+- **Q2. How clinics join: the super admin creates every clinic** and its first manager. There is no self sign-up for clinics.
+- **Q4. Hero slider: keep the arch frame,** with round doctor portraits.
+- **Q5. Doctor sign-in: later,** not in the first version.
+
+Still open:
+
+- **Q3. Platform name and marketing page.**
+  - What is the platform called, in Arabic and English?
+  - Is there a logo or colour preference for the platform itself, separate from each clinic's brand?
+  - Should the marketing page be a simple "for clinics, contact us" page, or a fuller page with features and a WhatsApp contact button?
+
+  Until this is answered, the code uses a placeholder name, kept in one config value and the message files, so renaming later is a one-line change.
