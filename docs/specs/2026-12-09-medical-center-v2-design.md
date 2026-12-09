@@ -1,7 +1,7 @@
 # Medical Center v2: platform design
 
 Date: 2026-12-09
-Status: **Awaiting owner approval.** Questions 1, 2, 4 and 5 answered on 2026-12-09; question 3 (platform name) is still open. No app code is written until this document is approved.
+Status: **Awaiting owner approval.** All open questions answered on 2026-12-09; the platform's name, logo and colours are to come later (§16). No app code is written until this document is approved.
 
 Sources:
 - [`docs/BRIEF.md`](../BRIEF.md): the owner's brief for v2.
@@ -429,7 +429,7 @@ Ported from Matjari's `scripts/vercel-build.mjs` and `docs/deploy-vercel.md`.
 
 Each plan is written as `docs/plans/<date>-plan-N-<name>.md` and split into slices. Each slice is one pull request.
 
-1. **Foundation.** Repository setup; the four sections in both address modes; Postgres and Prisma; the isolation layer with its tests; staff sign-in, sessions and guards; super admin 2FA; forced password change; audit log; database rate limits; Arabic and English; light and dark; the Vercel build script; demo seed; the marketing page.
+1. **Foundation.** Repository setup; the four sections in both address modes; Postgres and Prisma; the isolation layer with its tests; staff sign-in, sessions and guards; super admin 2FA; forced password change; audit log; database rate limits; Arabic and English; light and dark; the Vercel build script; demo seed; the full marketing page (§16, Q3).
 2. **Clinics and configuration.**
    - Console: create, suspend and reactivate clinics; a clinic's first manager; staff; password resets; support mode (full rights, banner, every action logged).
    - Clinic settings and branding.
@@ -469,7 +469,7 @@ These were not in the brief. They are sensible defaults and can be changed.
 8. **Turnstile is required only when its keys are set.** Plan 7 turns it on for production.
 9. **The demo clinic is seeded only when `SEED_DEMO=true`**, so a real production database never gets demo data by accident.
 
-## 16. Owner's answers and open questions
+## 16. Owner's answers
 
 Answered on 2026-12-09:
 
@@ -478,11 +478,21 @@ Answered on 2026-12-09:
 - **Q4. Hero slider: keep the arch frame,** with round doctor portraits.
 - **Q5. Doctor sign-in: later,** not in the first version.
 
-Still open:
+- **Q3. The platform itself:**
+  - **Name, logo and colours: not decided yet.** Until they are, the platform uses:
+    - a temporary name, "Clinic Platform" / "منصة العيادات";
+    - a plain text logo;
+    - the neutral porcelain palette with one calm accent colour.
 
-- **Q3. Platform name and marketing page.**
-  - What is the platform called, in Arabic and English?
-  - Is there a logo or colour preference for the platform itself, separate from each clinic's brand?
-  - Should the marketing page be a simple "for clinics, contact us" page, or a fuller page with features and a WhatsApp contact button?
+    The name lives in one config value plus the message files, and the colours in one set of theme tokens. Changing them later is a small change in one place.
+  - **Marketing page: a full page listing the features.** It is built in Plan 1, in Arabic and English, light and dark, on phones first. Its sections:
+    1. A headline, a short pitch and a WhatsApp contact button.
+    2. "What a clinic gets": its own website, online booking, the reception dashboard, notifications, branding, Arabic and English.
+    3. How booking works for patients, in three steps.
+    4. Features for reception and managers: Today screen, calendar, requests, patients, WhatsApp messages, and cash reports when Plan 6 lands.
+    5. Trust points: each clinic's data is kept separate, no medical records are stored, and it works on phones and slow connections.
+    6. A link to see the demo clinic (DentaLine).
+    7. Frequently asked questions.
+    8. A closing contact call to action.
 
-  Until this is answered, the code uses a placeholder name, kept in one config value and the message files, so renaming later is a one-line change.
+    The WhatsApp contact number is a platform setting the super admin can edit. The page stays out of search engines until the name is chosen.
