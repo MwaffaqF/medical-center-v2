@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, PATH_LOCALE_HEADER } from "@/i18n/locales";
 import { isInternalPath, requestHost, resolveSection, routingOptions } from "@/server/routing/resolve-section";
+import { authSectionOf, sessionCookieName, sessionCookieRefresh } from "@/server/auth/session-cookie-policy";
 import { env } from "@/server/env";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
@@ -31,6 +32,18 @@ export function proxy(request: NextRequest) {
   if (pathLocale && request.cookies.get(LOCALE_COOKIE)?.value !== pathLocale) {
     response.cookies.set(LOCALE_COOKIE, pathLocale, { path: "/", maxAge: YEAR_SECONDS, sameSite: "lax" });
   }
+  // Keep the section's sign-in cookie in step with the sliding session (the database row decides).
+  const authSection = authSectionOf(resolved.section);
+  const refresh = authSection
+    ? sessionCookieRefresh({
+        method: request.method,
+        section: authSection,
+        token: request.cookies.get(sessionCookieName(authSection))?.value,
+        now: Date.now(),
+        secure: env.NODE_ENV === "production",
+      })
+    : null;
+  if (refresh) response.cookies.set(refresh.name, refresh.value, refresh.options);
   return response;
 }
 

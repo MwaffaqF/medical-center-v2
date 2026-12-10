@@ -26,6 +26,23 @@ async function main(): Promise<unknown> {
         await unscopedDb.clinic.update({ where: { slug: args.slug }, data: { status: "suspended" } });
         return { ok: true };
       }
+      case "user": {
+        const { hashPassword } = await import("@/server/auth/password");
+        const user = await unscopedDb.user.create({
+          data: {
+            email: args.email,
+            name: args.name,
+            passwordHash: await hashPassword(args.password),
+            platformRole: args.platformRole === "admin" ? "admin" : "none",
+            mustChangePassword: args.mustChangePassword === "true",
+          },
+        });
+        for (const slug of (args.clinics ?? "").split(",").filter(Boolean)) {
+          const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug } });
+          await unscopedDb.clinicMember.create({ data: { userId: user.id, clinicId: clinic.id, role: (args.role as "manager" | "receptionist") ?? "manager" } });
+        }
+        return { id: user.id };
+      }
       default:
         throw new Error(`unknown fixture command: ${command}`);
     }

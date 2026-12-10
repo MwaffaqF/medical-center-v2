@@ -7,7 +7,8 @@
     "themeDark": "داكن",
     "themeSystem": "تلقائي",
     "notFoundTitle": "الصفحة غير موجودة",
-    "notFoundBody": "تحقق من العنوان وحاول مجدداً."
+    "notFoundBody": "تحقق من العنوان وحاول مجدداً.",
+    "signOut": "تسجيل الخروج"
   },
   "marketing": {
     "title": "منصة حجز للعيادات",
@@ -15,16 +16,53 @@
   },
   "admin": {
     "title": "لوحة المنصة",
-    "comingSoon": "تسجيل الدخول قادم قريباً."
+    "signedInAs": "أنت مسجّل الدخول باسم {name}.",
+    "homeBody": "أدوات إدارة العيادات قادمة في التحديثات التالية."
   },
   "staff": {
     "title": "لوحة العيادة",
-    "comingSoon": "تسجيل الدخول قادم قريباً."
+    "welcome": "أهلاً {name}",
+    "roleIn": "{role} في {clinic}",
+    "role": {
+      "manager": "مدير",
+      "receptionist": "موظف استقبال",
+      "doctor": "طبيب"
+    },
+    "homeBody": "المواعيد والمرضى قادمون في التحديثات التالية.",
+    "switchClinic": "العيادة",
+    "switchClinicSubmit": "انتقال",
+    "suspendedTitle": "لوحة {clinic} غير متاحة",
+    "suspendedBody": "حساب العيادة موقوف حالياً. تواصل مع إدارة المنصة للمساعدة.",
+    "noClinicTitle": "لست عضواً في أي عيادة",
+    "noClinicBody": "اطلب من مدير العيادة أو من إدارة المنصة إضافتك.",
+    "otherClinics": "عياداتك الأخرى"
   },
   "clinic": {
     "welcome": "أهلاً بكم في {name}",
     "comingSoon": "الحجز عبر الإنترنت قادم قريباً.",
     "unavailableTitle": "الموقع غير متاح مؤقتاً",
     "unavailableBody": "يرجى المحاولة لاحقاً."
+  },
+  "auth": {
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signInSubmit": "تسجيل الدخول",
+    "adminSignInTitle": "دخول لوحة المنصة",
+    "staffSignInTitle": "دخول لوحة العيادة",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "passwordHint": "{min} أحرف على الأقل.",
+    "changePasswordTitle": "تغيير كلمة المرور",
+    "changePasswordForced": "هذه كلمة مرور مؤقتة. اختر كلمة مرور جديدة لتتابع.",
+    "changePasswordSubmit": "حفظ كلمة المرور"
+  },
+  "errors": {
+    "invalid_input": "تحقق من الحقول وحاول مجدداً.",
+    "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "rate_limited": "محاولات كثيرة. انتظر ربع ساعة ثم حاول مجدداً.",
+    "weak_password": "كلمة المرور قصيرة جداً.",
+    "same_password": "اختر كلمة مرور مختلفة عن الحالية.",
+    "forbidden": "لا تملك صلاحية لهذا الإجراء.",
+    "unknown": "حدث خطأ غير متوقع. حاول مجدداً."
   }
 }

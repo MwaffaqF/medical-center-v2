@@ -30,13 +30,15 @@ test("the theme switch turns dark mode on and off", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
 
-test("the console and the clinic dashboard are reachable and hidden from search engines", async ({ page }) => {
+test("the console and the clinic dashboard ask for sign-in and are hidden from search engines", async ({ page }) => {
   await page.goto(ADMIN);
-  await expect(page.getByRole("heading", { name: "لوحة المنصة" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "دخول لوحة المنصة" })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   await page.goto(STAFF);
-  await expect(page.getByRole("heading", { name: "لوحة العيادة" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "دخول لوحة العيادة" })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
