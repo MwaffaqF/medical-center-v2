@@ -29,6 +29,7 @@ model Clinic {
   specialties Specialty[]
   doctors     Doctor[]
   doctorLinks DoctorSpecialty[]
+  auditLogs   AuditLog[]
 }
 
 enum PlatformRole {
@@ -51,6 +52,8 @@ model User {
   updatedAt          DateTime     @updatedAt
 
   memberships ClinicMember[]
+  sessions    Session[]
+  auditLogs   AuditLog[]
 }
 
 enum MemberRole {
@@ -135,4 +138,55 @@ model DoctorSpecialty {
   @@id([doctorId, specialtyId])
   @@index([clinicId])
   @@index([specialtyId])
+}
+
+/// The two parts of the site with their own sign-in.
+enum AuthSection {
+  admin
+  staff
+}
+
+/// A signed-in browser. `id` is the SHA-256 of the cookie token; the token itself is never stored.
+model Session {
+  id        String      @id
+  userId    String
+  section   AuthSection
+  expiresAt DateTime
+  userAgent String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Abuse-limit counters, shared by every server instance.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
+
+/// Who did what, and when. IP addresses are stored only as a salted hash.
+model AuditLog {
+  id              String   @id @default(cuid())
+  actorId         String?
+  clinicId        String?
+  action          String
+  targetType      String
+  targetId        String?
+  before          Json?
+  after           Json?
+  ipHash          String?
+  isSupportAction Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  actor  User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, createdAt])
+  @@index([actorId])
+  @@index([createdAt])
 }

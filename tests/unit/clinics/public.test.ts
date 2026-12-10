@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { truncateAll } from "@/tests/setup/db";
 import { unscopedDb } from "@/server/db/client";
 import { findClinicBySlug, localized } from "@/server/clinics/public";
-import { DEMO_CLINIC, seed } from "@/prisma/seed";
+import { DEMO_CLINIC, DEMO_STAFF, seed } from "@/prisma/seed";
+import { verifyPassword } from "@/server/auth/password";
 
 beforeEach(truncateAll);
 
@@ -48,4 +49,33 @@ describe("seed", () => {
     expect(clinics).toHaveLength(1);
     expect(clinics[0]).toMatchObject({ slug: DEMO_CLINIC.slug, nameEn: DEMO_CLINIC.nameEn });
   });
+
+  it("creates the super admin once, with a temporary password, and never overwrites it", async () => {
+    await seed(unscopedDb, { SEED_ADMIN_EMAIL: " Owner@Example.test ", SEED_ADMIN_PASSWORD: "first-temporary-pass" });
+    const admin = await unscopedDb.user.findUniqueOrThrow({ where: { email: "owner@example.test" } });
+    expect(admin).toMatchObject({ platformRole: "admin", mustChangePassword: true });
+    expect(await verifyPassword(admin.passwordHash, "first-temporary-pass")).toBe(true);
+    await seed(unscopedDb, { SEED_ADMIN_EMAIL: "owner@example.test", SEED_ADMIN_PASSWORD: "another-password-1" });
+    const again = await unscopedDb.user.findUniqueOrThrow({ where: { email: "owner@example.test" } });
+    expect(again.passwordHash).toBe(admin.passwordHash);
+    expect(await unscopedDb.user.count()).toBe(1);
+  });
+
+  it("refuses half-set or short admin settings", async () => {
+    await expect(seed(unscopedDb, { SEED_ADMIN_EMAIL: "a@example.test" })).rejects.toThrow(/both/);
+    await expect(seed(unscopedDb, { SEED_ADMIN_PASSWORD: "long-enough-pass" })).rejects.toThrow(/both/);
+    await expect(seed(unscopedDb, { SEED_ADMIN_EMAIL: "a@example.test", SEED_ADMIN_PASSWORD: "short" })).rejects.toThrow(/at least/);
+    expect(await unscopedDb.user.count()).toBe(0);
+  });
+
+  it("adds the demo manager and receptionist only with SEED_DEMO_PASSWORD", async () => {
+    await seed(unscopedDb, { SEED_DEMO: "true" });
+    expect(await unscopedDb.user.count()).toBe(0);
+    await seed(unscopedDb, { SEED_DEMO: "true", SEED_DEMO_PASSWORD: "demo-password-123" });
+    await seed(unscopedDb, { SEED_DEMO: "true", SEED_DEMO_PASSWORD: "demo-password-123" });
+    const members = await unscopedDb.clinicMember.findMany({ include: { user: true }, orderBy: { role: "asc" } });
+    expect(members.map((m) => [m.user.email, m.role])).toEqual(DEMO_STAFF.map((s) => [s.email, s.role]));
+    expect(members.every((m) => m.user.platformRole === "none")).toBe(true);
+  });
 });
+

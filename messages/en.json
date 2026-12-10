@@ -7,7 +7,8 @@
     "themeDark": "Dark",
     "themeSystem": "Automatic",
     "notFoundTitle": "Page not found",
-    "notFoundBody": "Check the address and try again."
+    "notFoundBody": "Check the address and try again.",
+    "signOut": "Sign out"
   },
   "marketing": {
     "title": "A booking platform for clinics",
@@ -15,16 +16,53 @@
   },
   "admin": {
     "title": "Platform console",
-    "comingSoon": "Sign-in is coming soon."
+    "signedInAs": "You are signed in as {name}.",
+    "homeBody": "Clinic management tools arrive in the next updates."
   },
   "staff": {
     "title": "Clinic dashboard",
-    "comingSoon": "Sign-in is coming soon."
+    "welcome": "Welcome, {name}",
+    "roleIn": "{role} at {clinic}",
+    "role": {
+      "manager": "Manager",
+      "receptionist": "Receptionist",
+      "doctor": "Doctor"
+    },
+    "homeBody": "Appointments and patients arrive in the next updates.",
+    "switchClinic": "Clinic",
+    "switchClinicSubmit": "Switch",
+    "suspendedTitle": "The {clinic} dashboard is unavailable",
+    "suspendedBody": "The clinic's account is suspended. Contact the platform for help.",
+    "noClinicTitle": "You are not a member of any clinic",
+    "noClinicBody": "Ask your clinic manager or the platform to add you.",
+    "otherClinics": "Your other clinics"
   },
   "clinic": {
     "welcome": "Welcome to {name}",
     "comingSoon": "Online booking is coming soon.",
     "unavailableTitle": "This website is temporarily unavailable",
     "unavailableBody": "Please try again later."
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "signInSubmit": "Sign in",
+    "adminSignInTitle": "Sign in to the platform console",
+    "staffSignInTitle": "Sign in to the clinic dashboard",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordHint": "At least {min} characters.",
+    "changePasswordTitle": "Change password",
+    "changePasswordForced": "This is a temporary password. Choose a new one to continue.",
+    "changePasswordSubmit": "Save password"
+  },
+  "errors": {
+    "invalid_input": "Check the fields and try again.",
+    "invalid_credentials": "The email or password is wrong.",
+    "rate_limited": "Too many attempts. Wait 15 minutes and try again.",
+    "weak_password": "The password is too short.",
+    "same_password": "Choose a password different from the current one.",
+    "forbidden": "You are not allowed to do this.",
+    "unknown": "Something went wrong. Try again."
   }
 }

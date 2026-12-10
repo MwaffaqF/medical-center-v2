@@ -106,7 +106,11 @@ Redeploying is safe. The database is only updated, never wiped, and the demo cli
 
 Each pull request that needs a new setting says so. You add it on Vercel (Production only), then redeploy.
 
-- **Slice 3:** `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. These are your super admin's email and a temporary password; you'll be asked to change the password at first sign-in.
+- **Slice 3:** your super admin account.
+  - `SEED_ADMIN_EMAIL`: the email you will sign in with.
+  - `SEED_ADMIN_PASSWORD`: a temporary password, **at least 10 characters**. You are asked to change it at your first sign-in. After that, delete this setting on Vercel: the account is created only once, and a later deployment never changes its password.
+  - Optional, `SEED_DEMO_PASSWORD` (at least 10 characters): adds two demo accounts to the DentaLine clinic, `manager@dentaline.example` and `reception@dentaline.example`, both with this password. They are for showing the product, so they are not asked to change it.
+  - If a password is shorter than 10 characters, or only one of the two admin settings is set, the deployment fails on purpose and the build log says why.
 - **Slice 4:** `SECRETS_KEY`, for two-factor sign-in. It is a random value made with your password manager, like the audit salt.
 - **Plan 4:** the Cloudflare Turnstile keys, for the booking form's bot check.
 

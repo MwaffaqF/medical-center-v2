@@ -26,7 +26,4 @@ export const findClinicBySlug = cache(async (slug: string): Promise<PublicClinic
   return { ...clinic, defaultLocale: clinic.defaultLocale === "en" ? "en" : "ar" };
 });
 
-/** A bilingual value in the reader's language, falling back to Arabic when English is empty. */
-export function localized(locale: Locale, ar: string, en: string | null | undefined): string {
-  return locale === "en" && en?.trim() ? en : ar;
-}
+export { localized } from "@/lib/localized";

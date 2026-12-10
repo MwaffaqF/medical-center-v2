@@ -39,3 +39,22 @@ export function createClinic(opts: { defaultLocale?: "ar" | "en" } = {}): TestCl
 }
 
 export const suspendClinic = (slug: string) => runFixture("suspend", { slug });
+
+export type TestUser = { email: string; password: string; name: string };
+
+/**
+ * A fresh user with a random password (never committed). `clinics` are slugs the user manages;
+ * `admin` makes them the platform admin; `mustChange` gives them a temporary password.
+ */
+export function createUser(opts: { admin?: boolean; clinics?: string[]; role?: "manager" | "receptionist"; mustChange?: boolean } = {}): TestUser {
+  const tag = randomUUID().slice(0, 8);
+  const user = { email: `user-${tag}@example.test`, password: `pw-${randomUUID()}`, name: `User ${tag}` };
+  runFixture("user", {
+    ...user,
+    platformRole: opts.admin ? "admin" : "none",
+    mustChangePassword: String(opts.mustChange ?? false),
+    clinics: (opts.clinics ?? []).join(","),
+    role: opts.role ?? "manager",
+  });
+  return user;
+}

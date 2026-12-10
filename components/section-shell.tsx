@@ -2,14 +2,15 @@ import type { ReactNode } from "react";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-/** Header with the section title, language and theme switches, then the page. */
-export function SectionShell({ title, children }: { title: string; children: ReactNode }) {
+/** Header with the section title, optional actions (clinic switch, sign-out), language and theme, then the page. */
+export function SectionShell({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b bg-card">
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <p className="text-lg font-medium">{title}</p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
             <LocaleSwitch />
             <ThemeToggle />
           </div>
