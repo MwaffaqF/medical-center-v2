@@ -24,4 +24,115 @@ model Clinic {
   timeZone      String       @default("Asia/Damascus")
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
+
+  members     ClinicMember[]
+  specialties Specialty[]
+  doctors     Doctor[]
+  doctorLinks DoctorSpecialty[]
+}
+
+enum PlatformRole {
+  none
+  admin
+}
+
+/// A person who can sign in: the super admin or clinic staff. Platform table (no clinicId).
+model User {
+  id                 String       @id @default(cuid())
+  email              String       @unique
+  name               String
+  passwordHash       String
+  platformRole       PlatformRole @default(none)
+  /// Set when someone else chose the password: it must be changed at the next sign-in.
+  mustChangePassword Boolean      @default(true)
+  isActive           Boolean      @default(true)
+  lastLoginAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  memberships ClinicMember[]
+}
+
+enum MemberRole {
+  manager
+  receptionist
+  doctor
+}
+
+/// A user's place in one clinic.
+model ClinicMember {
+  id                  String     @id @default(cuid())
+  clinicId            String
+  userId              String
+  role                MemberRole
+  isActive            Boolean    @default(true)
+  notificationsSeenAt DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  clinic Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctor Doctor?
+
+  @@unique([userId, clinicId])
+  @@unique([clinicId, id])
+  @@index([clinicId])
+}
+
+/// A medical specialty a clinic offers (fields grow in Plan 2).
+model Specialty {
+  id        String   @id @default(cuid())
+  clinicId  String
+  slug      String
+  nameAr    String
+  nameEn    String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic  Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctors DoctorSpecialty[]
+
+  @@unique([clinicId, slug])
+  @@unique([clinicId, id])
+}
+
+/// A doctor of a clinic (fields grow in Plan 2). `memberId` links an optional doctor sign-in.
+model Doctor {
+  id        String   @id @default(cuid())
+  clinicId  String
+  slug      String
+  nameAr    String
+  nameEn    String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  /// Same-clinic member only: guarded by a database trigger (optional link).
+  memberId  String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  member      ClinicMember?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  specialties DoctorSpecialty[]
+
+  @@unique([clinicId, slug])
+  @@unique([clinicId, id])
+}
+
+/// Which specialties a doctor practises. Both links are composite keys, so they stay inside one clinic.
+model DoctorSpecialty {
+  clinicId    String
+  doctorId    String
+  specialtyId String
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  clinic    Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctor    Doctor    @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+  specialty Specialty @relation(fields: [clinicId, specialtyId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@id([doctorId, specialtyId])
+  @@index([clinicId])
+  @@index([specialtyId])
 }
