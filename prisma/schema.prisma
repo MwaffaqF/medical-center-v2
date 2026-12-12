@@ -190,3 +190,14 @@ model AuditLog {
   @@index([actorId])
   @@index([createdAt])
 }
+
+/// Platform-wide settings: one row (id "platform"). Missing row = defaults (see server/platform/settings.ts).
+model PlatformSetting {
+  id             String   @id @default("platform")
+  /// Temporary until the owner chooses the platform's name (design §16, Q3).
+  nameAr         String
+  nameEn         String
+  /// E.164, shown as the WhatsApp contact on the platform home page. Null = no button.
+  whatsappNumber String?
+  updatedAt      DateTime @updatedAt
+}

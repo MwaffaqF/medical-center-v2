@@ -11,13 +11,143 @@
     "signOut": "Sign out"
   },
   "marketing": {
-    "title": "A booking platform for clinics",
-    "comingSoon": "The full page is coming soon."
+    "hero": {
+      "title": "A website and online booking for your clinic, in one place",
+      "pitch": "Each clinic gets its own website in Arabic and English where patients book, and a dashboard where reception runs the day."
+    },
+    "whatsapp": "Message us on WhatsApp",
+    "whatsappText": "Hello, I would like to know more about {name}.",
+    "demoLink": "See a demo clinic",
+    "card": {
+      "label": "An example of the booking screen",
+      "doctor": "Dr. Sara Halabi",
+      "specialty": "Orthodontics",
+      "day": "Tuesday 14 January",
+      "confirm": "Confirm booking"
+    },
+    "gets": {
+      "title": "What a clinic gets",
+      "site": {
+        "title": "Its own website",
+        "body": "An address with the clinic's name, showing its doctors, specialties, photos and contact details."
+      },
+      "booking": {
+        "title": "Online booking",
+        "body": "Patients pick a doctor and a free slot and book in a minute, without calling."
+      },
+      "dashboard": {
+        "title": "A reception dashboard",
+        "body": "Today's appointments, requests and patients on one screen, on a computer or a phone."
+      },
+      "alerts": {
+        "title": "Instant alerts",
+        "body": "Reception is alerted to every new booking or request."
+      },
+      "branding": {
+        "title": "The clinic's colours and logo",
+        "body": "The website carries the clinic's identity, not the platform's."
+      },
+      "languages": {
+        "title": "Arabic and English",
+        "body": "Visitors choose their language, and every text is written in both."
+      }
+    },
+    "steps": {
+      "1": "Opens the clinic's website and picks a doctor.",
+      "2": "Chooses a day and a time from slots that are really free.",
+      "3": "Enters a name and phone number, and gets a booking code straight away.",
+      "title": "How patients book",
+      "note": "Patients need no account or password."
+    },
+    "team": {
+      "title": "For reception and managers",
+      "today": {
+        "title": "Today screen",
+        "body": "Who has arrived, who is waiting, who is late."
+      },
+      "calendar": {
+        "title": "Calendar",
+        "body": "Each doctor's day and week, and easy rescheduling."
+      },
+      "requests": {
+        "title": "Requests",
+        "body": "Patients who found no suitable slot, ready for a call back."
+      },
+      "patients": {
+        "title": "Patient list",
+        "body": "Contact details and appointment history, with no medical data."
+      },
+      "whatsapp": {
+        "title": "WhatsApp messages",
+        "body": "Confirmations and reminders ready to send in one tap from the clinic's phone."
+      },
+      "cash": {
+        "title": "Cash reports",
+        "body": "The day's payments and closing the till. Coming soon."
+      }
+    },
+    "trust": {
+      "title": "Safety and privacy",
+      "separate": "Each clinic's data is kept fully separate: no clinic can see another's.",
+      "noMedical": "We store no medical records, only what is needed to organise appointments.",
+      "light": "Works on phones and on slow connections."
+    },
+    "demo": {
+      "title": "Try it before you decide",
+      "body": "DentaLine is a demo clinic on the platform. Open its website to see how yours would look.",
+      "button": "Open the DentaLine website"
+    },
+    "faq": {
+      "title": "Common questions",
+      "skills": {
+        "q": "Do I need technical skills?",
+        "a": "No. We set up the clinic's website and accounts, and you run it from a simple dashboard."
+      },
+      "app": {
+        "q": "Do patients need an app?",
+        "a": "No. They book in the browser on any phone."
+      },
+      "twoClinics": {
+        "q": "What if someone works at two clinics?",
+        "a": "One person can belong to several clinics and switch between them in the dashboard."
+      },
+      "medical": {
+        "q": "Are medical files stored?",
+        "a": "No. The platform keeps names, phone numbers and appointments only."
+      },
+      "start": {
+        "q": "How do we start?",
+        "a": "Get in touch. We create the clinic's account and send you the sign-in details."
+      }
+    },
+    "closing": {
+      "title": "Let's set up your clinic",
+      "body": "Send us a message and we'll answer your questions and arrange a walkthrough.",
+      "bodyNoContact": "Open the demo clinic to see the platform in action."
+    },
+    "footer": {
+      "staffSignIn": "Clinic sign-in"
+    }
   },
   "admin": {
     "title": "Platform console",
     "signedInAs": "You are signed in as {name}.",
-    "homeBody": "Clinic management tools arrive in the next updates."
+    "homeBody": "Clinic management tools arrive in the next updates.",
+    "nav": {
+      "label": "Console sections",
+      "home": "Home",
+      "settings": "Settings"
+    },
+    "settings": {
+      "title": "Platform settings",
+      "intro": "The name and WhatsApp number appear on the platform home page.",
+      "nameAr": "Platform name in Arabic",
+      "nameEn": "Platform name in English",
+      "whatsapp": "WhatsApp contact number",
+      "whatsappHint": "For example 0944123456 or +963944123456. Leave it empty to hide the WhatsApp button.",
+      "save": "Save settings",
+      "saved": "Settings saved."
+    }
   },
   "staff": {
     "title": "Clinic dashboard",
@@ -63,6 +193,8 @@
     "weak_password": "The password is too short.",
     "same_password": "Choose a password different from the current one.",
     "forbidden": "You are not allowed to do this.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "name_required": "Enter the platform name in both languages (up to 80 characters).",
+    "phone_invalid": "The phone number is not valid."
   }
 }

@@ -111,6 +111,8 @@ Staff and the super admin can sign in; every page is protected.
 
 ### Slice 4: Super admin two-factor (2FA)
 
+> **Postponed by the owner (2026-12-12).** Not built in Plan 1. Recommended before the first real clinic goes live, because the super admin can open every clinic. Support mode (design §6.3) must not ship before it, since it requires a 2FA-verified console session.
+
 The console needs an authenticator-app code.
 
 - **Set-up at first sign-in:** a QR code (`uqr`) and a manual key, confirmed with one code.
@@ -133,7 +135,7 @@ The public face of the platform and a demo to show.
 
   It comes in Arabic and English, light and dark, phone first, with light motion that respects reduced motion. It is hidden from search engines until the name is chosen.
 - **`PlatformSetting` table:** the WhatsApp contact number and the platform name. The name is read from one place.
-- **Demo seed:** the DentaLine clinic with its texts from v1.
+- **Demo seed:** the DentaLine clinic with its texts from v1. *Done in Plan 2 instead: the clinic fields for those texts (slogan, about, contact) arrive with the clinic profile.*
 - **Browser tests** in both modes.
 
 ## After Plan 1

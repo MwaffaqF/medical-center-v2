@@ -112,6 +112,36 @@
   }
 }
 
+/* Home page booking card: one time gets picked, then the confirm button rises (the page's only automatic motion). */
+@keyframes mc-pick {
+  from {
+    background-color: var(--card);
+    color: var(--muted-foreground);
+    border-color: var(--border);
+  }
+  to {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+    border-color: var(--accent);
+  }
+}
+@keyframes mc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mc-pick {
+  animation: mc-pick 400ms ease-out 900ms both;
+}
+.mc-rise {
+  animation: mc-rise 500ms ease-out 1500ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
