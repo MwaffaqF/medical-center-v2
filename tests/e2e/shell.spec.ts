@@ -5,11 +5,11 @@ test("the platform home page opens in Arabic, right to left, and switches to Eng
   await page.goto(ROOT);
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: "منصة حجز للعيادات" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "موقع وحجز مواعيد لعيادتك، في مكان واحد" })).toBeVisible();
 
   await page.getByTestId("locale-switch").click();
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.getByRole("heading", { name: "A booking platform for clinics" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A website and online booking for your clinic, in one place" })).toBeVisible();
 
   // Remembered on the next visit.
   await page.goto(ROOT);

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { DEMO_CLINIC } from "@/lib/demo";
 import { hashPassword, isStrongEnough, MIN_PASSWORD_LENGTH } from "@/server/auth/password";
 
 /**
@@ -12,6 +13,8 @@ import { hashPassword, isStrongEnough, MIN_PASSWORD_LENGTH } from "@/server/auth
  *   manager and receptionist. A real production database never gets demo data unless SEED_DEMO is
  *   set on purpose.
  */
+export { DEMO_CLINIC };
+
 export async function seed(db: PrismaClient, env: Record<string, string | undefined>): Promise<void> {
   await seedAdmin(db, env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
   if (env.SEED_DEMO === "true") await seedDemo(db, env.SEED_DEMO_PASSWORD);
@@ -37,7 +40,6 @@ export const DEMO_STAFF = [
   { email: "reception@dentaline.example", name: "استقبال دنتالاين", role: "receptionist" },
 ] as const;
 
-export const DEMO_CLINIC = { slug: "dentaline", nameAr: "عيادة دنتالاين", nameEn: "DentaLine Clinic" } as const;
 
 async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Promise<void> {
   const clinic = await db.clinic.upsert({
