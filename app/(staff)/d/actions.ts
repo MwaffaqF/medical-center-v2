@@ -26,6 +26,7 @@ import {
   updateDoctor,
   type DoctorInput,
 } from "@/server/clinics/doctors";
+import { saveDoctorServices } from "@/server/clinics/services";
 import { createSpecialty, deleteSpecialty, moveSpecialty, setSpecialtyActive, updateSpecialty } from "@/server/clinics/specialties";
 import { MAX_UPLOAD_BYTES } from "@/server/images/process";
 import { sectionPath } from "@/server/routing/urls";
@@ -261,4 +262,8 @@ export async function uploadDoctorPhotoAction(fd: FormData): Promise<FormState> 
 
 export async function removeDoctorPhotoAction(fd: FormData): Promise<FormState> {
   return runContent((actor, clinicId, ip) => removeDoctorPhoto(actor, clinicId, text(fd, "doctorId", 64), ip));
+}
+
+export async function saveDoctorServicesAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => saveDoctorServices(actor, clinicId, text(fd, "doctorId", 64), formRaw(fd), ip));
 }

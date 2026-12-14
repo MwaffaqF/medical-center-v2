@@ -56,6 +56,16 @@ describe("the database refuses links between two clinics' rows", () => {
   });
 });
 
+describe("booking types stay inside one clinic", () => {
+  it("refuses a doctor from another clinic and a change of clinic", async () => {
+    const [a, b] = await makeClinics(2);
+    const doctorB = await makeDoctor(b.id);
+    await expect(unscopedDb.doctorService.create({ data: { clinicId: a.id, doctorId: doctorB.id, bookingType: "visit", durationMinutes: 30 } })).rejects.toThrow();
+    const row = await unscopedDb.doctorService.create({ data: { clinicId: b.id, doctorId: doctorB.id, bookingType: "visit", durationMinutes: 30 } });
+    await expect(unscopedDb.$executeRaw`UPDATE "DoctorService" SET "clinicId" = ${a.id} WHERE id = ${row.id}`).rejects.toThrow();
+  });
+});
+
 describe("a row never changes clinic", () => {
   it("clinicId is immutable on every clinic table", async () => {
     const [a, b] = await makeClinics(2);

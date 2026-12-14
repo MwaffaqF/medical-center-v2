@@ -1,7 +1,8 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ClinicSettingsForm, type SettingsField } from "@/components/staff/clinic-settings-form";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { requireClinicAccess } from "@/server/auth/guards";
+import { listCurrencies } from "@/server/clinics/services";
 import { getClinicSettings, SLOT_STEPS } from "@/server/clinics/settings";
 import { clinicUrl } from "@/server/routing/urls";
 import { saveClinicSettingsAction } from "../../actions";
@@ -10,7 +11,8 @@ const text = (v: string | number | null) => (v === null ? "" : String(v));
 
 export default async function ClinicSettingsPage() {
   const { clinic } = await requireClinicAccess({ roles: ["manager"] });
-  const s = await getClinicSettings(clinic.id);
+  const [s, currencies] = await Promise.all([getClinicSettings(clinic.id), listCurrencies()]);
+  const locale = await getLocale();
   const t = await getTranslations("staff.settings");
 
   const sections: { key: string; fields: SettingsField[] }[] = [
@@ -48,6 +50,13 @@ export default async function ClinicSettingsPage() {
             { value: "ar", label: t("options.ar") },
             { value: "en", label: t("options.en") },
           ],
+        },
+        {
+          name: "currencyCode",
+          kind: "select",
+          hint: t("hints.currency"),
+          value: s.currencyCode,
+          options: currencies.map((c) => ({ value: c.code, label: `${locale === "en" ? c.nameEn : c.nameAr} (${c.code})` })),
         },
         {
           name: "slotStepMinutes",

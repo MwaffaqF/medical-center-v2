@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { isValidClinicSlug } from "@/lib/clinic-slug";
 import type { Locale } from "@/i18n/locales";
+import type { MoneyCurrency } from "@/lib/money";
 import { scopedDb, unscopedDb } from "@/server/db/client";
 
 /** What the public website may know about a clinic. Never staff or patient data. */
@@ -31,6 +32,7 @@ export type PublicClinic = {
   logoDarkUrl: string | null;
   coverUrl: string | null;
   showNameWithLogo: boolean;
+  currency: MoneyCurrency;
 };
 
 /** The clinic at an address, or null. Cached per request. */
@@ -65,6 +67,7 @@ export const findClinicBySlug = cache(async (slug: string): Promise<PublicClinic
       logoDarkUrl: true,
       coverUrl: true,
       showNameWithLogo: true,
+      currency: { select: { code: true, decimals: true, symbolAr: true, symbolEn: true } },
     },
   });
   if (!clinic) return null;
@@ -88,7 +91,7 @@ export const findClinicSpecialties = cache(async (clinicId: string) =>
   }),
 );
 
-/** The clinic's shown doctors, each with their main specialty (if that specialty is shown too). */
+/** The clinic's shown doctors, each with their main specialty (if that specialty is shown too) and visit price. */
 export const findClinicDoctors = cache(async (clinicId: string) => {
   const rows = await scopedDb(clinicId).doctor.findMany({
     where: { isActive: true },
@@ -103,9 +106,10 @@ export const findClinicDoctors = cache(async (clinicId: string) => {
       photoUrl: true,
       yearsExperience: true,
       specialties: { where: { isPrimary: true, specialty: { isActive: true } }, select: { specialty: { select: { nameAr: true, nameEn: true } } } },
+      services: { where: { bookingType: "visit", isActive: true, price: { not: null } }, select: { price: true } },
     },
   });
-  return rows.map(({ specialties, ...d }) => ({ ...d, primarySpecialty: specialties[0]?.specialty ?? null }));
+  return rows.map(({ specialties, services, ...d }) => ({ ...d, primarySpecialty: specialties[0]?.specialty ?? null, visitPrice: services[0]?.price ?? null }));
 });
 
 export { localized } from "@/lib/localized";

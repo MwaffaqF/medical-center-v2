@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isLocale } from "@/i18n/locales";
+import { formatMoney } from "@/lib/money";
 import { whatsappUrl } from "@/lib/phone";
 import { SpecialtyIcon } from "@/components/specialty-icon";
 import { specialtyIcon } from "@/lib/specialty-icons";
@@ -122,6 +123,11 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
                       <h3 className="font-medium">{pick(d.nameAr, d.nameEn)}</h3>
                       {title ? <p className="text-sm">{title}</p> : null}
                       {d.primarySpecialty ? <p className="text-sm text-link">{pick(d.primarySpecialty.nameAr, d.primarySpecialty.nameEn)}</p> : null}
+                      {d.visitPrice !== null ? (
+                        <p className="text-sm" data-testid="clinic-doctor-price">
+                          {t("clinic.visitPrice", { price: formatMoney(d.visitPrice, clinic.currency, locale) })}
+                        </p>
+                      ) : null}
                       {d.yearsExperience ? <p className="text-sm text-muted-foreground">{t("clinic.yearsExperience", { count: d.yearsExperience })}</p> : null}
                     </div>
                   </li>

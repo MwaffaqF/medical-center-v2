@@ -21,6 +21,7 @@ describe("findClinicBySlug", () => {
       "brandPrimary",
       "brandSecondary",
       "coverUrl",
+      "currency",
       "defaultLocale",
       "id",
       "logoDarkUrl",

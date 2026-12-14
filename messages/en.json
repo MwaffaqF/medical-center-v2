@@ -274,7 +274,8 @@
         "statsYears": "Years of experience",
         "statsPatients": "Patients treated",
         "privacyAr": "Privacy notice in Arabic",
-        "privacyEn": "Privacy notice in English"
+        "privacyEn": "Privacy notice in English",
+        "currencyCode": "Currency"
       },
       "hints": {
         "phone": "Such as 0112233445 or +963112233445. Leave it empty to hide it.",
@@ -284,7 +285,8 @@
         "minLead": "120 means patients book at least two hours ahead. Reception can override it.",
         "maxAdvance": "From 1 to 180 days.",
         "stats": "Real figures only. Leave it empty to hide it.",
-        "privacy": "Shown on the website's privacy page. It must say the platform may access data for support."
+        "privacy": "Shown on the website's privacy page. It must say the platform may access data for support.",
+        "currency": "Prices are shown in this currency. Changing it does not convert prices: check each doctor's prices afterwards."
       },
       "options": {
         "ar": "Arabic",
@@ -438,6 +440,25 @@
         "qualificationsEn": "Qualifications in English",
         "qualificationsHint": "One per line."
       }
+    },
+    "services": {
+      "title": "Booking types and prices",
+      "intro": "Each type's length and price in {currency}. Leave a price empty to hide it.",
+      "types": {
+        "visit": "Visit",
+        "revisit": "Re-visit",
+        "session": "Session"
+      },
+      "typeHints": {
+        "visit": "A first examination or consultation.",
+        "revisit": "A follow-up with the same doctor after a visit.",
+        "session": "A longer treatment session."
+      },
+      "offered": "Can be booked",
+      "minutes": "Length (minutes)",
+      "price": "Price",
+      "save": "Save prices",
+      "saved": "Saved."
     }
   },
   "clinic": {
@@ -453,7 +474,8 @@
     "galleryTitle": "Inside the clinic",
     "specialtiesTitle": "Our specialties",
     "doctorsTitle": "Our doctors",
-    "yearsExperience": "{count, plural, one {# year of experience} other {# years of experience}}"
+    "yearsExperience": "{count, plural, one {# year of experience} other {# years of experience}}",
+    "visitPrice": "Visit: {price}"
   },
   "auth": {
     "email": "Email",
@@ -504,7 +526,9 @@
     "in_use": "This is in use, so it can't be deleted. You can hide it instead.",
     "page_slug_invalid": "The address is not valid: use small English letters, digits and hyphens (2 to 60 characters).",
     "page_slug_taken": "This address is already used in your clinic. Choose another one.",
-    "primary_not_chosen": "The main specialty must be one of the ticked specialties."
+    "primary_not_chosen": "The main specialty must be one of the ticked specialties.",
+    "duration_invalid": "Enter the length in minutes, from 5 to 480.",
+    "price_invalid": "The price is not valid. Type a number only, such as 1500."
   },
   "members": {
     "title": "Staff",

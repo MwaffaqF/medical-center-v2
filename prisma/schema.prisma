@@ -26,6 +26,8 @@ model Clinic {
   timeZone        String       @default("Asia/Damascus")
   /// ISO country for reading local phone numbers (e.g. 0944… in Syria).
   countryCode     String       @default("SY")
+  /// Prices are whole numbers in this currency's smallest unit (see Currency.decimals).
+  currencyCode    String       @default("SYP")
 
   // Profile (shown on the clinic website).
   taglineAr        String?
@@ -62,12 +64,38 @@ model Clinic {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members     ClinicMember[]
-  specialties Specialty[]
-  doctors     Doctor[]
-  doctorLinks DoctorSpecialty[]
-  gallery     GalleryImage[]
-  auditLogs   AuditLog[]
+  currency       Currency          @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
+  members        ClinicMember[]
+  specialties    Specialty[]
+  doctors        Doctor[]
+  doctorLinks    DoctorSpecialty[]
+  doctorServices DoctorService[]
+  gallery        GalleryImage[]
+  auditLogs      AuditLog[]
+}
+
+/// Currencies a clinic can price in. Platform reference data, filled by the migration (SYP first, then USD).
+model Currency {
+  /// ISO 4217 code, e.g. SYP.
+  code      String   @id
+  nameAr    String
+  nameEn    String
+  symbolAr  String
+  symbolEn  String
+  /// Digits after the decimal point: SYP 0, USD 2.
+  decimals  Int
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinics Clinic[]
+}
+
+enum BookingType {
+  visit
+  revisit
+  session
 }
 
 enum PlatformRole {
@@ -177,6 +205,7 @@ model Doctor {
   clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   member      ClinicMember?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
   specialties DoctorSpecialty[]
+  services    DoctorService[]
 
   @@unique([clinicId, slug])
   @@unique([clinicId, id])
@@ -197,6 +226,27 @@ model DoctorSpecialty {
   @@id([doctorId, specialtyId])
   @@index([clinicId])
   @@index([specialtyId])
+}
+
+/// One booking type a doctor offers: its length and price. One row per doctor and type.
+model DoctorService {
+  id              String      @id @default(cuid())
+  clinicId        String
+  doctorId        String
+  bookingType     BookingType
+  durationMinutes Int
+  /// In the clinic currency's smallest unit; empty means "ask the clinic".
+  price           Int?
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctor Doctor @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([doctorId, bookingType])
+  @@unique([clinicId, id])
+  @@index([clinicId])
 }
 
 /// A photo in a clinic's website gallery (at most 8 per clinic). `url` is a WebP in our storage.

@@ -5,7 +5,7 @@ import "server-only";
  * `ContentError` naming the field, so the form can mark it.
  */
 
-export type ContentErrorCode = "name_missing" | "text_too_long" | "page_slug_invalid" | "page_slug_taken" | "number_invalid" | "invalid_input" | "not_found" | "in_use" | "primary_not_chosen";
+export type ContentErrorCode = "name_missing" | "text_too_long" | "page_slug_invalid" | "page_slug_taken" | "number_invalid" | "invalid_input" | "not_found" | "in_use" | "primary_not_chosen" | "duration_invalid" | "price_invalid";
 
 export class ContentError extends Error {
   constructor(

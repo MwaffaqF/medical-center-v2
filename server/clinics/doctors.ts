@@ -4,6 +4,7 @@ import { isDoctorLanguage } from "@/lib/doctor-languages";
 import { isValidPageSlug, slugify } from "@/lib/slug";
 import { audit } from "@/server/audit/audit";
 import { ContentError, changes, isUniqueViolation, line, optionalWholeNumber, paragraph, type Raw } from "@/server/clinics/content-fields";
+import { createDefaultServices } from "@/server/clinics/services";
 import { assertManager } from "@/server/clinics/staff";
 import { scopedDb } from "@/server/db/client";
 import { processImage } from "@/server/images/process";
@@ -121,6 +122,7 @@ export async function createDoctor(actorId: string, clinicId: string, input: Doc
     throw error;
   }
   await saveSpecialtyLinks(clinicId, id, specialtyIds, primarySpecialtyId);
+  await createDefaultServices(clinicId, id);
   await audit({ actorId, clinicId, action: "doctor.created", targetType: "Doctor", targetId: id, after: { ...fields, specialtyIds, primarySpecialtyId }, ip });
   return id;
 }
