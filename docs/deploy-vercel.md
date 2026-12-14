@@ -72,7 +72,8 @@ Logos, cover photos, gallery photos and (later) doctor photos are stored here. T
 1. In the project → **Storage** → **Create Database** → **Blob** → **Continue**.
 2. **Name** `medical-center-images`, **Region** Frankfurt. If Vercel asks about access, choose **Public** (the photos are for the clinic websites). Click **Create**.
 3. Connect it to **Production only**.
-4. Check: project → **Settings** → **Environment Variables** now lists `BLOB_READ_WRITE_TOKEN`. Vercel added it; you never type or copy it.
+4. Check: project → **Settings** → **Environment Variables** now lists `BLOB_STORE_ID` (or, on older connections, `BLOB_READ_WRITE_TOKEN`). Vercel added it; you never type or copy it. You do not need to tick "Add a read-write token".
+5. Redeploy (step 5), so the site picks up the storage.
 
 Without this storage the site still works, but saving a photo in the dashboard shows "Photo storage is not set up yet".
 
@@ -114,7 +115,7 @@ Each pull request that needs a new setting says so. You add it on Vercel (Produc
   - `SEED_ADMIN_PASSWORD`: a temporary password, **at least 10 characters**. You are asked to change it at your first sign-in. After that, delete this setting on Vercel: the account is created only once, and a later deployment never changes its password.
   - Optional, `SEED_DEMO_PASSWORD` (at least 10 characters): adds two demo accounts to the DentaLine clinic, `manager@dentaline.example` and `reception@dentaline.example`, both with this password. They are for showing the product, so they are not asked to change it.
   - If a password is shorter than 10 characters, or only one of the two admin settings is set, the deployment fails on purpose and the build log says why.
-- **Plan 2, Slice 4 (images and branding):** no setting to type. Only the photo storage from step 4 must exist and be connected, which adds `BLOB_READ_WRITE_TOKEN` by itself.
+- **Plan 2, Slice 4 (images and branding):** no setting to type. Only the photo storage from step 4 must exist and be connected, which adds `BLOB_STORE_ID` by itself.
 - **Two-factor sign-in (postponed):** `SECRETS_KEY`. It is a random value made with your password manager, like the audit salt.
 - **Plan 4:** the Cloudflare Turnstile keys, for the booking form's bot check.
 

@@ -19,7 +19,10 @@ const envSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     // Where uploaded images go. Default: vercel-blob in production, memory in tests, local files in development.
     STORAGE_DRIVER: z.preprocess(optional, z.enum(["vercel-blob", "local", "memory"]).optional()),
-    // Added by Vercel when a Blob store is connected to the project. Never typed into the code.
+    // Added by Vercel when a Blob store is connected to the project; never typed into the code.
+    // New connections use BLOB_STORE_ID (with Vercel's short-lived sign-in token); older ones a
+    // long-lived BLOB_READ_WRITE_TOKEN. Either one is enough.
+    BLOB_STORE_ID: z.preprocess(optional, z.string().optional()),
     BLOB_READ_WRITE_TOKEN: z.preprocess(optional, z.string().optional()),
   })
   .superRefine((value, ctx) => {

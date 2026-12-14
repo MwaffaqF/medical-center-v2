@@ -7,7 +7,8 @@ import { env } from "@/server/env";
 /**
  * Image storage behind one interface (ported from Matjari). Keys are always
  * `clinics/{clinicId}/{kind}/{id}.webp`. Drivers:
- *   - vercel-blob: a public Vercel Blob store (production); needs BLOB_READ_WRITE_TOKEN.
+ *   - vercel-blob: a public Vercel Blob store (production). Needs a connected store: BLOB_STORE_ID
+ *     (Vercel's automatic sign-in, preferred) or BLOB_READ_WRITE_TOKEN (older connections).
  *   - local: files under .uploads/, served by the development-only /api/dev-uploads route.
  *   - memory: an in-process map (tests).
  */
@@ -28,6 +29,13 @@ const memory = new Map<string, { body: Buffer; contentType: string }>();
 export const LOCAL_UPLOAD_ROUTE = "/api/dev-uploads/";
 const LOCAL_DIR = path.join(process.cwd(), ".uploads");
 const MEMORY_ORIGIN = "https://memory.storage.test/";
+
+/** Credentials for the Blob library: none passed when the store uses Vercel's automatic sign-in. */
+function blobAuth(): { token?: string } {
+  if (env.BLOB_STORE_ID) return {};
+  if (env.BLOB_READ_WRITE_TOKEN) return { token: env.BLOB_READ_WRITE_TOKEN };
+  throw new StorageError("storage_not_configured");
+}
 
 const KEY = /^clinics\/[A-Za-z0-9_-]+\/(logo|logo_dark|cover|gallery)\/[A-Za-z0-9_-]+\.webp$/;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -81,7 +89,7 @@ export async function putObject(key: string, body: Buffer, contentType: string):
       return { url: `${LOCAL_UPLOAD_ROUTE}${key}` };
     }
     case "vercel-blob": {
-      if (!env.BLOB_READ_WRITE_TOKEN) throw new StorageError("storage_not_configured");
+      const auth = blobAuth();
       try {
         const blob = await put(key, body, {
           access: "public",
@@ -89,7 +97,7 @@ export async function putObject(key: string, body: Buffer, contentType: string):
           addRandomSuffix: false,
           allowOverwrite: false,
           cacheControlMaxAge: 60 * 60 * 24 * 365,
-          token: env.BLOB_READ_WRITE_TOKEN,
+          ...auth,
         });
         return { url: blob.url };
       } catch (error) {
@@ -111,9 +119,9 @@ export async function deleteObject(url: string): Promise<void> {
       await rm(path.join(LOCAL_DIR, key), { force: true });
       return;
     case "vercel-blob":
-      if (!env.BLOB_READ_WRITE_TOKEN) throw new StorageError("storage_not_configured");
+      const auth = blobAuth();
       try {
-        await del(url, { token: env.BLOB_READ_WRITE_TOKEN });
+        await del(url, auth);
       } catch (error) {
         throw new StorageError("storage_failed", error);
       }
