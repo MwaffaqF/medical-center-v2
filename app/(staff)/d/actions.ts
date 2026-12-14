@@ -27,6 +27,7 @@ import {
   type DoctorInput,
 } from "@/server/clinics/doctors";
 import { saveDoctorServices } from "@/server/clinics/services";
+import { resetTemplate, saveTemplate } from "@/server/clinics/templates";
 import { createSpecialty, deleteSpecialty, moveSpecialty, setSpecialtyActive, updateSpecialty } from "@/server/clinics/specialties";
 import { MAX_UPLOAD_BYTES } from "@/server/images/process";
 import { sectionPath } from "@/server/routing/urls";
@@ -266,4 +267,14 @@ export async function removeDoctorPhotoAction(fd: FormData): Promise<FormState> 
 
 export async function saveDoctorServicesAction(fd: FormData): Promise<FormState> {
   return runContent((actor, clinicId, ip) => saveDoctorServices(actor, clinicId, text(fd, "doctorId", 64), formRaw(fd), ip));
+}
+
+// ---- WhatsApp templates ----
+
+export async function saveTemplateAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => saveTemplate(actor, clinicId, text(fd, "key", 40), formRaw(fd), ip));
+}
+
+export async function resetTemplateAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => resetTemplate(actor, clinicId, text(fd, "key", 40), ip));
 }

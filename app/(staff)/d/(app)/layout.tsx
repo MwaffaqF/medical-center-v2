@@ -15,6 +15,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
     links.push(
       { href: sectionPath("staff", "/doctors"), label: t("nav.doctors") },
       { href: sectionPath("staff", "/specialties"), label: t("nav.specialties") },
+      { href: sectionPath("staff", "/messages"), label: t("nav.messages") },
       { href: sectionPath("staff", "/staff"), label: t("nav.staff") },
       { href: sectionPath("staff", "/branding"), label: t("nav.branding") },
       { href: sectionPath("staff", "/settings"), label: t("nav.settings") },

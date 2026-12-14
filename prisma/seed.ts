@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { DEMO_CLINIC } from "@/lib/demo";
+import { DEFAULT_TEMPLATES, TEMPLATE_KEYS } from "@/lib/message-templates";
 import { hashPassword, isStrongEnough, MIN_PASSWORD_LENGTH } from "@/server/auth/password";
 
 /**
@@ -106,6 +107,10 @@ async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Pr
   });
   const missing = Object.fromEntries(Object.entries(DEMO_PROFILE).filter(([key]) => clinic[key as keyof typeof DEMO_PROFILE] === null));
   if (Object.keys(missing).length > 0) await db.clinic.update({ where: { id: clinic.id }, data: missing });
+  await db.messageTemplate.createMany({
+    data: TEMPLATE_KEYS.map((key) => ({ clinicId: clinic.id, key, bodyAr: DEFAULT_TEMPLATES[key].ar, bodyEn: DEFAULT_TEMPLATES[key].en })),
+    skipDuplicates: true,
+  });
   await seedDemoContent(db, clinic.id);
   if (!staffPassword) return;
   if (!isStrongEnough(staffPassword)) throw new Error(`SEED_DEMO_PASSWORD must have at least ${MIN_PASSWORD_LENGTH} characters`);

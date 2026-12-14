@@ -227,7 +227,8 @@
       "staff": "Staff",
       "branding": "Branding",
       "specialties": "Specialties",
-      "doctors": "Doctors"
+      "doctors": "Doctors",
+      "messages": "WhatsApp messages"
     },
     "settings": {
       "title": "Clinic settings",
@@ -459,6 +460,46 @@
       "price": "Price",
       "save": "Save prices",
       "saved": "Saved."
+    },
+    "messages": {
+      "title": "WhatsApp messages",
+      "intro": "The wording reception sends to patients on WhatsApp. Words in curly brackets are filled in when sending.",
+      "placeholdersTitle": "Fields you can use",
+      "bodyAr": "Arabic text",
+      "bodyEn": "English text",
+      "preview": "Preview with examples",
+      "save": "Save",
+      "saved": "Saved.",
+      "reset": "Restore the original text",
+      "confirmReset": "Restore this message's original text? Your changes will be lost.",
+      "edited": "Edited",
+      "keys": {
+        "confirmation": "Appointment confirmed",
+        "reminder": "Appointment reminder",
+        "rescheduled": "Appointment moved",
+        "cancelled": "Appointment cancelled",
+        "request_followup": "Booking request follow-up"
+      },
+      "placeholders": {
+        "patient_name": "Patient's name",
+        "doctor_name": "Doctor's name",
+        "specialty": "Doctor's specialty",
+        "booking_type": "Booking type",
+        "date": "Day and date",
+        "time": "Time",
+        "price": "Price",
+        "reference": "Booking code",
+        "center_name": "Clinic name",
+        "center_address": "Clinic address",
+        "map_url": "Map link"
+      },
+      "samples": {
+        "patient_name": "Ahmad",
+        "booking_type": "visit",
+        "date": "Sunday 20 December",
+        "time": "10:30 am",
+        "reference": "K7M2Q"
+      }
     }
   },
   "clinic": {
@@ -528,7 +569,9 @@
     "page_slug_taken": "This address is already used in your clinic. Choose another one.",
     "primary_not_chosen": "The main specialty must be one of the ticked specialties.",
     "duration_invalid": "Enter the length in minutes, from 5 to 480.",
-    "price_invalid": "The price is not valid. Type a number only, such as 1500."
+    "price_invalid": "The price is not valid. Type a number only, such as 1500.",
+    "template_empty": "Write the message text.",
+    "placeholder_unknown": "The message has an unknown field in curly brackets. Use only the fields listed."
   },
   "members": {
     "title": "Staff",
