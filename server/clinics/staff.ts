@@ -21,7 +21,7 @@ import { scopedDb, unscopedDb } from "@/server/db/client";
  */
 
 /** Defence in depth: the action's guard already checked this. */
-async function assertManager(actorId: string, clinicId: string): Promise<void> {
+export async function assertManager(actorId: string, clinicId: string): Promise<void> {
   const member = await scopedDb(clinicId).clinicMember.findFirst({ where: { userId: actorId, isActive: true, role: "manager" }, select: { id: true } });
   const clinic = await unscopedDb.clinic.findUnique({ where: { id: clinicId }, select: { status: true } });
   if (!member || clinic?.status !== "active") throw new ClinicAdminError("forbidden");

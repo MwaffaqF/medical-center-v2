@@ -67,11 +67,14 @@ Later, when you buy a domain, these become `admin.yourdomain`, `staff.yourdomain
 
 ## Step 4. Create the photo storage (Vercel Blob)
 
-Logos, cover photos and doctor photos will be stored here. Nothing uses it in this first version, but creating it now saves a trip later.
+Logos, cover photos, gallery photos and (later) doctor photos are stored here. The free plan is enough.
 
 1. In the project → **Storage** → **Create Database** → **Blob** → **Continue**.
-2. **Name** `medical-center-images`, **Region** Frankfurt. Click **Create**.
+2. **Name** `medical-center-images`, **Region** Frankfurt. If Vercel asks about access, choose **Public** (the photos are for the clinic websites). Click **Create**.
 3. Connect it to **Production only**.
+4. Check: project → **Settings** → **Environment Variables** now lists `BLOB_READ_WRITE_TOKEN`. Vercel added it; you never type or copy it.
+
+Without this storage the site still works, but saving a photo in the dashboard shows "Photo storage is not set up yet".
 
 ## Step 5. Deploy again
 
@@ -111,7 +114,8 @@ Each pull request that needs a new setting says so. You add it on Vercel (Produc
   - `SEED_ADMIN_PASSWORD`: a temporary password, **at least 10 characters**. You are asked to change it at your first sign-in. After that, delete this setting on Vercel: the account is created only once, and a later deployment never changes its password.
   - Optional, `SEED_DEMO_PASSWORD` (at least 10 characters): adds two demo accounts to the DentaLine clinic, `manager@dentaline.example` and `reception@dentaline.example`, both with this password. They are for showing the product, so they are not asked to change it.
   - If a password is shorter than 10 characters, or only one of the two admin settings is set, the deployment fails on purpose and the build log says why.
-- **Slice 4:** `SECRETS_KEY`, for two-factor sign-in. It is a random value made with your password manager, like the audit salt.
+- **Plan 2, Slice 4 (images and branding):** no setting to type. Only the photo storage from step 4 must exist and be connected, which adds `BLOB_READ_WRITE_TOKEN` by itself.
+- **Two-factor sign-in (postponed):** `SECRETS_KEY`. It is a random value made with your password manager, like the audit salt.
 - **Plan 4:** the Cloudflare Turnstile keys, for the booking form's bot check.
 
 ## Switching to a real domain

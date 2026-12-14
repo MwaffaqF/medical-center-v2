@@ -51,6 +51,9 @@ export const DEMO_PROFILE = {
     "A complete dental clinic caring for the whole family: check-ups and cleaning, orthodontics, cosmetic dentistry, implants and oral surgery, and children's dentistry.\nWe care about your comfort and explain every step before we start.",
   openingHoursAr: "السبت – الخميس: ١٠ صباحاً – ٨ مساءً\nالجمعة: مغلق",
   openingHoursEn: "Saturday – Thursday: 10 am – 8 pm\nFriday: closed",
+  // DentaLine's colours in v1 (soft blue and grey).
+  brandPrimary: "#9AB5C8",
+  brandSecondary: "#565656",
 } as const;
 
 async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Promise<void> {

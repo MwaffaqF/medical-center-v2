@@ -224,7 +224,8 @@
       "label": "Dashboard sections",
       "home": "Home",
       "settings": "Settings",
-      "staff": "Staff"
+      "staff": "Staff",
+      "branding": "Branding"
     },
     "settings": {
       "title": "Clinic settings",
@@ -288,6 +289,64 @@
         "en": "English",
         "minutes": "{count} minutes"
       }
+    },
+    "branding": {
+      "title": "Branding",
+      "intro": "Your clinic's colours, logo and photos, as they appear on its website.",
+      "viewSite": "View the website",
+      "colors": {
+        "title": "Colours",
+        "intro": "We adjust a shade when needed so text stays easy to read in light and dark mode.",
+        "brandPrimary": "Main colour",
+        "brandPrimaryHint": "For buttons and links.",
+        "brandSecondary": "Second colour",
+        "brandSecondaryHint": "For darker parts such as secondary buttons.",
+        "picker": "Pick from the colour palette",
+        "preset": "Colour {color}",
+        "useDefault": "Use the default colour",
+        "showNameWithLogo": "Show the clinic's name next to the logo",
+        "preview": "Preview",
+        "previewButton": "Book an appointment",
+        "previewSecondary": "Contact us",
+        "previewLink": "A link on the page",
+        "save": "Save colours",
+        "saved": "Colours saved."
+      },
+      "images": {
+        "title": "Logo and cover photo",
+        "intro": "JPG, PNG or WebP. We resize each photo and remove hidden details such as its location.",
+        "logo": "Logo",
+        "logoHint": "A logo with a transparent background (PNG) looks best.",
+        "logo_dark": "Logo for dark mode",
+        "logo_darkHint": "Optional: a light version of the logo, shown on dark backgrounds.",
+        "cover": "Cover photo",
+        "coverHint": "A wide photo of the clinic, shown at the top of the website.",
+        "none": "No image yet.",
+        "choose": "Choose a photo",
+        "replace": "Change photo",
+        "remove": "Remove",
+        "uploading": "Uploading…",
+        "saved": "Photo saved."
+      },
+      "gallery": {
+        "title": "Photo gallery",
+        "intro": "Up to {max} photos of the clinic, each with an optional short caption. ({count} of {max})",
+        "empty": "No photos in the gallery yet.",
+        "addTitle": "Add a photo",
+        "file": "Photo",
+        "captionAr": "Caption (Arabic)",
+        "captionEn": "Caption (English)",
+        "add": "Add to the gallery",
+        "added": "Photo added.",
+        "full": "The gallery is full. Remove a photo to add another.",
+        "photo": "Photo {n}",
+        "saveCaptions": "Save caption",
+        "saved": "Saved.",
+        "moveUp": "Move earlier",
+        "moveDown": "Move later",
+        "remove": "Remove photo",
+        "confirmRemove": "Remove this photo from the gallery?"
+      }
     }
   },
   "clinic": {
@@ -299,7 +358,8 @@
     "whatsapp": "Message us on WhatsApp",
     "address": "Address",
     "map": "Open the map",
-    "hours": "Opening hours"
+    "hours": "Opening hours",
+    "galleryTitle": "Inside the clinic"
   },
   "auth": {
     "email": "Email",
@@ -338,7 +398,15 @@
     "number_invalid": "One of the numbers is outside the allowed range.",
     "self_change": "You cannot change your own account here.",
     "last_manager": "The clinic must keep at least one active manager.",
-    "reset_not_allowed": "You cannot make a new password for this account. Ask the platform."
+    "reset_not_allowed": "You cannot make a new password for this account. Ask the platform.",
+    "color_invalid": "Write the colour as #RRGGBB, for example #0F766E.",
+    "gallery_full": "The gallery is full (8 photos). Remove one first.",
+    "image_too_large": "The photo is too large. Choose one under 4 MB.",
+    "image_invalid": "We could not read this photo. Choose a JPG, PNG or WebP image.",
+    "image_too_small": "The photo is too small. Choose one at least 64 pixels wide and high.",
+    "storage_not_configured": "Photo storage is not set up yet. Tell the platform owner.",
+    "storage_failed": "We could not save the photo right now. Try again.",
+    "upload_limited": "Too many uploads in the last hour. Try again later."
   },
   "members": {
     "title": "Staff",

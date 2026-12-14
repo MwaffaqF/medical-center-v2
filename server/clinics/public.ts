@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { isValidClinicSlug } from "@/lib/clinic-slug";
 import type { Locale } from "@/i18n/locales";
-import { unscopedDb } from "@/server/db/client";
+import { scopedDb, unscopedDb } from "@/server/db/client";
 
 /** What the public website may know about a clinic. Never staff or patient data. */
 export type PublicClinic = {
@@ -25,6 +25,12 @@ export type PublicClinic = {
   openingHoursEn: string | null;
   statsYears: number | null;
   statsPatients: number | null;
+  brandPrimary: string | null;
+  brandSecondary: string | null;
+  logoUrl: string | null;
+  logoDarkUrl: string | null;
+  coverUrl: string | null;
+  showNameWithLogo: boolean;
 };
 
 /** The clinic at an address, or null. Cached per request. */
@@ -53,10 +59,24 @@ export const findClinicBySlug = cache(async (slug: string): Promise<PublicClinic
       openingHoursEn: true,
       statsYears: true,
       statsPatients: true,
+      brandPrimary: true,
+      brandSecondary: true,
+      logoUrl: true,
+      logoDarkUrl: true,
+      coverUrl: true,
+      showNameWithLogo: true,
     },
   });
   if (!clinic) return null;
   return { ...clinic, defaultLocale: clinic.defaultLocale === "en" ? "en" : "ar" };
 });
+
+/** The clinic's website gallery, in the manager's order. Cached per request. */
+export const findClinicGallery = cache(async (clinicId: string) =>
+  scopedDb(clinicId).galleryImage.findMany({
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, url: true, width: true, height: true, captionAr: true, captionEn: true },
+  }),
+);
 
 export { localized } from "@/lib/localized";

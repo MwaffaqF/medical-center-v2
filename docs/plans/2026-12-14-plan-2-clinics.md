@@ -49,8 +49,8 @@ Two more:
 ### Slice 4: Images and branding
 
 - **Vercel Blob** storage. *The owner adds a Blob store in Vercel (free) before this slice is merged; the pull request explains the clicks.*
-- Image upload ported from Matjari: shrink in the browser, re-encode on the server (`sharp`, WebP, no EXIF), size limits, the `ImageUpload` table so a clinic can only use its own files, old files deleted when replaced.
-- **Branding** in the dashboard: primary and secondary colours, logo, dark logo, cover, show-name flag, hero slider photos (up to 8, with captions).
+- Image upload ported from Matjari: shrink in the browser, re-encode on the server (`sharp`, WebP, no EXIF), size limits, old files deleted when replaced. *Built without an `ImageUpload` table: each upload is processed and saved in one server step, so the browser never sends an image address and a clinic can only point at files the server stored in its own folder.*
+- **Branding** in the dashboard: primary and secondary colours, logo, dark logo, cover, show-name flag, gallery photos (up to 8, in order, with captions; Plan 4's website can show them as the slider).
 - **The colour engine** (design §9): readable shades, dark-mode rules, contrast tests. Applied on the server so the default colours never flash.
 
 ### Slice 5: Specialties
