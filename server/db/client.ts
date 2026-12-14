@@ -52,7 +52,7 @@ export const unscopedDb: PrismaClient = globalForPrisma.unscopedDb ?? createClie
 if (env.NODE_ENV !== "production") globalForPrisma.unscopedDb = unscopedDb;
 
 /** Models owned by a single clinic. Every one has a required `clinicId` column. */
-export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty"] as const satisfies readonly Prisma.ModelName[];
+export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "GalleryImage"] as const satisfies readonly Prisma.ModelName[];
 
 export type ClinicScopedModel = (typeof CLINIC_SCOPED_MODELS)[number];
 
@@ -152,6 +152,7 @@ export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.M
   Specialty: { clinic: "Clinic", doctors: "DoctorSpecialty" },
   Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty" },
   DoctorSpecialty: { clinic: "Clinic", doctor: "Doctor", specialty: "Specialty" },
+  GalleryImage: { clinic: "Clinic" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);

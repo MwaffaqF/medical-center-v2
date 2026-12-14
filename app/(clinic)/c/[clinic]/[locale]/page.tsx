@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isLocale } from "@/i18n/locales";
 import { whatsappUrl } from "@/lib/phone";
-import { findClinicBySlug, localized } from "@/server/clinics/public";
+import { findClinicBySlug, findClinicGallery, localized } from "@/server/clinics/public";
 import { clinicPath } from "@/server/routing/urls";
 
 /** Clinic website home (a shell until Plan 4 builds the real website). */
@@ -19,12 +19,31 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
   const about = pick(clinic.aboutAr, clinic.aboutEn);
   const address = pick(clinic.addressAr, clinic.addressEn);
   const hours = pick(clinic.openingHoursAr, clinic.openingHoursEn);
+  const gallery = await findClinicGallery(clinic.id);
+  const showName = clinic.showNameWithLogo || !clinic.logoUrl;
   const hasContact = Boolean(clinic.phone || clinic.whatsappPhone || address || clinic.mapUrl || hours);
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b bg-card">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <p className="text-lg font-medium">{name}</p>
+          <a href={clinicPath(clinic.slug, `/${locale}`)} className="flex min-h-11 items-center gap-3" data-testid="clinic-brand-link">
+            {clinic.logoUrl ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- already a resized WebP from our storage */}
+                <img
+                  src={clinic.logoUrl}
+                  alt={showName ? "" : name}
+                  className={clinic.logoDarkUrl ? "h-10 w-auto max-w-44 object-contain dark:hidden" : "h-10 w-auto max-w-44 object-contain"}
+                  data-testid="clinic-logo"
+                />
+                {clinic.logoDarkUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- already a resized WebP from our storage
+                  <img src={clinic.logoDarkUrl} alt={showName ? "" : name} className="hidden h-10 w-auto max-w-44 object-contain dark:block" />
+                ) : null}
+              </>
+            ) : null}
+            {showName ? <span className="text-lg font-medium">{name}</span> : null}
+          </a>
           <div className="flex items-center gap-2">
             {/* A full page load: the page language and direction live on <html>, above this page. */}
             <a
@@ -41,6 +60,10 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-10">
+        {clinic.coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- already a resized WebP from our storage
+          <img src={clinic.coverUrl} alt="" fetchPriority="high" className="aspect-[2/1] w-full rounded-2xl bg-muted object-cover sm:aspect-[21/8]" data-testid="clinic-cover" />
+        ) : null}
         <section className="flex flex-col gap-3">
           <h1 className="text-3xl text-balance">{name}</h1>
           {tagline ? (
@@ -51,6 +74,27 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
           {about ? <p className="max-w-[65ch] leading-relaxed whitespace-pre-line">{about}</p> : null}
           <p className="text-sm text-muted-foreground">{t("clinic.comingSoon")}</p>
         </section>
+        {gallery.length > 0 ? (
+          <section aria-labelledby="gallery-title" className="flex flex-col gap-4" data-testid="clinic-gallery">
+            <h2 id="gallery-title" className="text-xl">
+              {t("clinic.galleryTitle")}
+            </h2>
+            <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {gallery.map((photo) => {
+                const caption = pick(photo.captionAr, photo.captionEn);
+                return (
+                  <li key={photo.id}>
+                    <figure className="flex flex-col gap-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- already a resized WebP from our storage */}
+                      <img src={photo.url} alt={caption ?? ""} width={photo.width} height={photo.height} loading="lazy" className="aspect-square w-full rounded-xl bg-muted object-cover" />
+                      {caption ? <figcaption className="text-sm text-muted-foreground">{caption}</figcaption> : null}
+                    </figure>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
         {hasContact ? (
           <section aria-labelledby="contact-title" className="flex flex-col gap-4" data-testid="clinic-contact">
             <h2 id="contact-title" className="text-xl">

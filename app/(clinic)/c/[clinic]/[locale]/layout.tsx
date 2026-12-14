@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { isLocale } from "@/i18n/locales";
+import { clinicBrandCss } from "@/lib/brand-colors";
 import { findClinicBySlug, localized } from "@/server/clinics/public";
 
 export async function generateMetadata({ params }: LayoutProps<"/c/[clinic]/[locale]">): Promise<Metadata> {
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: LayoutProps<"/c/[clinic]/[loc
   return { title: localized(locale, clinic.nameAr, clinic.nameEn) };
 }
 
-/** Every clinic website page: a known clinic, a known language, and a neutral page while suspended. */
+/** Every clinic website page: a known clinic, a known language, its colours, and a neutral page while suspended. */
 export default async function ClinicLayout({ children, params }: LayoutProps<"/c/[clinic]/[locale]">) {
   const { clinic: slug, locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -26,5 +27,12 @@ export default async function ClinicLayout({ children, params }: LayoutProps<"/c
       </main>
     );
   }
-  return children;
+  // Only #RRGGBB values built by clinicBrandCss reach this style sheet (the database also refuses anything else).
+  const brandCss = clinicBrandCss(clinic.brandPrimary, clinic.brandSecondary);
+  return (
+    <>
+      {brandCss ? <style data-testid="clinic-brand" dangerouslySetInnerHTML={{ __html: brandCss }} /> : null}
+      {children}
+    </>
+  );
 }

@@ -3,6 +3,19 @@
 import { refresh } from "next/cache";
 import type { AccessResult, FormState, ResetResult } from "@/lib/form-state";
 import { requireClinicAccess } from "@/server/auth/guards";
+import {
+  BrandingError,
+  addGalleryImage,
+  isClinicImageKind,
+  moveGalleryImage,
+  removeClinicImage,
+  removeGalleryImage,
+  saveBrandColors,
+  setClinicImage,
+  updateGalleryCaptions,
+} from "@/server/clinics/branding";
+import { MAX_UPLOAD_BYTES } from "@/server/images/process";
+import { takeRateLimit } from "@/server/lib/rate-limit";
 import { addStaffAsManager, resetPasswordAsManager, setActiveAsManager, setRoleAsManager } from "@/server/clinics/staff";
 import { ClinicSettingsError, SETTINGS_SECTIONS, updateClinicSettings, type SettingsSection } from "@/server/clinics/settings";
 import { errorKeyFor } from "@/server/lib/error-keys";
@@ -70,4 +83,81 @@ export async function resetStaffPasswordAsManagerAction(fd: FormData): Promise<R
   } catch (error) {
     return { error: errorKeyFor(error) };
   }
+}
+
+// ---- Branding (managers) ----
+
+/** The uploaded file as bytes, or an error key. Size is checked before the file is read. */
+async function uploadedFile(fd: FormData): Promise<Buffer | "image_invalid" | "image_too_large"> {
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return "image_invalid";
+  if (file.size > MAX_UPLOAD_BYTES) return "image_too_large";
+  return Buffer.from(await file.arrayBuffer());
+}
+
+export async function saveBrandColorsAction(fd: FormData): Promise<FormState> {
+  const { user, clinic } = await requireClinicAccess({ roles: ["manager"] });
+  try {
+    await saveBrandColors(
+      user.id,
+      clinic.id,
+      { brandPrimary: text(fd, "brandPrimary", 20), brandSecondary: text(fd, "brandSecondary", 20), showNameWithLogo: fd.get("showNameWithLogo") === "on" },
+      await requestClientIp(),
+    );
+  } catch (error) {
+    return { error: errorKeyFor(error), field: error instanceof BrandingError ? error.field : undefined };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function uploadClinicImageAction(fd: FormData): Promise<FormState> {
+  const { user, clinic } = await requireClinicAccess({ roles: ["manager"] });
+  const kind = fd.get("kind");
+  if (!isClinicImageKind(kind)) return { error: "invalid_input" };
+  if (!(await takeRateLimit(`upload:${user.id}`, 60, 60 * 60))) return { error: "upload_limited" };
+  const file = await uploadedFile(fd);
+  if (typeof file === "string") return { error: file };
+  try {
+    await setClinicImage(user.id, clinic.id, kind, file, await requestClientIp());
+  } catch (error) {
+    return { error: errorKeyFor(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function removeClinicImageAction(fd: FormData): Promise<FormState> {
+  const kind = fd.get("kind");
+  if (!isClinicImageKind(kind)) return { error: "invalid_input" };
+  return runStaffAction((actor, clinicId, ip) => removeClinicImage(actor, clinicId, kind, ip));
+}
+
+export async function addGalleryImageAction(fd: FormData): Promise<FormState> {
+  const { user, clinic } = await requireClinicAccess({ roles: ["manager"] });
+  if (!(await takeRateLimit(`upload:${user.id}`, 60, 60 * 60))) return { error: "upload_limited" };
+  const file = await uploadedFile(fd);
+  if (typeof file === "string") return { error: file };
+  try {
+    await addGalleryImage(user.id, clinic.id, file, { captionAr: text(fd, "captionAr", 300), captionEn: text(fd, "captionEn", 300) }, await requestClientIp());
+  } catch (error) {
+    return { error: errorKeyFor(error), field: error instanceof BrandingError ? error.field : undefined };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function updateGalleryCaptionsAction(fd: FormData): Promise<FormState> {
+  return runStaffAction((actor, clinicId, ip) =>
+    updateGalleryCaptions(actor, clinicId, text(fd, "imageId", 64), { captionAr: text(fd, "captionAr", 300), captionEn: text(fd, "captionEn", 300) }, ip),
+  );
+}
+
+export async function removeGalleryImageAction(fd: FormData): Promise<FormState> {
+  return runStaffAction((actor, clinicId, ip) => removeGalleryImage(actor, clinicId, text(fd, "imageId", 64), ip));
+}
+
+export async function moveGalleryImageAction(fd: FormData): Promise<FormState> {
+  const direction = fd.get("direction") === "up" ? "up" : "down";
+  return runStaffAction((actor, clinicId, ip) => moveGalleryImage(actor, clinicId, text(fd, "imageId", 64), direction, ip));
 }

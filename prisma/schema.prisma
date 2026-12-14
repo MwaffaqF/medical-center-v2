@@ -28,27 +28,36 @@ model Clinic {
   countryCode     String       @default("SY")
 
   // Profile (shown on the clinic website).
-  taglineAr       String?
-  taglineEn       String?
-  aboutAr         String?
-  aboutEn         String?
+  taglineAr        String?
+  taglineEn        String?
+  aboutAr          String?
+  aboutEn          String?
   // Contact. Phones are stored in E.164.
-  phone           String?
-  whatsappPhone   String?
-  addressAr       String?
-  addressEn       String?
-  mapUrl          String?
-  openingHoursAr  String?
-  openingHoursEn  String?
+  phone            String?
+  whatsappPhone    String?
+  addressAr        String?
+  addressEn        String?
+  mapUrl           String?
+  openingHoursAr   String?
+  openingHoursEn   String?
   // Booking rules (used by the slot engine in Plan 3).
-  slotStepMinutes Int     @default(10)
-  minLeadMinutes  Int     @default(120)
-  maxAdvanceDays  Int     @default(30)
+  slotStepMinutes  Int     @default(10)
+  minLeadMinutes   Int     @default(120)
+  maxAdvanceDays   Int     @default(30)
   // Website: optional real figures, and the privacy notice.
-  statsYears      Int?
-  statsPatients   Int?
-  privacyAr       String?
-  privacyEn       String?
+  statsYears       Int?
+  statsPatients    Int?
+  privacyAr        String?
+  privacyEn        String?
+  // Branding (dashboard → Branding). Colours are #RRGGBB; images are WebP URLs in our storage.
+  brandPrimary     String?
+  brandSecondary   String?
+  logoUrl          String?
+  /// Optional logo for dark mode (a light version of the logo).
+  logoDarkUrl      String?
+  coverUrl         String?
+  /// Show the clinic's name next to its logo in the website header.
+  showNameWithLogo Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -57,6 +66,7 @@ model Clinic {
   specialties Specialty[]
   doctors     Doctor[]
   doctorLinks DoctorSpecialty[]
+  gallery     GalleryImage[]
   auditLogs   AuditLog[]
 }
 
@@ -166,6 +176,25 @@ model DoctorSpecialty {
   @@id([doctorId, specialtyId])
   @@index([clinicId])
   @@index([specialtyId])
+}
+
+/// A photo in a clinic's website gallery (at most 8 per clinic). `url` is a WebP in our storage.
+model GalleryImage {
+  id        String   @id @default(cuid())
+  clinicId  String
+  url       String
+  width     Int
+  height    Int
+  captionAr String?
+  captionEn String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, id])
+  @@index([clinicId, sortOrder])
 }
 
 /// The two parts of the site with their own sign-in.
