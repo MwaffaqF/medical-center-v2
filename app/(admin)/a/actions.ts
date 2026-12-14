@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import type { ErrorKey, FormState } from "@/lib/form-state";
+import type { AccessResult, FormState, ResetResult } from "@/lib/form-state";
 import {
   addClinicStaff,
   createClinic,
@@ -47,8 +47,6 @@ const text = (fd: FormData, key: string, max = 500) => {
   return typeof v === "string" ? v.slice(0, max) : "";
 };
 
-/** A new account's details, shown once in the console. `tempPassword` is null for an existing account. */
-export type AccessResult = { error: ErrorKey } | { ok: true; email: string; tempPassword: string | null; clinicId?: string };
 
 async function runClinicAction(fn: (adminId: string, ip: string | null) => Promise<unknown>): Promise<FormState> {
   const admin = await requirePlatformRole("admin");
@@ -114,7 +112,7 @@ export async function setMemberActiveAction(fd: FormData): Promise<FormState> {
 }
 
 /** The new temporary password is returned once, for the owner to pass on. */
-export async function resetStaffPasswordAction(fd: FormData): Promise<{ error: ErrorKey } | { ok: true; tempPassword: string }> {
+export async function resetStaffPasswordAction(fd: FormData): Promise<ResetResult> {
   const admin = await requirePlatformRole("admin");
   try {
     return { ok: true, tempPassword: await resetStaffPassword(admin.id, text(fd, "clinicId", 64), text(fd, "memberId", 64), await requestClientIp()) };

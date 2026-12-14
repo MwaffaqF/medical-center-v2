@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
  * readable: leaving the page loses it (a new reset makes another).
  */
 export function TempPasswordNotice({ email, password }: { email: string; password: string | null }) {
-  const t = useTranslations("admin.access");
+  const t = useTranslations("members.access");
   const [copied, setCopied] = useState(false);
   if (!password) {
     return (
