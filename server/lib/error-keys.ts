@@ -2,6 +2,7 @@ import "server-only";
 import { ZodError } from "zod";
 import type { ErrorKey } from "@/lib/form-state";
 import { AuthError, type AuthErrorCode } from "@/server/auth/errors";
+import { ClinicAdminError, type ClinicAdminErrorCode } from "@/server/admin/clinics";
 import { PlatformSettingsError } from "@/server/platform/settings";
 
 export type { ErrorKey };
@@ -14,6 +15,20 @@ export const AUTH_ERROR_KEYS: Record<AuthErrorCode, ErrorKey> = {
   forbidden: "forbidden",
 };
 
+export const CLINIC_ADMIN_ERROR_KEYS: Record<ClinicAdminErrorCode, ErrorKey> = {
+  not_found: "not_found",
+  name_required: "name_missing",
+  slug_invalid: "slug_invalid",
+  slug_taken: "slug_taken",
+  email_invalid: "email_invalid",
+  admin_account: "admin_account",
+  already_member: "already_member",
+  invalid_transition: "invalid_transition",
+  reason_required: "reason_required",
+  role_invalid: "invalid_input",
+  forbidden: "forbidden",
+};
+
 /**
  * Translatable message key for an expected failure. Unexpected errors are logged and reported as
  * "unknown", so raw codes and stack traces never reach the user.
@@ -21,6 +36,7 @@ export const AUTH_ERROR_KEYS: Record<AuthErrorCode, ErrorKey> = {
 export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof AuthError) return AUTH_ERROR_KEYS[error.code];
   if (error instanceof PlatformSettingsError) return error.code;
+  if (error instanceof ClinicAdminError) return CLINIC_ADMIN_ERROR_KEYS[error.code];
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";

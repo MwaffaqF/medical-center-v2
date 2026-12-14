@@ -11,6 +11,7 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/a">) {
   const t = await getTranslations("admin");
   const links = [
     { href: sectionPath("admin", "/"), label: t("nav.home") },
+    { href: sectionPath("admin", "/clinics"), label: t("nav.clinics") },
     { href: sectionPath("admin", "/settings"), label: t("nav.settings") },
   ];
   return (

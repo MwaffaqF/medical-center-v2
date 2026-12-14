@@ -7,8 +7,8 @@ import type { FormState } from "@/lib/form-state";
  * Submits a form to a server action inside a transition. Unlike `<form action>`, the inputs keep
  * their values when the action returns an error.
  */
-export function useServerForm(action: (formData: FormData) => Promise<FormState>) {
-  const [state, setState] = useState<FormState>();
+export function useServerForm<T = FormState>(action: (formData: FormData) => Promise<T>) {
+  const [state, setState] = useState<T>();
   const [pending, startTransition] = useTransition();
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -18,5 +18,5 @@ export function useServerForm(action: (formData: FormData) => Promise<FormState>
       startTransition(() => setState(result));
     });
   };
-  return { state, pending, onSubmit };
+  return { state, pending, onSubmit, reset: () => setState(undefined) };
 }
