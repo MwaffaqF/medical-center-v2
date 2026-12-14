@@ -12,7 +12,28 @@ describe("findClinicBySlug", () => {
     await unscopedDb.clinic.create({ data: { slug: "dentaline", nameAr: "دنتالاين", nameEn: "DentaLine", defaultLocale: "en" } });
     const clinic = await findClinicBySlug("DentaLine");
     expect(clinic).toMatchObject({ slug: "dentaline", status: "active", nameAr: "دنتالاين", nameEn: "DentaLine", defaultLocale: "en" });
-    expect(Object.keys(clinic ?? {}).sort()).toEqual(["defaultLocale", "id", "nameAr", "nameEn", "slug", "status"]);
+    // Never staff, booking rules or the suspension reason.
+    expect(Object.keys(clinic ?? {}).sort()).toEqual([
+      "aboutAr",
+      "aboutEn",
+      "addressAr",
+      "addressEn",
+      "defaultLocale",
+      "id",
+      "mapUrl",
+      "nameAr",
+      "nameEn",
+      "openingHoursAr",
+      "openingHoursEn",
+      "phone",
+      "slug",
+      "statsPatients",
+      "statsYears",
+      "status",
+      "taglineAr",
+      "taglineEn",
+      "whatsappPhone",
+    ]);
   });
 
   it("returns null for unknown, invalid and reserved addresses", async () => {

@@ -8,12 +8,12 @@ test("a clinic's bare address goes to its default language, and the language swi
   await page.goto(site);
   await expect(page).toHaveURL(`${site}/ar`);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: `أهلاً بكم في ${clinic.nameAr}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: clinic.nameAr, level: 1 })).toBeVisible();
 
   await page.getByTestId("locale-switch").click();
   await expect(page).toHaveURL(`${site}/en`);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.getByRole("heading", { name: `Welcome to ${clinic.nameEn}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: clinic.nameEn, level: 1 })).toBeVisible();
 
   // The bare address now remembers English.
   await page.goto(site);
@@ -44,5 +44,5 @@ test("a suspended clinic's website shows a neutral notice", async ({ page }) => 
 
 test("the demo clinic from the seed is online", async ({ page }) => {
   await page.goto(`${clinicSite("dentaline")}/en`);
-  await expect(page.getByRole("heading", { name: "Welcome to DentaLine Clinic" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "DentaLine Clinic", level: 1 })).toBeVisible();
 });

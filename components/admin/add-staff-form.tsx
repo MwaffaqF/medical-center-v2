@@ -8,7 +8,7 @@ import { useServerForm } from "@/components/form/use-server-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { AccessResult } from "@/app/(admin)/a/actions";
-import { NativeSelect } from "./native-select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { TempPasswordNotice } from "./temp-password-notice";
 
 export function AddStaffForm({ clinicId, action }: { clinicId: string; action: (fd: FormData) => Promise<AccessResult> }) {

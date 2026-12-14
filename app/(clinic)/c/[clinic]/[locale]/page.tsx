@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isLocale } from "@/i18n/locales";
+import { whatsappUrl } from "@/lib/phone";
 import { findClinicBySlug, localized } from "@/server/clinics/public";
 import { clinicPath } from "@/server/routing/urls";
 
@@ -13,6 +14,12 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
   const t = await getTranslations();
   const other = locale === "ar" ? "en" : "ar";
   const name = localized(locale, clinic.nameAr, clinic.nameEn);
+  const pick = (ar: string | null, en: string | null) => (locale === "en" ? en || ar : ar || en);
+  const tagline = pick(clinic.taglineAr, clinic.taglineEn);
+  const about = pick(clinic.aboutAr, clinic.aboutEn);
+  const address = pick(clinic.addressAr, clinic.addressEn);
+  const hours = pick(clinic.openingHoursAr, clinic.openingHoursEn);
+  const hasContact = Boolean(clinic.phone || clinic.whatsappPhone || address || clinic.mapUrl || hours);
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b bg-card">
@@ -33,9 +40,70 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-10">
-        <h1 className="text-3xl">{t("clinic.welcome", { name })}</h1>
-        <p className="text-muted-foreground">{t("clinic.comingSoon")}</p>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 py-10">
+        <section className="flex flex-col gap-3">
+          <h1 className="text-3xl text-balance">{name}</h1>
+          {tagline ? (
+            <p className="text-xl font-light text-muted-foreground" data-testid="clinic-tagline">
+              {tagline}
+            </p>
+          ) : null}
+          {about ? <p className="max-w-[65ch] leading-relaxed whitespace-pre-line">{about}</p> : null}
+          <p className="text-sm text-muted-foreground">{t("clinic.comingSoon")}</p>
+        </section>
+        {hasContact ? (
+          <section aria-labelledby="contact-title" className="flex flex-col gap-4" data-testid="clinic-contact">
+            <h2 id="contact-title" className="text-xl">
+              {t("clinic.contactTitle")}
+            </h2>
+            <dl className="grid gap-6 sm:grid-cols-2">
+              {clinic.phone || clinic.whatsappPhone ? (
+                <div className="flex flex-col gap-2">
+                  <dt className="text-sm text-muted-foreground">{t("clinic.phone")}</dt>
+                  <dd className="flex flex-wrap gap-2">
+                    {clinic.phone ? (
+                      <a href={`tel:${clinic.phone}`} dir="ltr" className="inline-flex min-h-11 items-center rounded-md border px-3 hover:bg-muted">
+                        {clinic.phone}
+                      </a>
+                    ) : null}
+                    {clinic.whatsappPhone ? (
+                      <a
+                        href={whatsappUrl(clinic.whatsappPhone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center rounded-md border px-3 hover:bg-muted"
+                        data-testid="clinic-whatsapp"
+                      >
+                        {t("clinic.whatsapp")}
+                      </a>
+                    ) : null}
+                  </dd>
+                </div>
+              ) : null}
+              {address || clinic.mapUrl ? (
+                <div className="flex flex-col gap-2">
+                  <dt className="text-sm text-muted-foreground">{t("clinic.address")}</dt>
+                  <dd className="flex flex-col gap-1">
+                    {address ? <span>{address}</span> : null}
+                    {clinic.mapUrl ? (
+                      <a href={clinic.mapUrl} target="_blank" rel="noopener noreferrer" className="self-start text-link underline-offset-4 hover:underline">
+                        {t("clinic.map")}
+                      </a>
+                    ) : null}
+                  </dd>
+                </div>
+              ) : null}
+              {hours ? (
+                <div className="flex flex-col gap-2">
+                  <dt className="text-sm text-muted-foreground">{t("clinic.hours")}</dt>
+                  <dd className="whitespace-pre-line" data-testid="clinic-hours">
+                    {hours}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </section>
+        ) : null}
       </main>
     </div>
   );

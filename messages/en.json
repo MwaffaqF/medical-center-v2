@@ -243,13 +243,86 @@
     "suspendedBody": "The clinic's account is suspended. Contact the platform for help.",
     "noClinicTitle": "You are not a member of any clinic",
     "noClinicBody": "Ask your clinic manager or the platform to add you.",
-    "otherClinics": "Your other clinics"
+    "otherClinics": "Your other clinics",
+    "nav": {
+      "label": "Dashboard sections",
+      "home": "Home",
+      "settings": "Settings"
+    },
+    "settings": {
+      "title": "Clinic settings",
+      "intro": "What you write here appears on the clinic's website. Save each section on its own.",
+      "viewSite": "View the website",
+      "save": "Save",
+      "saved": "Saved.",
+      "sections": {
+        "profile": {
+          "title": "About the clinic",
+          "intro": "Name, slogan and a short description."
+        },
+        "contact": {
+          "title": "Contact",
+          "intro": "How patients reach you and when they can visit."
+        },
+        "booking": {
+          "title": "Booking rules",
+          "intro": "Used once online booking opens."
+        },
+        "website": {
+          "title": "Website",
+          "intro": "Optional figures and the privacy notice."
+        }
+      },
+      "fields": {
+        "nameAr": "Clinic name in Arabic",
+        "nameEn": "Clinic name in English",
+        "taglineAr": "Slogan in Arabic",
+        "taglineEn": "Slogan in English",
+        "aboutAr": "About, in Arabic",
+        "aboutEn": "About, in English",
+        "phone": "Clinic phone",
+        "whatsappPhone": "WhatsApp number",
+        "addressAr": "Address in Arabic",
+        "addressEn": "Address in English",
+        "mapUrl": "Map link",
+        "openingHoursAr": "Opening hours in Arabic",
+        "openingHoursEn": "Opening hours in English",
+        "defaultLocale": "Website's default language",
+        "slotStepMinutes": "Time between slots",
+        "minLeadMinutes": "Minimum notice (minutes)",
+        "maxAdvanceDays": "Furthest booking (days ahead)",
+        "statsYears": "Years of experience",
+        "statsPatients": "Patients treated",
+        "privacyAr": "Privacy notice in Arabic",
+        "privacyEn": "Privacy notice in English"
+      },
+      "hints": {
+        "phone": "Such as 0112233445 or +963112233445. Leave it empty to hide it.",
+        "whatsapp": "A WhatsApp button appears on the website when it is set.",
+        "mapUrl": "Copy the location link from Google Maps (it starts with https).",
+        "slotStep": "For example every 10 minutes: 10:00, 10:10, 10:20…",
+        "minLead": "120 means patients book at least two hours ahead. Reception can override it.",
+        "maxAdvance": "From 1 to 180 days.",
+        "stats": "Real figures only. Leave it empty to hide it.",
+        "privacy": "Shown on the website's privacy page. It must say the platform may access data for support."
+      },
+      "options": {
+        "ar": "Arabic",
+        "en": "English",
+        "minutes": "{count} minutes"
+      }
+    }
   },
   "clinic": {
-    "welcome": "Welcome to {name}",
     "comingSoon": "Online booking is coming soon.",
     "unavailableTitle": "This website is temporarily unavailable",
-    "unavailableBody": "Please try again later."
+    "unavailableBody": "Please try again later.",
+    "contactTitle": "Contact and visit",
+    "phone": "Phone",
+    "whatsapp": "Message us on WhatsApp",
+    "address": "Address",
+    "map": "Open the map",
+    "hours": "Opening hours"
   },
   "auth": {
     "email": "Email",
@@ -282,6 +355,9 @@
     "admin_account": "This is a platform admin account: it cannot be clinic staff, nor have its password reset here.",
     "already_member": "This person is already on the clinic's staff.",
     "invalid_transition": "The status has changed. Refresh the page.",
-    "reason_required": "Write the reason for suspending."
+    "reason_required": "Write the reason for suspending.",
+    "text_too_long": "One of the texts is too long.",
+    "url_invalid": "The link is not valid: it must start with https.",
+    "number_invalid": "One of the numbers is outside the allowed range."
   }
 }

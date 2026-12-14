@@ -24,8 +24,34 @@ model Clinic {
   /// "ar" or "en": the website language for visitors with no remembered choice.
   defaultLocale   String       @default("ar")
   timeZone        String       @default("Asia/Damascus")
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  /// ISO country for reading local phone numbers (e.g. 0944… in Syria).
+  countryCode     String       @default("SY")
+
+  // Profile (shown on the clinic website).
+  taglineAr       String?
+  taglineEn       String?
+  aboutAr         String?
+  aboutEn         String?
+  // Contact. Phones are stored in E.164.
+  phone           String?
+  whatsappPhone   String?
+  addressAr       String?
+  addressEn       String?
+  mapUrl          String?
+  openingHoursAr  String?
+  openingHoursEn  String?
+  // Booking rules (used by the slot engine in Plan 3).
+  slotStepMinutes Int     @default(10)
+  minLeadMinutes  Int     @default(120)
+  maxAdvanceDays  Int     @default(30)
+  // Website: optional real figures, and the privacy notice.
+  statsYears      Int?
+  statsPatients   Int?
+  privacyAr       String?
+  privacyEn       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   members     ClinicMember[]
   specialties Specialty[]

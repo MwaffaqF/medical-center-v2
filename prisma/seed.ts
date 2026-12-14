@@ -41,12 +41,26 @@ export const DEMO_STAFF = [
 ] as const;
 
 
+/** DentaLine's texts from v1's demo. Only empty fields are filled, so a manager's edits are kept. */
+export const DEMO_PROFILE = {
+  taglineAr: "انعكاس الكمال",
+  taglineEn: "Reflection of Perfection",
+  aboutAr:
+    "عيادة أسنان متكاملة تقدّم رعاية للأسنان لكل أفراد العائلة: الفحص والتنظيف، تقويم الأسنان، تجميل الابتسامة، الزرعات وجراحة الفم، وطب أسنان الأطفال.\nنهتم براحتك ونشرح لك كل خطوة قبل البدء.",
+  aboutEn:
+    "A complete dental clinic caring for the whole family: check-ups and cleaning, orthodontics, cosmetic dentistry, implants and oral surgery, and children's dentistry.\nWe care about your comfort and explain every step before we start.",
+  openingHoursAr: "السبت – الخميس: ١٠ صباحاً – ٨ مساءً\nالجمعة: مغلق",
+  openingHoursEn: "Saturday – Thursday: 10 am – 8 pm\nFriday: closed",
+} as const;
+
 async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Promise<void> {
   const clinic = await db.clinic.upsert({
     where: { slug: DEMO_CLINIC.slug },
     update: {},
-    create: { ...DEMO_CLINIC },
+    create: { ...DEMO_CLINIC, ...DEMO_PROFILE },
   });
+  const missing = Object.fromEntries(Object.entries(DEMO_PROFILE).filter(([key]) => clinic[key as keyof typeof DEMO_PROFILE] === null));
+  if (Object.keys(missing).length > 0) await db.clinic.update({ where: { id: clinic.id }, data: missing });
   if (!staffPassword) return;
   if (!isStrongEnough(staffPassword)) throw new Error(`SEED_DEMO_PASSWORD must have at least ${MIN_PASSWORD_LENGTH} characters`);
   for (const staff of DEMO_STAFF) {

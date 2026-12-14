@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { SectionNav } from "@/components/section-nav";
 import { SectionShell } from "@/components/section-shell";
 import { requirePlatformRole } from "@/server/auth/guards";
 import { sectionPath } from "@/server/routing/urls";
@@ -19,17 +19,7 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/a">) {
       title={t("title")}
       actions={
         <>
-          <nav aria-label={t("nav.label")}>
-            <ul className="flex gap-1">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-muted">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <SectionNav label={t("nav.label")} links={links} />
           <SignOutButton section="admin" />
         </>
       }

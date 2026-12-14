@@ -38,6 +38,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party skill files (bundled scripts), not app code.
+    ".claude/**",
   ]),
 ]);
 

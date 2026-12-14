@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import type { ErrorKey } from "@/lib/form-state";
 import { AuthError, type AuthErrorCode } from "@/server/auth/errors";
 import { ClinicAdminError, type ClinicAdminErrorCode } from "@/server/admin/clinics";
+import { ClinicSettingsError } from "@/server/clinics/settings";
 import { PlatformSettingsError } from "@/server/platform/settings";
 
 export type { ErrorKey };
@@ -37,6 +38,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof AuthError) return AUTH_ERROR_KEYS[error.code];
   if (error instanceof PlatformSettingsError) return error.code;
   if (error instanceof ClinicAdminError) return CLINIC_ADMIN_ERROR_KEYS[error.code];
+  if (error instanceof ClinicSettingsError) return error.code;
   if (error instanceof ZodError) return "invalid_input";
   console.error(error);
   return "unknown";
