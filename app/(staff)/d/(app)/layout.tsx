@@ -1,19 +1,24 @@
 import { getTranslations } from "next-intl/server";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { SectionNav } from "@/components/section-nav";
 import { SectionShell } from "@/components/section-shell";
 import { ClinicSwitcher } from "@/components/staff/clinic-switcher";
 import { requireClinicAccess } from "@/server/auth/guards";
+import { sectionPath } from "@/server/routing/urls";
 
 // Layouts do not protect a page's data on their own: every page under (app) also calls its guard.
 export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
-  const { clinic, memberships } = await requireClinicAccess();
+  const { clinic, member, memberships } = await requireClinicAccess();
   const t = await getTranslations("staff");
+  const links = [{ href: sectionPath("staff", "/"), label: t("nav.home") }];
+  if (member.role === "manager") links.push({ href: sectionPath("staff", "/settings"), label: t("nav.settings") });
   const clinics = memberships.map((m) => ({ id: m.clinic.id, nameAr: m.clinic.nameAr, nameEn: m.clinic.nameEn }));
   return (
     <SectionShell
       title={t("title")}
       actions={
         <>
+          <SectionNav label={t("nav.label")} links={links} />
           <ClinicSwitcher clinics={clinics} currentId={clinic.id} />
           <SignOutButton section="staff" />
         </>

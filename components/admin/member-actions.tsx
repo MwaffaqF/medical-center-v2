@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import type { ErrorKey, FormState } from "@/lib/form-state";
-import { NativeSelect } from "./native-select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { TempPasswordNotice } from "./temp-password-notice";
 
 type Member = { id: string; role: string; isActive: boolean; name: string; email: string };

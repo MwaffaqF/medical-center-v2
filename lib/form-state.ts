@@ -4,4 +4,5 @@ import type messages from "@/messages/en.json";
 export type ErrorKey = keyof (typeof messages)["errors"];
 
 /** What a form's server action returns when it does not redirect. */
-export type FormState = { error?: ErrorKey; ok?: boolean } | undefined;
+/** `field` names the input that caused `error`, when there is one. */
+export type FormState = { error?: ErrorKey; field?: string; ok?: boolean } | undefined;

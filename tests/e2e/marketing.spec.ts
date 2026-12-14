@@ -14,7 +14,7 @@ test("the platform home page lists the features, opens the demo clinic and stays
   await expect(answer).toBeVisible();
 
   await follow(page, page.getByTestId("demo-link"));
-  await expect(page.getByRole("heading", { name: "أهلاً بكم في عيادة دنتالاين" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "عيادة دنتالاين", level: 1 })).toBeVisible();
 });
 
 test("the WhatsApp button appears once the super admin saves a contact number", async ({ page }) => {
