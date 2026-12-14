@@ -22,7 +22,7 @@ export class StorageError extends Error {
   }
 }
 
-export const STORAGE_KINDS = ["logo", "logo_dark", "cover", "gallery"] as const;
+export const STORAGE_KINDS = ["logo", "logo_dark", "cover", "gallery", "doctor"] as const;
 export type StorageKind = (typeof STORAGE_KINDS)[number];
 
 const memory = new Map<string, { body: Buffer; contentType: string }>();
@@ -37,7 +37,7 @@ function blobAuth(): { token?: string } {
   throw new StorageError("storage_not_configured");
 }
 
-const KEY = /^clinics\/[A-Za-z0-9_-]+\/(logo|logo_dark|cover|gallery)\/[A-Za-z0-9_-]+\.webp$/;
+const KEY = /^clinics\/[A-Za-z0-9_-]+\/(logo|logo_dark|cover|gallery|doctor)\/[A-Za-z0-9_-]+\.webp$/;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** The storage key of one image. Both ids must be plain ids (no slashes or dots). */

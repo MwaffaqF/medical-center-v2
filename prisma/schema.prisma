@@ -143,19 +143,36 @@ model Specialty {
   @@unique([clinicId, id])
 }
 
-/// A doctor of a clinic (fields grow in Plan 2). `memberId` links an optional doctor sign-in.
+enum Gender {
+  male
+  female
+}
+
+/// A doctor of a clinic. `slug` is the doctor's page address; `memberId` links an optional doctor sign-in.
 model Doctor {
-  id        String   @id @default(cuid())
-  clinicId  String
-  slug      String
-  nameAr    String
-  nameEn    String?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
+  id               String   @id @default(cuid())
+  clinicId         String
+  slug             String
+  nameAr           String
+  nameEn           String?
+  titleAr          String?
+  titleEn          String?
+  /// Square WebP in our storage, shown round.
+  photoUrl         String?
+  bioAr            String?
+  bioEn            String?
+  qualificationsAr String?
+  qualificationsEn String?
+  /// Language codes the doctor speaks (see lib/doctor-languages.ts).
+  languages        String[] @default([])
+  gender           Gender?
+  yearsExperience  Int?
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
   /// Same-clinic member only: guarded by a database trigger (optional link).
-  memberId  String?  @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  memberId         String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   member      ClinicMember?     @relation(fields: [memberId], references: [id], onDelete: SetNull)

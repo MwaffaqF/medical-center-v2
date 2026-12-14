@@ -16,6 +16,16 @@ import {
   updateGalleryCaptions,
 } from "@/server/clinics/branding";
 import { ContentError } from "@/server/clinics/content-fields";
+import {
+  createDoctor,
+  deleteDoctor,
+  moveDoctor,
+  removeDoctorPhoto,
+  setDoctorActive,
+  setDoctorPhoto,
+  updateDoctor,
+  type DoctorInput,
+} from "@/server/clinics/doctors";
 import { createSpecialty, deleteSpecialty, moveSpecialty, setSpecialtyActive, updateSpecialty } from "@/server/clinics/specialties";
 import { MAX_UPLOAD_BYTES } from "@/server/images/process";
 import { sectionPath } from "@/server/routing/urls";
@@ -206,4 +216,49 @@ export async function moveSpecialtyAction(fd: FormData): Promise<FormState> {
 
 export async function deleteSpecialtyAction(fd: FormData): Promise<FormState> {
   return runContent((actor, clinicId, ip) => deleteSpecialty(actor, clinicId, text(fd, "id", 64), ip));
+}
+
+// ---- Content: doctors ----
+
+function doctorInput(fd: FormData): DoctorInput {
+  const many = (name: string) => fd.getAll(name).filter((v): v is string => typeof v === "string").slice(0, 50).map((v) => v.slice(0, 64));
+  return { raw: formRaw(fd), specialtyIds: many("specialtyIds"), languages: many("languages") };
+}
+
+export async function createDoctorAction(fd: FormData): Promise<FormState> {
+  let id = "";
+  const result = await runContent(async (actor, clinicId, ip) => {
+    id = await createDoctor(actor, clinicId, doctorInput(fd), ip);
+  });
+  // Straight to the doctor's page, where the photo can be added.
+  if (result?.ok) redirect(sectionPath("staff", `/doctors/${id}`));
+  return result;
+}
+
+export async function updateDoctorAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => updateDoctor(actor, clinicId, text(fd, "id", 64), doctorInput(fd), ip));
+}
+
+export async function setDoctorActiveAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => setDoctorActive(actor, clinicId, text(fd, "id", 64), text(fd, "active", 1) === "1", ip));
+}
+
+export async function moveDoctorAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => moveDoctor(actor, clinicId, text(fd, "id", 64), fd.get("direction") === "up" ? "up" : "down", ip));
+}
+
+export async function deleteDoctorAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => deleteDoctor(actor, clinicId, text(fd, "id", 64), ip));
+}
+
+export async function uploadDoctorPhotoAction(fd: FormData): Promise<FormState> {
+  const { user } = await requireClinicAccess({ roles: ["manager"] });
+  if (!(await takeRateLimit(`upload:${user.id}`, 60, 60 * 60))) return { error: "upload_limited" };
+  const file = await uploadedFile(fd);
+  if (typeof file === "string") return { error: file };
+  return runContent((actor, clinicId, ip) => setDoctorPhoto(actor, clinicId, text(fd, "doctorId", 64), file, ip));
+}
+
+export async function removeDoctorPhotoAction(fd: FormData): Promise<FormState> {
+  return runContent((actor, clinicId, ip) => removeDoctorPhoto(actor, clinicId, text(fd, "doctorId", 64), ip));
 }

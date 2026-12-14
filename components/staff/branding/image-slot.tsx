@@ -9,19 +9,22 @@ import { downsizeImage } from "@/lib/client-resize";
 import type { ErrorKey, FormState } from "@/lib/form-state";
 import { cn } from "@/lib/utils";
 
-type Kind = "logo" | "logo_dark" | "cover";
+type Kind = "logo" | "logo_dark" | "cover" | "doctor";
 
-/** One clinic image (logo, dark-mode logo or cover): shows it, uploads a new one, removes it. */
+/** One image (logo, dark-mode logo, cover or a doctor's photo): shows it, uploads a new one, removes it. */
 export function ImageSlot({
   kind,
   url,
   upload,
   remove,
+  extra = {},
 }: {
   kind: Kind;
   url: string | null;
   upload: (fd: FormData) => Promise<FormState>;
   remove: (fd: FormData) => Promise<FormState>;
+  /** Extra form values sent with every upload and removal (e.g. the doctor's id). */
+  extra?: Record<string, string>;
 }) {
   const t = useTranslations("staff.branding.images");
   const id = useId();
@@ -29,7 +32,12 @@ export function ImageSlot({
   const [pending, start] = useTransition();
   const [error, setError] = useState<ErrorKey>();
   const [saved, setSaved] = useState(false);
-  const isLogo = kind !== "cover";
+  const isLogo = kind === "logo" || kind === "logo_dark";
+  const isPhoto = kind === "doctor";
+  const withExtra = (fd: FormData) => {
+    for (const [k, v] of Object.entries(extra)) fd.set(k, v);
+    return fd;
+  };
 
   const run = (fd: FormData, fn: (fd: FormData) => Promise<FormState>) =>
     start(async () => {
@@ -44,9 +52,9 @@ export function ImageSlot({
     if (!file) return;
     const fd = new FormData();
     fd.set("kind", kind);
-    fd.set("file", await downsizeImage(file, isLogo ? 1200 : 2400, isLogo), file.name);
+    fd.set("file", await downsizeImage(file, isLogo || isPhoto ? 1200 : 2400, isLogo), file.name);
     if (input.current) input.current.value = "";
-    run(fd, upload);
+    run(withExtra(fd), upload);
   };
 
   return (
@@ -60,7 +68,7 @@ export function ImageSlot({
       <div
         className={cn(
           "flex items-center justify-center overflow-hidden rounded-lg border",
-          isLogo ? "h-28 p-3" : "aspect-[16/9] w-full",
+          isLogo ? "h-28 p-3" : isPhoto ? "size-32 rounded-full" : "aspect-[16/9] w-full",
           kind === "logo_dark" ? "bg-[#0b1120]" : "bg-muted",
         )}
       >
@@ -97,7 +105,7 @@ export function ImageSlot({
             onClick={() => {
               const fd = new FormData();
               fd.set("kind", kind);
-              run(fd, remove);
+              run(withExtra(fd), remove);
             }}
           >
             {t("remove")}

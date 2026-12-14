@@ -5,7 +5,7 @@ import "server-only";
  * `ContentError` naming the field, so the form can mark it.
  */
 
-export type ContentErrorCode = "name_missing" | "text_too_long" | "page_slug_invalid" | "page_slug_taken" | "number_invalid" | "invalid_input" | "not_found" | "in_use";
+export type ContentErrorCode = "name_missing" | "text_too_long" | "page_slug_invalid" | "page_slug_taken" | "number_invalid" | "invalid_input" | "not_found" | "in_use" | "primary_not_chosen";
 
 export class ContentError extends Error {
   constructor(
@@ -56,4 +56,18 @@ export function changes<T extends Record<string, unknown>>(current: T, next: Par
     }
   }
   return { before, after, changed: Object.keys(after).length > 0 };
+}
+
+/** An optional whole number written with Latin or Arabic digits; empty means none. */
+export function optionalWholeNumber(raw: Raw, field: string, min: number, max: number): number | null {
+  const value = (raw[field] ?? "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .trim()
+    .replace(/[,،٬\s]/g, "");
+  if (!value) return null;
+  if (!/^\d{1,9}$/.test(value)) throw new ContentError("number_invalid", field);
+  const n = Number(value);
+  if (n < min || n > max) throw new ContentError("number_invalid", field);
+  return n;
 }

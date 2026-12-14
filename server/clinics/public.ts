@@ -88,4 +88,24 @@ export const findClinicSpecialties = cache(async (clinicId: string) =>
   }),
 );
 
+/** The clinic's shown doctors, each with their main specialty (if that specialty is shown too). */
+export const findClinicDoctors = cache(async (clinicId: string) => {
+  const rows = await scopedDb(clinicId).doctor.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: {
+      id: true,
+      slug: true,
+      nameAr: true,
+      nameEn: true,
+      titleAr: true,
+      titleEn: true,
+      photoUrl: true,
+      yearsExperience: true,
+      specialties: { where: { isPrimary: true, specialty: { isActive: true } }, select: { specialty: { select: { nameAr: true, nameEn: true } } } },
+    },
+  });
+  return rows.map(({ specialties, ...d }) => ({ ...d, primarySpecialty: specialties[0]?.specialty ?? null }));
+});
+
 export { localized } from "@/lib/localized";

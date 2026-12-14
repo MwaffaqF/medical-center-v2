@@ -21,6 +21,7 @@ const BOX: Record<StorageKind, [number, number]> = {
   logo_dark: [800, 400],
   cover: [1920, 1080],
   gallery: [1600, 1600],
+  doctor: [800, 800],
 };
 
 /**
@@ -40,9 +41,10 @@ export async function processImage(input: Buffer, kind: StorageKind): Promise<{ 
   if ((meta.width ?? 0) * (meta.height ?? 0) > LIMIT_INPUT_PIXELS) throw new ImageError("image_too_large");
 
   const [width, height] = BOX[kind];
+  // Doctor photos are cropped square (shown round), keeping the face area; the rest only shrink.
   const pipeline = sharp(input, { failOn: "error", limitInputPixels: LIMIT_INPUT_PIXELS })
     .rotate()
-    .resize(width, height, { fit: "inside", withoutEnlargement: true });
+    .resize(width, height, kind === "doctor" ? { fit: "cover", position: "attention", withoutEnlargement: true } : { fit: "inside", withoutEnlargement: true });
   try {
     const { data, info } = await pipeline.webp({ quality: kind === "logo" || kind === "logo_dark" ? 90 : 82 }).toBuffer({ resolveWithObject: true });
     return { data, width: info.width, height: info.height };

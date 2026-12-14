@@ -70,10 +70,25 @@ export const DEMO_SPECIALTIES = [
  * at all, so a later deployment never brings back what a manager removed on purpose (unless they
  * removed everything).
  */
+/** v1's four demo doctors; the first specialty listed is each doctor's main one. */
+export const DEMO_DOCTORS = [
+  { slug: "rami", nameAr: "د. رامي الحسن", nameEn: "Dr. Rami Al-Hasan", gender: "male", yearsExperience: 12, specs: ["orthodontics", "general"] },
+  { slug: "lama", nameAr: "د. لمى الأحمد", nameEn: "Dr. Lama Al-Ahmad", gender: "female", yearsExperience: 9, specs: ["cosmetic", "general"] },
+  { slug: "samer", nameAr: "د. سامر خليل", nameEn: "Dr. Samer Khalil", gender: "male", yearsExperience: 15, specs: ["implants"] },
+  { slug: "nour", nameAr: "د. نور الشامي", nameEn: "Dr. Nour Al-Shami", gender: "female", yearsExperience: 7, specs: ["pediatric", "general"] },
+] as const;
+
 async function seedDemoContent(db: PrismaClient, clinicId: string): Promise<void> {
   const [specialties, doctors] = await Promise.all([db.specialty.count({ where: { clinicId } }), db.doctor.count({ where: { clinicId } })]);
   if (specialties > 0 || doctors > 0) return;
   await db.specialty.createMany({ data: DEMO_SPECIALTIES.map((sp, i) => ({ ...sp, clinicId, sortOrder: i })) });
+  const specialtyIds = new Map((await db.specialty.findMany({ where: { clinicId }, select: { id: true, slug: true } })).map((sp) => [sp.slug, sp.id]));
+  for (const [i, { specs, ...doctor }] of DEMO_DOCTORS.entries()) {
+    const { id } = await db.doctor.create({ data: { ...doctor, clinicId, languages: ["ar", "en"], sortOrder: i }, select: { id: true } });
+    await db.doctorSpecialty.createMany({
+      data: specs.map((slug, j) => ({ clinicId, doctorId: id, specialtyId: specialtyIds.get(slug)!, isPrimary: j === 0 })),
+    });
+  }
 }
 
 async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Promise<void> {

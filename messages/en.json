@@ -226,7 +226,8 @@
       "settings": "Settings",
       "staff": "Staff",
       "branding": "Branding",
-      "specialties": "Specialties"
+      "specialties": "Specialties",
+      "doctors": "Doctors"
     },
     "settings": {
       "title": "Clinic settings",
@@ -327,7 +328,9 @@
         "replace": "Change photo",
         "remove": "Remove",
         "uploading": "Uploading…",
-        "saved": "Photo saved."
+        "saved": "Photo saved.",
+        "doctor": "Doctor's photo",
+        "doctorHint": "A clear photo of the face. We crop it into a circle."
       },
       "gallery": {
         "title": "Photo gallery",
@@ -398,6 +401,43 @@
         "icon": "Icon",
         "iconHint": "\"Auto\" picks a fitting icon from the name."
       }
+    },
+    "doctors": {
+      "title": "Doctors",
+      "intro": "Your clinic's doctors, in the order they appear on the website. Patients don't see hidden ones.",
+      "empty": "No doctors yet.",
+      "add": "Add a doctor",
+      "newTitle": "New doctor",
+      "create": "Add doctor",
+      "save": "Save",
+      "back": "← All doctors",
+      "confirmDelete": "Delete this doctor for good?",
+      "photoAfterCreate": "You can add the doctor's photo after saving.",
+      "noSpecialty": "No specialty",
+      "fields": {
+        "nameAr": "Name in Arabic",
+        "nameEn": "Name in English",
+        "slug": "Website address",
+        "slugHint": "Small English letters, numbers and hyphens, like dr-rami. Leave empty to make it from the English name.",
+        "titleAr": "Title in Arabic",
+        "titleEn": "Title in English",
+        "titleHint": "For example: Orthodontist",
+        "specialtyIds": "Specialties",
+        "specialtyHint": "Add specialties first on the Specialties page.",
+        "primarySpecialtyId": "Main specialty",
+        "primaryAuto": "The first ticked specialty",
+        "gender": "Gender",
+        "genderNone": "Not set",
+        "male": "Male",
+        "female": "Female",
+        "yearsExperience": "Years of experience",
+        "languages": "Languages",
+        "bioAr": "About, in Arabic",
+        "bioEn": "About, in English",
+        "qualificationsAr": "Qualifications in Arabic",
+        "qualificationsEn": "Qualifications in English",
+        "qualificationsHint": "One per line."
+      }
     }
   },
   "clinic": {
@@ -411,7 +451,9 @@
     "map": "Open the map",
     "hours": "Opening hours",
     "galleryTitle": "Inside the clinic",
-    "specialtiesTitle": "Our specialties"
+    "specialtiesTitle": "Our specialties",
+    "doctorsTitle": "Our doctors",
+    "yearsExperience": "{count, plural, one {# year of experience} other {# years of experience}}"
   },
   "auth": {
     "email": "Email",
@@ -461,7 +503,8 @@
     "upload_limited": "Too many uploads in the last hour. Try again later.",
     "in_use": "This is in use, so it can't be deleted. You can hide it instead.",
     "page_slug_invalid": "The address is not valid: use small English letters, digits and hyphens (2 to 60 characters).",
-    "page_slug_taken": "This address is already used in your clinic. Choose another one."
+    "page_slug_taken": "This address is already used in your clinic. Choose another one.",
+    "primary_not_chosen": "The main specialty must be one of the ticked specialties."
   },
   "members": {
     "title": "Staff",
@@ -489,5 +532,15 @@
     "you": "(you)",
     "managerIntro": "Add your clinic's staff and manage their accounts. Every change is logged.",
     "resetRule": "You can make a new password for receptionists who work only in this clinic. For managers, or people who also work at another clinic, ask the platform."
+  },
+  "languages": {
+    "ar": "Arabic",
+    "en": "English",
+    "fr": "French",
+    "de": "German",
+    "tr": "Turkish",
+    "ru": "Russian",
+    "ku": "Kurdish",
+    "hy": "Armenian"
   }
 }
