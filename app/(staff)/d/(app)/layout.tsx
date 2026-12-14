@@ -13,6 +13,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
   const links = [{ href: sectionPath("staff", "/"), label: t("nav.home") }];
   if (member.role === "manager") {
     links.push(
+      { href: sectionPath("staff", "/specialties"), label: t("nav.specialties") },
       { href: sectionPath("staff", "/staff"), label: t("nav.staff") },
       { href: sectionPath("staff", "/branding"), label: t("nav.branding") },
       { href: sectionPath("staff", "/settings"), label: t("nav.settings") },

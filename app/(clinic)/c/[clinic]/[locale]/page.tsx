@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isLocale } from "@/i18n/locales";
 import { whatsappUrl } from "@/lib/phone";
-import { findClinicBySlug, findClinicGallery, localized } from "@/server/clinics/public";
+import { SpecialtyIcon } from "@/components/specialty-icon";
+import { specialtyIcon } from "@/lib/specialty-icons";
+import { findClinicBySlug, findClinicGallery, findClinicSpecialties, localized } from "@/server/clinics/public";
 import { clinicPath } from "@/server/routing/urls";
 
 /** Clinic website home (a shell until Plan 4 builds the real website). */
@@ -19,7 +21,7 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
   const about = pick(clinic.aboutAr, clinic.aboutEn);
   const address = pick(clinic.addressAr, clinic.addressEn);
   const hours = pick(clinic.openingHoursAr, clinic.openingHoursEn);
-  const gallery = await findClinicGallery(clinic.id);
+  const [gallery, specialties] = await Promise.all([findClinicGallery(clinic.id), findClinicSpecialties(clinic.id)]);
   const showName = clinic.showNameWithLogo || !clinic.logoUrl;
   const hasContact = Boolean(clinic.phone || clinic.whatsappPhone || address || clinic.mapUrl || hours);
   return (
@@ -74,6 +76,29 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
           {about ? <p className="max-w-[65ch] leading-relaxed whitespace-pre-line">{about}</p> : null}
           <p className="text-sm text-muted-foreground">{t("clinic.comingSoon")}</p>
         </section>
+        {specialties.length > 0 ? (
+          <section aria-labelledby="specialties-title" className="flex flex-col gap-4" data-testid="clinic-specialties">
+            <h2 id="specialties-title" className="text-xl">
+              {t("clinic.specialtiesTitle")}
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {specialties.map((s) => {
+                const description = pick(s.descriptionAr, s.descriptionEn);
+                return (
+                  <li key={s.id} className="flex gap-3 rounded-xl border bg-card p-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-link">
+                      <SpecialtyIcon icon={specialtyIcon(s)} className="size-5" />
+                    </span>
+                    <div className="flex flex-col gap-1">
+                      <h3 className="font-medium">{pick(s.nameAr, s.nameEn)}</h3>
+                      {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
         {gallery.length > 0 ? (
           <section aria-labelledby="gallery-title" className="flex flex-col gap-4" data-testid="clinic-gallery">
             <h2 id="gallery-title" className="text-xl">

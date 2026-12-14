@@ -225,7 +225,8 @@
       "home": "Home",
       "settings": "Settings",
       "staff": "Staff",
-      "branding": "Branding"
+      "branding": "Branding",
+      "specialties": "Specialties"
     },
     "settings": {
       "title": "Clinic settings",
@@ -347,6 +348,56 @@
         "remove": "Remove photo",
         "confirmRemove": "Remove this photo from the gallery?"
       }
+    },
+    "content": {
+      "saved": "Saved.",
+      "auto": "Auto",
+      "moveUp": "Move earlier",
+      "moveDown": "Move later",
+      "hide": "Hide",
+      "show": "Show",
+      "delete": "Delete",
+      "hidden": "Hidden",
+      "doctorCount": "{count, plural, one {# doctor} other {# doctors}}",
+      "icons": {
+        "stethoscope": "Stethoscope",
+        "tooth": "Tooth",
+        "smile": "Smile",
+        "heart": "Heart",
+        "baby": "Baby",
+        "eye": "Eye",
+        "bone": "Bone",
+        "brain": "Brain",
+        "ear": "Ear",
+        "female": "Women's health",
+        "skin": "Skin and beauty",
+        "syringe": "Syringe",
+        "pill": "Medicine",
+        "microscope": "Microscope",
+        "activity": "Pulse",
+        "physio": "Physiotherapy"
+      }
+    },
+    "specialties": {
+      "title": "Specialties",
+      "intro": "The specialties your clinic offers, in the order they appear on the website. Patients don't see hidden ones.",
+      "empty": "No specialties yet.",
+      "add": "Add a specialty",
+      "newTitle": "New specialty",
+      "create": "Add specialty",
+      "save": "Save",
+      "back": "← All specialties",
+      "confirmDelete": "Delete this specialty for good?",
+      "fields": {
+        "nameAr": "Name in Arabic",
+        "nameEn": "Name in English",
+        "slug": "Website address",
+        "slugHint": "Small English letters, numbers and hyphens, like orthodontics. Leave empty to make it from the English name.",
+        "descriptionAr": "Description in Arabic",
+        "descriptionEn": "Description in English",
+        "icon": "Icon",
+        "iconHint": "\"Auto\" picks a fitting icon from the name."
+      }
     }
   },
   "clinic": {
@@ -359,7 +410,8 @@
     "address": "Address",
     "map": "Open the map",
     "hours": "Opening hours",
-    "galleryTitle": "Inside the clinic"
+    "galleryTitle": "Inside the clinic",
+    "specialtiesTitle": "Our specialties"
   },
   "auth": {
     "email": "Email",
@@ -406,7 +458,10 @@
     "image_too_small": "The photo is too small. Choose one at least 64 pixels wide and high.",
     "storage_not_configured": "Photo storage is not set up yet. Tell the platform owner.",
     "storage_failed": "We could not save the photo right now. Try again.",
-    "upload_limited": "Too many uploads in the last hour. Try again later."
+    "upload_limited": "Too many uploads in the last hour. Try again later.",
+    "in_use": "This is in use, so it can't be deleted. You can hide it instead.",
+    "page_slug_invalid": "The address is not valid: use small English letters, digits and hyphens (2 to 60 characters).",
+    "page_slug_taken": "This address is already used in your clinic. Choose another one."
   },
   "members": {
     "title": "Staff",

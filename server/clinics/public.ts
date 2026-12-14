@@ -79,4 +79,13 @@ export const findClinicGallery = cache(async (clinicId: string) =>
   }),
 );
 
+/** The clinic's visible specialties, in the manager's order. Cached per request. */
+export const findClinicSpecialties = cache(async (clinicId: string) =>
+  scopedDb(clinicId).specialty.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, slug: true, nameAr: true, nameEn: true, descriptionAr: true, descriptionEn: true, icon: true },
+  }),
+);
+
 export { localized } from "@/lib/localized";

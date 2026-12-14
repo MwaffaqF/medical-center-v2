@@ -120,17 +120,21 @@ model ClinicMember {
   @@index([clinicId])
 }
 
-/// A medical specialty a clinic offers (fields grow in Plan 2).
+/// A medical specialty a clinic offers. `slug` is its address on the clinic website.
 model Specialty {
-  id        String   @id @default(cuid())
-  clinicId  String
-  slug      String
-  nameAr    String
-  nameEn    String?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  clinicId      String
+  slug          String
+  nameAr        String
+  nameEn        String?
+  descriptionAr String?
+  descriptionEn String?
+  /// A key from lib/specialty-icons.ts; null = chosen from the name.
+  icon          String?
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   clinic  Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   doctors DoctorSpecialty[]

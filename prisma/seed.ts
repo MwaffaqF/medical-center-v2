@@ -56,6 +56,26 @@ export const DEMO_PROFILE = {
   brandSecondary: "#565656",
 } as const;
 
+/** DentaLine's sample specialties (from v1's demo). */
+export const DEMO_SPECIALTIES = [
+  { slug: "general", nameAr: "طب الأسنان العام", nameEn: "General dentistry", descriptionAr: "الفحص الدوري والتنظيف وحشوات الأسنان وعلاج الجذور.", descriptionEn: "Check-ups, cleaning, fillings and root canal treatment.", icon: "tooth" },
+  { slug: "orthodontics", nameAr: "تقويم الأسنان", nameEn: "Orthodontics", descriptionAr: "تقويم ثابت وشفاف لتصحيح ترتيب الأسنان والإطباق.", descriptionEn: "Fixed and clear aligners to straighten teeth and correct the bite.", icon: "tooth" },
+  { slug: "cosmetic", nameAr: "تجميل الأسنان", nameEn: "Cosmetic dentistry", descriptionAr: "تبييض الأسنان والقشور الخزفية وتصميم الابتسامة.", descriptionEn: "Whitening, veneers and smile design.", icon: "smile" },
+  { slug: "implants", nameAr: "الزرعات وجراحة الفم", nameEn: "Implants and oral surgery", descriptionAr: "زراعة الأسنان وقلع أضراس العقل والجراحة الفموية.", descriptionEn: "Dental implants, wisdom tooth removal and oral surgery.", icon: "tooth" },
+  { slug: "pediatric", nameAr: "طب أسنان الأطفال", nameEn: "Children's dentistry", descriptionAr: "رعاية لطيفة لأسنان الأطفال والوقاية من التسوس.", descriptionEn: "Gentle care for children's teeth and cavity prevention.", icon: "baby" },
+] as const;
+
+/**
+ * Sample content for the demo clinic. Added only while the clinic has no specialties and no doctors
+ * at all, so a later deployment never brings back what a manager removed on purpose (unless they
+ * removed everything).
+ */
+async function seedDemoContent(db: PrismaClient, clinicId: string): Promise<void> {
+  const [specialties, doctors] = await Promise.all([db.specialty.count({ where: { clinicId } }), db.doctor.count({ where: { clinicId } })]);
+  if (specialties > 0 || doctors > 0) return;
+  await db.specialty.createMany({ data: DEMO_SPECIALTIES.map((sp, i) => ({ ...sp, clinicId, sortOrder: i })) });
+}
+
 async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Promise<void> {
   const clinic = await db.clinic.upsert({
     where: { slug: DEMO_CLINIC.slug },
@@ -64,6 +84,7 @@ async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Pr
   });
   const missing = Object.fromEntries(Object.entries(DEMO_PROFILE).filter(([key]) => clinic[key as keyof typeof DEMO_PROFILE] === null));
   if (Object.keys(missing).length > 0) await db.clinic.update({ where: { id: clinic.id }, data: missing });
+  await seedDemoContent(db, clinic.id);
   if (!staffPassword) return;
   if (!isStrongEnough(staffPassword)) throw new Error(`SEED_DEMO_PASSWORD must have at least ${MIN_PASSWORD_LENGTH} characters`);
   for (const staff of DEMO_STAFF) {
