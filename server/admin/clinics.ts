@@ -23,6 +23,9 @@ export type ClinicAdminErrorCode =
   | "invalid_transition"
   | "reason_required"
   | "role_invalid"
+  | "self"
+  | "last_manager"
+  | "reset_not_allowed"
   | "forbidden";
 
 export class ClinicAdminError extends Error {
@@ -233,6 +236,39 @@ export async function addClinicStaff(
   ip: string | null,
 ): Promise<CreatedAccess> {
   await assertPlatformAdmin(actorId);
+  return addMember(actorId, clinicId, input, ip);
+}
+
+export async function setMemberRole(actorId: string, clinicId: string, memberId: string, role: string, ip: string | null) {
+  await assertPlatformAdmin(actorId);
+  if (!isStaffRole(role)) throw new ClinicAdminError("role_invalid");
+  await changeMemberRole(actorId, clinicId, await findMember(clinicId, memberId), role, ip);
+}
+
+/** A deactivated member loses access to this clinic at once (the guards check every request). */
+export async function setMemberActive(actorId: string, clinicId: string, memberId: string, active: boolean, ip: string | null) {
+  await assertPlatformAdmin(actorId);
+  await changeMemberActive(actorId, clinicId, await findMember(clinicId, memberId), active, ip);
+}
+
+/** The owner gives a clinic member a new temporary password (see `issueTempPassword`). */
+export async function resetStaffPassword(actorId: string, clinicId: string, memberId: string, ip: string | null): Promise<string> {
+  await assertPlatformAdmin(actorId);
+  return issueTempPassword(actorId, clinicId, await findMember(clinicId, memberId), ip);
+}
+
+// ---- Shared by the console and the clinic dashboard. Callers check who may act first. ----
+
+type Member = { id: string; userId: string; role: MemberRole; isActive: boolean };
+
+export async function findMember(clinicId: string, memberId: string): Promise<Member> {
+  const member = await scopedDb(clinicId).clinicMember.findFirst({ where: { id: memberId }, select: { id: true, userId: true, role: true, isActive: true } });
+  if (!member) throw new ClinicAdminError("not_found");
+  return member;
+}
+
+/** Adds a person to the clinic: an existing staff account, or a new one with a temporary password. */
+export async function addMember(actorId: string, clinicId: string, input: { name: string; email: string; role: string }, ip: string | null): Promise<CreatedAccess> {
   await assertClinic(clinicId);
   if (!isStaffRole(input.role)) throw new ClinicAdminError("role_invalid");
   const role = input.role;
@@ -260,27 +296,15 @@ export async function addClinicStaff(
   return { userId, email: person.email, tempPassword: person.kind === "new" ? person.tempPassword : null };
 }
 
-async function findMember(clinicId: string, memberId: string) {
-  const member = await scopedDb(clinicId).clinicMember.findFirst({ where: { id: memberId } });
-  if (!member) throw new ClinicAdminError("not_found");
-  return member;
-}
-
-export async function setMemberRole(actorId: string, clinicId: string, memberId: string, role: string, ip: string | null) {
-  await assertPlatformAdmin(actorId);
-  if (!isStaffRole(role)) throw new ClinicAdminError("role_invalid");
-  const member = await findMember(clinicId, memberId);
+export async function changeMemberRole(actorId: string, clinicId: string, member: Member, role: StaffRole, ip: string | null) {
   if (member.role === role) return;
-  await scopedDb(clinicId).clinicMember.updateMany({ where: { id: memberId }, data: { role } });
+  await scopedDb(clinicId).clinicMember.updateMany({ where: { id: member.id }, data: { role } });
   await audit({ actorId, clinicId, action: "staff.role_changed", targetType: "User", targetId: member.userId, before: { role: member.role }, after: { role }, ip });
 }
 
-/** A deactivated member loses access to this clinic at once (the guards check every request). */
-export async function setMemberActive(actorId: string, clinicId: string, memberId: string, active: boolean, ip: string | null) {
-  await assertPlatformAdmin(actorId);
-  const member = await findMember(clinicId, memberId);
+export async function changeMemberActive(actorId: string, clinicId: string, member: Member, active: boolean, ip: string | null) {
   if (member.isActive === active) return;
-  await scopedDb(clinicId).clinicMember.updateMany({ where: { id: memberId }, data: { isActive: active } });
+  await scopedDb(clinicId).clinicMember.updateMany({ where: { id: member.id }, data: { isActive: active } });
   await audit({
     actorId,
     clinicId,
@@ -294,13 +318,11 @@ export async function setMemberActive(actorId: string, clinicId: string, memberI
 }
 
 /**
- * Gives a clinic member a new temporary password (returned once, for the owner to pass on), forces a
- * change at the next sign-in and signs them out everywhere. Never an admin account: a reset must
- * never be a way to take one over.
+ * Gives a clinic member a new temporary password (returned once, to pass on), forces a change at
+ * the next sign-in and signs them out everywhere. Never an admin account, nor the actor's own: a
+ * reset must never be a way to take an account over.
  */
-export async function resetStaffPassword(actorId: string, clinicId: string, memberId: string, ip: string | null): Promise<string> {
-  await assertPlatformAdmin(actorId);
-  const member = await findMember(clinicId, memberId);
+export async function issueTempPassword(actorId: string, clinicId: string, member: Member, ip: string | null): Promise<string> {
   const user = await unscopedDb.user.findUnique({ where: { id: member.userId }, select: { id: true, platformRole: true } });
   if (!user) throw new ClinicAdminError("not_found");
   if (user.platformRole !== "none" || user.id === actorId) throw new ClinicAdminError("admin_account");

@@ -7,8 +7,8 @@ import { FormError } from "@/components/form/form-error";
 import { SubmitButton } from "@/components/form/submit-button";
 import { useServerForm } from "@/components/form/use-server-form";
 import { Input } from "@/components/ui/input";
-import type { AccessResult } from "@/app/(admin)/a/actions";
-import { TempPasswordNotice } from "./temp-password-notice";
+import type { AccessResult } from "@/lib/form-state";
+import { TempPasswordNotice } from "@/components/members/temp-password-notice";
 
 /** Creates a clinic and its first manager. `clinicsPath` is the console's clinic list address. */
 export function CreateClinicForm({ action, clinicsPath, addressExample }: { action: (fd: FormData) => Promise<AccessResult>; clinicsPath: string; addressExample: string }) {

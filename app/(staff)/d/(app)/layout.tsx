@@ -11,7 +11,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
   const { clinic, member, memberships } = await requireClinicAccess();
   const t = await getTranslations("staff");
   const links = [{ href: sectionPath("staff", "/"), label: t("nav.home") }];
-  if (member.role === "manager") links.push({ href: sectionPath("staff", "/settings"), label: t("nav.settings") });
+  if (member.role === "manager") {
+    links.push({ href: sectionPath("staff", "/staff"), label: t("nav.staff") }, { href: sectionPath("staff", "/settings"), label: t("nav.settings") });
+  }
   const clinics = memberships.map((m) => ({ id: m.clinic.id, nameAr: m.clinic.nameAr, nameEn: m.clinic.nameEn }));
   return (
     <SectionShell

@@ -7,12 +7,12 @@ import { SubmitButton } from "@/components/form/submit-button";
 import { useServerForm } from "@/components/form/use-server-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { AccessResult } from "@/app/(admin)/a/actions";
+import type { AccessResult } from "@/lib/form-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { TempPasswordNotice } from "./temp-password-notice";
 
 export function AddStaffForm({ clinicId, action }: { clinicId: string; action: (fd: FormData) => Promise<AccessResult> }) {
-  const t = useTranslations("admin.staff");
+  const t = useTranslations("members");
   const roles = useTranslations("staff.role");
   const { state, pending, onSubmit, reset } = useServerForm(action);
   if (state && "ok" in state) {

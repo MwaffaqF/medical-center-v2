@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AddStaffForm } from "@/components/admin/add-staff-form";
+import { AddStaffForm } from "@/components/members/add-staff-form";
 import { ClinicStatusForm } from "@/components/admin/clinic-status-form";
-import { MemberActions } from "@/components/admin/member-actions";
+import { MemberActions } from "@/components/members/member-actions";
 import { Card, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/locales";
 import { localized } from "@/lib/localized";
@@ -26,7 +26,7 @@ export default async function ClinicPage({ params }: PageProps<"/a/clinics/[id]"
   if (!data) notFound();
   const { clinic, members, activity } = data;
   const t = await getTranslations("admin.clinic");
-  const ts = await getTranslations("admin.staff");
+  const ts = await getTranslations("members");
   const roles = await getTranslations("staff.role");
   const tl = await getTranslations("admin.clinics");
   const ta = await getTranslations("admin.activity");

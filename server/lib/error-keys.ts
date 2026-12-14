@@ -27,6 +27,9 @@ export const CLINIC_ADMIN_ERROR_KEYS: Record<ClinicAdminErrorCode, ErrorKey> = {
   invalid_transition: "invalid_transition",
   reason_required: "reason_required",
   role_invalid: "invalid_input",
+  self: "self_change",
+  last_manager: "last_manager",
+  reset_not_allowed: "reset_not_allowed",
   forbidden: "forbidden",
 };
 
