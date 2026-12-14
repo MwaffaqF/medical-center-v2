@@ -56,21 +56,25 @@ Two more:
 ### Slice 5: Specialties
 
 - Dashboard → Specialties: Arabic and English names, address slug, descriptions, icon, order, active.
+- *As built: "Auto" picks an icon from the name; a specialty a doctor uses can be hidden but not deleted; the website lists shown specialties; the demo clinic gets v1's five dental specialties.*
 
 ### Slice 6: Doctors
 
 - Dashboard → Doctors: names, address slug, titles, round photo, bios, qualifications, languages, gender, years of experience, specialties (one marked primary), order, active.
+- *As built: a new doctor opens straight on their page to add the photo; with no specialty marked main, the first ticked one is; the database allows one main specialty per doctor; the website lists shown doctors with their main specialty; the demo clinic gets v1's four doctors.*
 
 ### Slice 7: Booking types and prices
 
 - The `Currency` table (SYP first, then USD) and the clinic's currency.
 - Per doctor: Visit, Re-visit and Session, each with its length, price and on/off.
 - One money parser that accepts Arabic-Indic digits and thousands commas.
+- *As built: currencies are filled by the migration (no seed needed) and are read-only to clinic code; the currency is chosen in Settings → Booking rules, and changing it keeps the typed numbers; a new doctor gets v1's defaults (visit 30 min, re-visit 20 min, session 60 min and off), with no price until one is typed; the website shows each doctor's visit price; the demo doctors get v1's prices.*
 
 ### Slice 8: WhatsApp templates
 
 - The five templates (confirmation, reminder, rescheduled, cancelled, request follow-up) in Arabic and English, with the placeholders from v1 and a preview.
 - Defaults from v1 are created with each new clinic.
+- *As built: Dashboard → WhatsApp messages; existing clinics got the defaults through the migration; unknown placeholders are refused; "Restore the original text" puts v1's wording back. Sending (with real appointments) comes with Plans 4 and 5.*
 
 ## Waiting on the owner's go-ahead
 
