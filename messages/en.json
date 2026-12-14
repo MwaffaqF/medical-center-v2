@@ -132,11 +132,11 @@
   "admin": {
     "title": "Platform console",
     "signedInAs": "You are signed in as {name}.",
-    "homeBody": "Clinic management tools arrive in the next updates.",
     "nav": {
       "label": "Console sections",
       "home": "Home",
-      "settings": "Settings"
+      "settings": "Settings",
+      "clinics": "Clinics"
     },
     "settings": {
       "title": "Platform settings",
@@ -147,6 +147,84 @@
       "whatsappHint": "For example 0944123456 or +963944123456. Leave it empty to hide the WhatsApp button.",
       "save": "Save settings",
       "saved": "Settings saved."
+    },
+    "home": {
+      "manageClinics": "Manage clinics"
+    },
+    "clinics": {
+      "title": "Clinics",
+      "new": "New clinic",
+      "search": "Search by name or address",
+      "searchSubmit": "Search",
+      "empty": "No clinics yet. Create the first one.",
+      "noResults": "No clinic matches this search.",
+      "staffCount": "{count, plural, one {# staff member} other {# staff}}",
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "newTitle": "New clinic",
+      "newIntro": "Enter the clinic's name and address, then its first manager. The manager gets a temporary password, shown to you once.",
+      "nameAr": "Clinic name in Arabic",
+      "nameEn": "Clinic name in English",
+      "optional": "Optional",
+      "slug": "Clinic address",
+      "slugHint": "Small English letters, digits and hyphens, such as al-noor for {example}. It is hard to change later.",
+      "firstManager": "First manager",
+      "managerName": "Manager's name",
+      "managerEmail": "Manager's email",
+      "managerEmailHint": "Used to sign in to the clinic dashboard.",
+      "create": "Create clinic",
+      "created": "The clinic was created.",
+      "openClinic": "Open the clinic's page"
+    },
+    "access": {
+      "newAccount": "Temporary password for {email}:",
+      "existingAccount": "{email} already has an account, so it was added to the clinic and keeps its password.",
+      "onceOnly": "It is shown only once. Send it to the person safely; they must change it at first sign-in.",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "clinic": {
+      "back": "← All clinics",
+      "statusTitle": "Status",
+      "suspendHint": "Suspending closes the clinic's dashboard and website until you reactivate it. Nothing is deleted.",
+      "reactivateHint": "Reactivating opens the dashboard and website again.",
+      "suspendReason": "Reason for suspending (only you see it)",
+      "suspend": "Suspend clinic",
+      "suspendConfirm": "Suspend this clinic? Its staff and patients will not be able to use it.",
+      "reactivate": "Reactivate clinic"
+    },
+    "staff": {
+      "title": "Staff",
+      "inactive": "Deactivated",
+      "mustChange": "Has not changed the temporary password yet",
+      "roleFor": "Role of {name}",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "resetPassword": "New password",
+      "resetConfirm": "Make a new temporary password for {name}? They will be signed out on every device.",
+      "addTitle": "Add a staff member",
+      "addIntro": "An email that already has an account is added with its current password; otherwise a new account gets a temporary password.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "add": "Add",
+      "addAnother": "Add another"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "empty": "No activity yet.",
+      "actions": {
+        "clinic_created": "Clinic created",
+        "clinic_suspended": "Clinic suspended",
+        "clinic_reactivated": "Clinic reactivated",
+        "staff_added": "Staff member added",
+        "staff_role_changed": "Staff role changed",
+        "staff_deactivated": "Staff member deactivated",
+        "staff_reactivated": "Staff member reactivated",
+        "staff_password_reset": "Staff password reset"
+      }
     }
   },
   "staff": {
@@ -195,6 +273,15 @@
     "forbidden": "You are not allowed to do this.",
     "unknown": "Something went wrong. Try again.",
     "name_required": "Enter the platform name in both languages (up to 80 characters).",
-    "phone_invalid": "The phone number is not valid."
+    "phone_invalid": "The phone number is not valid.",
+    "not_found": "Not found. Refresh the page.",
+    "name_missing": "Enter the name (up to 120 characters).",
+    "slug_invalid": "The address is not valid: use small English letters, digits and hyphens (2 to 40 characters), and avoid reserved words such as admin.",
+    "slug_taken": "Another clinic already uses this address.",
+    "email_invalid": "The email is not valid.",
+    "admin_account": "This is a platform admin account: it cannot be clinic staff, nor have its password reset here.",
+    "already_member": "This person is already on the clinic's staff.",
+    "invalid_transition": "The status has changed. Refresh the page.",
+    "reason_required": "Write the reason for suspending."
   }
 }
