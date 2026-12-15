@@ -3,6 +3,7 @@ import { BrandColorsForm } from "@/components/staff/branding/brand-colors-form";
 import { GalleryManager } from "@/components/staff/branding/gallery-manager";
 import { ImageSlot } from "@/components/staff/branding/image-slot";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/staff/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { CLINIC_IMAGE_KINDS, GALLERY_MAX, getClinicBranding } from "@/server/clinics/branding";
 import { clinicUrl } from "@/server/routing/urls";
@@ -24,7 +25,7 @@ export default async function BrandingPage() {
 
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       <p className="text-muted-foreground">
         {t("intro")}{" "}
         <a href={clinicUrl(clinic.slug)} className="text-link underline-offset-4 hover:underline">

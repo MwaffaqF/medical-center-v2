@@ -5,7 +5,8 @@
  *
  * Usage: fixture-cli.ts <command> '<json args>'  → prints one JSON line with the result.
  */
-import { zonedToUtc } from "@/lib/time";
+import { timeToMinutes, zonedToUtc } from "@/lib/time";
+import { BOOKING_TYPES, DEFAULT_SERVICES } from "@/server/clinics/services";
 import "dotenv/config";
 import { assertTestDatabaseUrl } from "../../setup/test-db-url";
 
@@ -48,6 +49,18 @@ async function main(): Promise<unknown> {
         const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
         const doctor = await unscopedDb.doctor.create({ data: { clinicId: clinic.id, slug: args.slug, nameAr: args.nameAr, nameEn: args.nameEn } });
         return { id: doctor.id };
+      }
+      case "session": {
+        // An open working period for a doctor (with the default booking types), in clinic time.
+        const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
+        await unscopedDb.doctorService.createMany({
+          data: BOOKING_TYPES.map((type) => ({ clinicId: clinic.id, doctorId: args.doctorId, bookingType: type, ...DEFAULT_SERVICES[type] })),
+          skipDuplicates: true,
+        });
+        const session = await unscopedDb.availabilitySession.create({
+          data: { clinicId: clinic.id, doctorId: args.doctorId, date: args.date, startMinutes: timeToMinutes(args.start), endMinutes: timeToMinutes(args.end) },
+        });
+        return { id: session.id };
       }
       case "appointment": {
         // A booked visit, in the clinic's time zone, with a new patient.

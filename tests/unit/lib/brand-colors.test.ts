@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BRAND_PRESETS, SECONDARY_PRESETS, clinicBrandCss, contrast, deriveClinicPalette, normalizeHex } from "@/lib/brand-colors";
 
-const LIGHT_PAGE = "#F8FAFC";
-const DARK_PAGE = "#0B1120";
-const DARK_CARD = "#111A2C";
 
 /** A spread of colours, including the hard ones: very pale, very bright, grey, black, white. */
 function sampleColours(): string[] {
@@ -15,16 +12,29 @@ function sampleColours(): string[] {
 describe("deriveClinicPalette", () => {
   it("keeps every text pair readable (4.5:1) and buttons visible (3:1) in both modes", () => {
     for (const colour of sampleColours()) {
-      const { light, dark } = deriveClinicPalette(colour, colour);
-      expect(contrast(light.accent, light.accentForeground), `${colour} light button text`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(light.accent, LIGHT_PAGE), `${colour} light button on page`).toBeGreaterThanOrEqual(3);
-      expect(contrast(light.link, "#FFFFFF"), `${colour} light link on card`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(light.link, LIGHT_PAGE), `${colour} light link on page`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(light.primary, light.primaryForeground), `${colour} light ink`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(dark.accent, dark.accentForeground), `${colour} dark button text`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(dark.accent, DARK_PAGE), `${colour} dark button on page`).toBeGreaterThanOrEqual(3);
-      expect(contrast(dark.link, DARK_CARD), `${colour} dark link on card`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(dark.primary, dark.primaryForeground), `${colour} dark ink`).toBeGreaterThanOrEqual(4.5);
+      for (const [mode, t] of Object.entries(deriveClinicPalette(colour, colour))) {
+        const at = (what: string) => `${colour} ${mode} ${what}`;
+        expect(contrast(t.accent, t.accentForeground), at("button text")).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t.accent, t.background), at("button on page")).toBeGreaterThanOrEqual(3);
+        expect(contrast(t.accent, t.card), at("button on card")).toBeGreaterThanOrEqual(3);
+        for (const fill of [t.background, t.card, t.muted, t.wash]) {
+          expect(contrast(t.link, fill), at(`link on ${fill}`)).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(t.mutedForeground, fill), at(`quiet text on ${fill}`)).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(contrast(t.washForeground, t.wash), at("heading on wash")).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t.softForeground, t.soft), at("chip text")).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t.bandForeground, t.band), at("text on band")).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t.primary, t.primaryForeground), at("ink")).toBeGreaterThanOrEqual(4.5);
+        const body = mode === "light" ? "#0F172A" : "#F1F5F9";
+        for (const fill of [t.background, t.card, t.muted, t.wash]) expect(contrast(body, fill), at(`body text on ${fill}`)).toBeGreaterThanOrEqual(7);
+      }
+    }
+  });
+
+  it("never paints a bright block in dark mode", () => {
+    for (const colour of sampleColours()) {
+      const { dark } = deriveClinicPalette(colour, colour);
+      for (const fill of [dark.background, dark.card, dark.wash, dark.band, dark.soft]) expect(contrast(fill, "#000000"), `${colour} ${fill}`).toBeLessThan(2.5);
     }
   });
 
@@ -47,7 +57,7 @@ describe("clinicBrandCss", () => {
   it("is empty without colours and only holds colour tokens otherwise", () => {
     expect(clinicBrandCss(null, null)).toBeNull();
     const css = clinicBrandCss("#9AB5C8", "#565656")!;
-    expect(css).toMatch(/^:root:not\(\.dark\)\{--accent:#[0-9A-F]{6};/);
+    expect(css).toMatch(/^:root:not\(\.dark\)\{--background:#[0-9A-F]{6};/);
     expect(css).toContain(":root.dark{");
     expect(css).not.toMatch(/[<>"'\\/]/);
   });

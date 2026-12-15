@@ -212,7 +212,6 @@
       "receptionist": "موظف استقبال",
       "doctor": "طبيب"
     },
-    "homeBody": "المواعيد والمرضى قادمون في التحديثات التالية.",
     "switchClinic": "العيادة",
     "switchClinicSubmit": "انتقال",
     "suspendedTitle": "لوحة {clinic} غير متاحة",
@@ -222,14 +221,19 @@
     "otherClinics": "عياداتك الأخرى",
     "nav": {
       "label": "أقسام اللوحة",
-      "home": "الرئيسية",
+      "home": "اليوم",
       "settings": "الإعدادات",
       "staff": "الموظفون",
       "branding": "الهوية والصور",
       "specialties": "الاختصاصات",
       "doctors": "الأطباء",
       "messages": "رسائل واتساب",
-      "availability": "أوقات الدوام"
+      "availability": "أوقات الدوام",
+      "groupSchedule": "المواعيد",
+      "groupClinic": "العيادة",
+      "groupSetup": "الإدارة",
+      "open": "فتح القائمة",
+      "close": "إغلاق القائمة"
     },
     "settings": {
       "title": "إعدادات العيادة",
@@ -553,6 +557,16 @@
         "code": "رمز الحجز",
         "confirm": "متابعة التغيير"
       }
+    },
+    "today": {
+      "title": "دوام اليوم",
+      "working": "{count, plural, one {طبيب واحد يداوم اليوم} two {طبيبان يداومان اليوم} few {# أطباء يداومون اليوم} many {# طبيباً يداومون اليوم} other {# طبيب يداومون اليوم}}",
+      "booked": "{count, plural, =0 {لا مواعيد محجوزة بعد} one {موعد واحد محجوز} two {موعدان محجوزان} few {# مواعيد محجوزة} many {# موعداً محجوزاً} other {# موعد محجوز}}",
+      "period": "من {start} إلى {end}",
+      "emptyTitle": "لا يوجد أطباء يداومون اليوم",
+      "emptyBody": "أضف ساعات العمل ليظهر الأطباء هنا وعلى موقع العيادة.",
+      "emptyAction": "حدد ساعات العمل",
+      "plan": "تعديل الدوام"
     }
   },
   "clinic": {
@@ -569,7 +583,23 @@
     "specialtiesTitle": "اختصاصاتنا",
     "doctorsTitle": "أطباؤنا",
     "yearsExperience": "{count, plural, one {سنة خبرة} two {سنتان خبرة} few {# سنوات خبرة} many {# سنة خبرة} other {# سنة خبرة}}",
-    "visitPrice": "الزيارة: {price}"
+    "visitPrice": "الزيارة: {price}",
+    "nextTitle": "أقرب المواعيد المتاحة",
+    "nextNone": "اتصل بنا لنحدد لك موعداً.",
+    "today": "اليوم",
+    "tomorrow": "غداً",
+    "nextFree": "أقرب موعد: {day}، {time}",
+    "statsYears": "{count, plural, one {سنة من الخبرة} two {سنتان من الخبرة} few {سنوات من الخبرة} many {سنة من الخبرة} other {سنة من الخبرة}}",
+    "statsPatients": "{count, plural, one {مريض وثق بنا} two {مريضان وثقا بنا} few {مرضى وثقوا بنا} many {مريضاً وثقوا بنا} other {مريض وثقوا بنا}}",
+    "aboutTitle": "عن العيادة",
+    "contactIntro": "احجز بالاتصال أو عبر واتساب، وسنؤكد موعدك.",
+    "callNow": "اتصل الآن",
+    "sliderRegion": "صور العيادة",
+    "sliderPrevious": "الصورة السابقة",
+    "sliderNext": "الصورة التالية",
+    "sliderShow": "الصورة #",
+    "specialtiesIntro": "رعاية متكاملة تحت سقف واحد.",
+    "doctorsIntro": "تعرّف على فريقنا واختر طبيبك."
   },
   "auth": {
     "email": "البريد الإلكتروني",
@@ -672,5 +702,19 @@
     "ru": "الروسية",
     "ku": "الكردية",
     "hy": "الأرمنية"
+  },
+  "site": {
+    "menu": "القائمة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "book": "احجز موعداً",
+    "call": "اتصل بالعيادة",
+    "footerLinks": "روابط الموقع",
+    "copyright": "© {year} {name}",
+    "nav": {
+      "specialties": "الاختصاصات",
+      "doctors": "الأطباء",
+      "contact": "التواصل"
+    }
   }
 }

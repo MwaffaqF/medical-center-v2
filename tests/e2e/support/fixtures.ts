@@ -46,6 +46,11 @@ export function createDoctor(clinicSlug: string, opts: { nameAr?: string; nameEn
   return { id, ...doctor };
 }
 
+/** An open working period (date and times in the clinic's time zone); also gives the doctor the default booking types. */
+export function createSession(clinicSlug: string, a: { doctorId: string; date: string; start: string; end: string }) {
+  return runFixture<{ id: string }>("session", { clinic: clinicSlug, ...a });
+}
+
 /** A confirmed visit for a new patient (date and times in the clinic's time zone). */
 export function createAppointment(clinicSlug: string, a: { doctorId: string; date: string; start: string; end: string; name: string; phone: string; code: string }) {
   return runFixture<{ id: string }>("appointment", { clinic: clinicSlug, ...a });

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, clinicSite, createClinic, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
@@ -14,7 +14,7 @@ test("a manager fills in the clinic's profile and contact details, and the websi
   const clinic = createClinic();
   const manager = createUser({ clinics: [clinic.slug] });
   await signIn(page, manager);
-  await page.getByRole("link", { name: "الإعدادات" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "الإعدادات" }).click();
 
   const profile = page.getByTestId("settings-profile");
   await profile.getByLabel("الشعار بالعربية").fill("ابتسامتك أولاً");
@@ -45,7 +45,9 @@ test("receptionists cannot open the clinic settings", async ({ page }) => {
   const clinic = createClinic();
   const receptionist = createUser({ clinics: [clinic.slug], role: "receptionist" });
   await signIn(page, receptionist);
-  await expect(page.getByRole("link", { name: "الإعدادات" })).toHaveCount(0);
+  const menu = await staffMenu(page);
+  await expect(menu.getByRole("link", { name: "أوقات الدوام" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "الإعدادات" })).toHaveCount(0);
   const response = await page.goto(`${STAFF}/settings`);
   expect(response?.status()).toBe(404);
 });

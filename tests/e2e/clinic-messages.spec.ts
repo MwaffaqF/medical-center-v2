@@ -1,4 +1,4 @@
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, createClinic, createUser } from "./support/fixtures";
 
 test("a manager edits a WhatsApp message with a live preview, then restores the original", async ({ page }) => {
@@ -10,7 +10,7 @@ test("a manager edits a WhatsApp message with a live preview, then restores the 
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page.getByTestId("current-clinic")).toBeVisible();
 
-  await page.getByRole("link", { name: "رسائل واتساب" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "رسائل واتساب" }).click();
   const reminder = page.getByTestId("template-reminder");
   // v1's wording, previewed with this clinic's name.
   await expect(reminder.getByTestId("template-reminder-ar-preview")).toContainText(`— ${clinic.nameAr}`);
@@ -44,6 +44,8 @@ test("receptionists cannot open the WhatsApp messages", async ({ page }) => {
   await page.getByLabel("كلمة المرور").fill(receptionist.password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
   await expect(page.getByTestId("current-clinic")).toBeVisible();
-  await expect(page.getByRole("link", { name: "رسائل واتساب" })).toHaveCount(0);
+  const menu = await staffMenu(page);
+  await expect(menu.getByRole("link", { name: "أوقات الدوام" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "رسائل واتساب" })).toHaveCount(0);
   expect((await page.goto(`${STAFF}/messages`))?.status()).toBe(404);
 });

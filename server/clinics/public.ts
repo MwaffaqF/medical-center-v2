@@ -13,6 +13,7 @@ export type PublicClinic = {
   nameAr: string;
   nameEn: string | null;
   defaultLocale: Locale;
+  timeZone: string;
   taglineAr: string | null;
   taglineEn: string | null;
   aboutAr: string | null;
@@ -48,6 +49,7 @@ export const findClinicBySlug = cache(async (slug: string): Promise<PublicClinic
       nameAr: true,
       nameEn: true,
       defaultLocale: true,
+      timeZone: true,
       taglineAr: true,
       taglineEn: true,
       aboutAr: true,

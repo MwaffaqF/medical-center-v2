@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, createClinic, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
@@ -17,7 +17,7 @@ test("a manager adds a receptionist, gives a new password and deactivates them",
   const email = `reception-${randomUUID().slice(0, 8)}@example.test`;
 
   await signIn(page, manager);
-  await page.getByRole("link", { name: "الموظفون" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "الموظفون" }).click();
   // No controls on the manager's own row.
   const self = page.getByTestId(`member-${manager.email}`);
   await expect(self).toContainText("(أنت)");
@@ -44,7 +44,9 @@ test("a manager adds a receptionist, gives a new password and deactivates them",
   await receptionPage.getByRole("button", { name: "حفظ كلمة المرور" }).click();
   await expect(receptionPage.getByTestId("current-clinic")).toContainText("موظف استقبال");
   // Receptionists have no Staff page.
-  await expect(receptionPage.getByRole("link", { name: "الموظفون" })).toHaveCount(0);
+  const menu = await staffMenu(receptionPage);
+  await expect(menu.getByRole("link", { name: "أوقات الدوام" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "الموظفون" })).toHaveCount(0);
   expect((await receptionPage.goto(`${STAFF}/staff`))?.status()).toBe(404);
 
   // Deactivated: the dashboard closes for them at once.

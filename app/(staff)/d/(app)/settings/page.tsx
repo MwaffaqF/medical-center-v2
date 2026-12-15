@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClinicSettingsForm, type SettingsField } from "@/components/staff/clinic-settings-form";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/staff/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { listCurrencies } from "@/server/clinics/services";
 import { getClinicSettings, SLOT_STEPS } from "@/server/clinics/settings";
@@ -82,7 +83,7 @@ export default async function ClinicSettingsPage() {
 
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
+      <PageHeader title={t("title")} />
       <p className="text-muted-foreground">
         {t("intro")}{" "}
         <a href={clinicUrl(clinic.slug)} className="text-link underline-offset-4 hover:underline">

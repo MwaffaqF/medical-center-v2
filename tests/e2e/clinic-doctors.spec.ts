@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, clinicSite, createClinic, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
@@ -24,7 +24,7 @@ test("a manager adds a doctor with specialties and a photo, and the website show
   await specialtyForm.getByRole("button", { name: "إضافة الاختصاص" }).click();
   await expect(page.getByTestId("specialty-orthodontics")).toBeVisible();
 
-  await page.getByRole("link", { name: "الأطباء" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "الأطباء" }).click();
   await expect(page.getByText("لا يوجد أطباء بعد.")).toBeVisible();
   await page.getByRole("link", { name: "إضافة طبيب" }).click();
   const form = page.getByTestId("doctor-form");
@@ -65,7 +65,9 @@ test("receptionists cannot open doctors", async ({ page }) => {
   const clinic = createClinic();
   const receptionist = createUser({ clinics: [clinic.slug], role: "receptionist" });
   await signIn(page, receptionist);
-  await expect(page.getByRole("link", { name: "الأطباء" })).toHaveCount(0);
+  const menu = await staffMenu(page);
+  await expect(menu.getByRole("link", { name: "أوقات الدوام" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "الأطباء" })).toHaveCount(0);
   expect((await page.goto(`${STAFF}/doctors`))?.status()).toBe(404);
   expect((await page.goto(`${STAFF}/doctors/new`))?.status()).toBe(404);
 });

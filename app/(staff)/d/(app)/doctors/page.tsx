@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { RowActions } from "@/components/staff/row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/staff/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { listDoctors } from "@/server/clinics/doctors";
 import { sectionPath } from "@/server/routing/urls";
@@ -16,16 +17,18 @@ export default async function DoctorsPage() {
   const c = await getTranslations("staff.content");
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl">{t("title")}</h1>
-        <Button asChild>
-          <Link href={sectionPath("staff", "/doctors/new")}>
-            <Plus aria-hidden />
-            {t("add")}
-          </Link>
-        </Button>
-      </div>
-      <p className="text-muted-foreground">{t("intro")}</p>
+      <PageHeader
+        title={t("title")}
+        description={t("intro")}
+        actions={
+          <Button asChild>
+            <Link href={sectionPath("staff", "/doctors/new")}>
+              <Plus aria-hidden />
+              {t("add")}
+            </Link>
+          </Button>
+        }
+      />
       <Card className="w-full max-w-3xl">
         {list.length === 0 ? (
           <p className="text-muted-foreground">{t("empty")}</p>

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { AddStaffForm } from "@/components/members/add-staff-form";
 import { MemberActions } from "@/components/members/member-actions";
 import { Card, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/staff/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { listClinicStaff } from "@/server/clinics/staff";
 import { addStaffAsManagerAction, resetStaffPasswordAsManagerAction, setStaffActiveAction, setStaffRoleAction } from "../../actions";
@@ -13,8 +14,7 @@ export default async function StaffPage() {
   const roles = await getTranslations("staff.role");
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
-      <p className="text-muted-foreground">{t("managerIntro")}</p>
+      <PageHeader title={t("title")} description={t("managerIntro")} />
       <Card className="w-full max-w-3xl">
         <ul className="flex flex-col divide-y" data-testid="staff-list">
           {members.map((m) => (

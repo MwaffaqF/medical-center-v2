@@ -35,6 +35,16 @@
   --ring: #0f766e;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
+  /* Brand surfaces (lib/brand-colors.ts builds these per clinic; these are the platform teal's). */
+  --wash: #e7f6f5;
+  --wash-foreground: #195752;
+  --band: #1f7a73;
+  --band-foreground: #ffffff;
+  --soft: #d5f3f1;
+  --soft-foreground: #195752;
+  /* Status colours never follow the branding. */
+  --success: #15803d;
+  --warning: #b45309;
 }
 
 .dark {
@@ -61,6 +71,14 @@
   --ring: #5eead4;
   --destructive: #fca5a5;
   --destructive-foreground: #3a1416;
+  --wash: #12302e;
+  --wash-foreground: #bae8e4;
+  --band: #16413e;
+  --band-foreground: #f1f5f9;
+  --soft: #194d49;
+  --soft-foreground: #bae8e4;
+  --success: #86efac;
+  --warning: #fcd34d;
 }
 
 @theme inline {
@@ -85,6 +103,14 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-wash: var(--wash);
+  --color-wash-foreground: var(--wash-foreground);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-soft: var(--soft);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 0.875rem;
@@ -151,4 +177,107 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------ clinic website motion
+   Page changes cross-fade (full page loads, e.g. the language switch). The phone menu slides in
+   with its links following one after another. All of it is off under reduced motion (above). */
+@view-transition {
+  navigation: auto;
+}
+.staff-drawer[open] {
+  animation: mc-drawer-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.staff-drawer[open]::backdrop {
+  animation: mc-fade-in 240ms ease-out;
+}
+@keyframes mc-drawer-in {
+  from {
+    transform: translateX(calc(-100% * var(--mc-dir, 1)));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mc-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+[dir="rtl"] .staff-drawer {
+  --mc-dir: -1;
+}
+.site-menu[open] {
+  animation: mc-menu-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-menu[open] .site-menu-item {
+  animation: mc-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes mc-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html {
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The arch: the website's signature shape (a tooth crown, the logo's shield), kept from v1. */
+.arch {
+  border-radius: 999px 999px 2rem 2rem;
+}
+/* The home page's one entrance: the arch opens from its base, then the words and free times rise. */
+@keyframes mc-arch-open {
+  from {
+    clip-path: inset(100% 0 0 0 round 999px 999px 2rem 2rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px 999px 2rem 2rem);
+  }
+}
+.arch-open {
+  animation: mc-arch-open 1100ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.hero-rise {
+  animation: mc-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Slider progress line: fills over the 6 seconds a photo is shown. */
+@keyframes mc-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.slide-progress {
+  animation: mc-progress 6000ms linear both;
+}
+/* Sections fade up once as they scroll into view, where the browser can tie motion to scrolling. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: mc-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+/* Swipeable rows on phones (doctors, specialties): snap to each card, no visible scrollbar. */
+.swipe-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.swipe-row > * {
+  scroll-snap-align: start;
 }

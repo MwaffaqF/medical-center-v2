@@ -6,6 +6,7 @@ import { ImageSlot } from "@/components/staff/branding/image-slot";
 import { ContentForm } from "@/components/staff/content-form";
 import { ServicesForm } from "@/components/staff/services-form";
 import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/staff/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { ContentError } from "@/server/clinics/content-fields";
 import { doctorFields } from "@/server/clinics/doctor-fields";
@@ -31,7 +32,7 @@ export default async function EditDoctorPage({ params }: PageProps<"/d/doctors/[
       <Link href={sectionPath("staff", "/doctors")} className="text-sm text-link underline-offset-4 hover:underline">
         {t("back")}
       </Link>
-      <h1 className="text-2xl">{doctor.nameAr}</h1>
+      <PageHeader title={doctor.nameAr} />
       <Card className="w-full max-w-2xl">
         <ImageSlot kind="doctor" url={doctor.photoUrl} upload={uploadDoctorPhotoAction} remove={removeDoctorPhotoAction} extra={{ doctorId: doctor.id }} />
       </Card>
