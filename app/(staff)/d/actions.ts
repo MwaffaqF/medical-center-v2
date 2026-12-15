@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import type { AccessResult, FormState, ResetResult } from "@/lib/form-state";
+import type { AccessResult, ErrorKey, FormState, ResetResult } from "@/lib/form-state";
 import { requireClinicAccess } from "@/server/auth/guards";
 import {
   BrandingError,
@@ -15,7 +15,7 @@ import {
   setClinicImage,
   updateGalleryCaptions,
 } from "@/server/clinics/branding";
-import { AvailabilityError, createSession, deleteSession, setSessionStatus, updateSession } from "@/server/clinics/availability";
+import { AvailabilityError, type CopyPlan, copyWeek, createSession, deleteSession, setSessionStatus, updateSession } from "@/server/clinics/availability";
 import { ContentError } from "@/server/clinics/content-fields";
 import {
   createDoctor,
@@ -307,4 +307,20 @@ export async function setSessionStatusAction(fd: FormData): Promise<FormState> {
 
 export async function deleteSessionAction(fd: FormData): Promise<FormState> {
   return runPlanner((actor, clinicId, ip) => deleteSession(actor, clinicId, text(fd, "id", 64), ip));
+}
+
+export type CopyWeekState = { error?: ErrorKey; field?: string; ok?: boolean; plan?: CopyPlan };
+
+/** Copy a week of sessions: `dryRun` returns the review list only; otherwise it copies. */
+export async function copyWeekAction(fd: FormData): Promise<CopyWeekState> {
+  const { user, clinic } = await requireClinicAccess({ roles: ["manager", "receptionist"] });
+  const doctorId = text(fd, "doctorId", 64);
+  const dryRun = fd.get("dryRun") !== "false";
+  try {
+    const plan = await copyWeek(user.id, clinic.id, { fromWeek: text(fd, "fromWeek", 10), toWeek: text(fd, "toWeek", 10), doctorId: doctorId || undefined, dryRun }, await requestClientIp());
+    if (!dryRun) refresh();
+    return { ok: true, plan };
+  } catch (error) {
+    return { error: errorKeyFor(error), field: error instanceof AvailabilityError ? error.field : undefined };
+  }
 }

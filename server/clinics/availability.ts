@@ -1,5 +1,5 @@
 import "server-only";
-import { addDays, isValidDate, isValidTime, minutesToTime, timeToMinutes, todayIn, weekStart } from "@/lib/time";
+import { addDays, daysBetween, isValidDate, isValidTime, minutesToTime, timeToMinutes, todayIn, weekStart } from "@/lib/time";
 import { type BusyRange, computeSlots, type SlotSession } from "@/lib/slots";
 import { audit } from "@/server/audit/audit";
 import { getDoctor } from "@/server/clinics/doctors";
@@ -19,6 +19,7 @@ export type AvailabilityErrorCode =
   | "end_before_start"
   | "time_off_step"
   | "session_overlaps"
+  | "same_week"
   | "text_too_long"
   | "not_found";
 
@@ -201,3 +202,78 @@ export async function freeTimes(
   return out;
 }
 
+
+export type CopySkipReason = "date_in_past" | "session_overlaps" | "doctor_inactive";
+export type CopyItem = { doctorId: string; date: string; start: string; end: string; note: string | null };
+export type CopyPlan = { fromWeek: string; toWeek: string; planned: CopyItem[]; skipped: (CopyItem & { reason: CopySkipReason })[] };
+
+/**
+ * Copies the open sessions of one week into another, for one doctor or every doctor. With
+ * `dryRun` nothing is saved: the planner reviews the list first, then copies. Sessions on past
+ * days, that overlap existing ones, or of hidden doctors are skipped, each with its reason.
+ */
+export async function copyWeek(
+  actorId: string,
+  clinicId: string,
+  input: { fromWeek: string; toWeek: string; doctorId?: string; dryRun: boolean },
+  ip: string | null,
+): Promise<CopyPlan> {
+  await assertStaff(actorId, clinicId);
+  if (!isValidDate(input.fromWeek)) throw new AvailabilityError("date_invalid", "fromWeek");
+  if (!isValidDate(input.toWeek)) throw new AvailabilityError("date_invalid", "toWeek");
+  const fromWeek = weekStart(input.fromWeek);
+  const toWeek = weekStart(input.toWeek);
+  if (fromWeek === toWeek) throw new AvailabilityError("same_week", "toWeek");
+  const shift = daysBetween(fromWeek, toWeek);
+  const db = scopedDb(clinicId);
+  if (input.doctorId) {
+    await getDoctor(clinicId, input.doctorId).catch(() => {
+      throw new AvailabilityError("not_found", "doctorId");
+    });
+  }
+  const scope = input.doctorId ? { doctorId: input.doctorId } : {};
+  const [rules, source, existing, doctors] = await Promise.all([
+    planningRules(clinicId),
+    db.availabilitySession.findMany({
+      where: { ...scope, status: "open", date: { gte: fromWeek, lte: addDays(fromWeek, 6) } },
+      orderBy: [{ date: "asc" }, { startMinutes: "asc" }],
+      select: SESSION_SELECT,
+    }),
+    db.availabilitySession.findMany({ where: { ...scope, date: { gte: toWeek, lte: addDays(toWeek, 6) } }, select: SESSION_SELECT }),
+    db.doctor.findMany({ where: { isActive: true }, select: { id: true } }),
+  ]);
+  const active = new Set(doctors.map((d) => d.id));
+
+  type Row = { doctorId: string; date: string; startMinutes: number; endMinutes: number; note: string | null };
+  const taken: Row[] = [...existing];
+  const toCreate: Row[] = [];
+  const plan: CopyPlan = { fromWeek, toWeek, planned: [], skipped: [] };
+  for (const s of source) {
+    const row: Row = { doctorId: s.doctorId, date: addDays(s.date, shift), startMinutes: s.startMinutes, endMinutes: s.endMinutes, note: s.note };
+    const item: CopyItem = { doctorId: row.doctorId, date: row.date, start: minutesToTime(row.startMinutes), end: minutesToTime(row.endMinutes % 1440), note: row.note };
+    const clash = taken.some((e) => e.doctorId === row.doctorId && e.date === row.date && e.startMinutes < row.endMinutes && row.startMinutes < e.endMinutes);
+    if (!active.has(row.doctorId)) plan.skipped.push({ ...item, reason: "doctor_inactive" });
+    else if (row.date < rules.today) plan.skipped.push({ ...item, reason: "date_in_past" });
+    else if (clash) plan.skipped.push({ ...item, reason: "session_overlaps" });
+    else {
+      plan.planned.push(item);
+      toCreate.push(row);
+      taken.push(row);
+    }
+  }
+
+  if (!input.dryRun && toCreate.length > 0) {
+    // One statement: if someone added a clashing session meanwhile, nothing is copied.
+    await saveRow(() => db.availabilitySession.createMany({ data: toCreate }));
+    await audit({
+      actorId,
+      clinicId,
+      action: "availability.week_copied",
+      targetType: "AvailabilitySession",
+      targetId: input.doctorId ?? null,
+      after: { fromWeek, toWeek, doctorId: input.doctorId ?? null, created: toCreate.length, skipped: plan.skipped.length },
+      ip,
+    });
+  }
+  return plan;
+}

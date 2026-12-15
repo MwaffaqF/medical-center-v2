@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addDays, todayIn, zonedToUtc } from "@/lib/time";
-import { createSession, deleteSession, freeTimes, listWeek, setSessionStatus, updateSession } from "@/server/clinics/availability";
+import { addDays, todayIn, weekStart, zonedToUtc } from "@/lib/time";
+import { copyWeek, createSession, deleteSession, freeTimes, listWeek, setSessionStatus, updateSession } from "@/server/clinics/availability";
 import { unscopedDb } from "@/server/db/client";
 import { truncateAll } from "@/tests/setup/db";
 import { makeClinics, makeDoctor } from "@/tests/setup/factories";
@@ -120,5 +120,48 @@ describe("availability sessions", () => {
     // Times that have already started are not offered.
     const now = zonedToUtc(day, "10:15", "Asia/Damascus");
     expect((await freeTimes(clinic.id, doctor, days, 30, now))[day]).toEqual(["10:20", "10:30"]);
+  });
+
+  it("copies a week after a review, skipping overlaps, hidden doctors and past days", async () => {
+    const { clinic, other, actor, otherActor, doctor } = await setup();
+    const hidden = await makeDoctor(clinic.id);
+    const from = addDays(weekStart(today()), 7);
+    const to = addDays(from, 7);
+    const add = (doctorId: string, date: string, start: number, end: number, status: "open" | "closed" = "open") =>
+      unscopedDb.availabilitySession.create({ data: { clinicId: clinic.id, doctorId, date, startMinutes: start * 60, endMinutes: end * 60, status } });
+    await add(doctor, from, 10, 14);
+    await add(doctor, addDays(from, 1), 10, 14);
+    await add(doctor, addDays(from, 2), 10, 14, "closed"); // closed sessions are not copied
+    await add(hidden.id, from, 10, 14);
+    await add(doctor, addDays(to, 1), 13, 15); // already planned: clashes with the copy
+    await unscopedDb.doctor.update({ where: { id: hidden.id }, data: { isActive: false } });
+
+    const review = await copyWeek(actor, clinic.id, { fromWeek: from, toWeek: addDays(to, 3), dryRun: true }, null);
+    expect(review.toWeek).toBe(to);
+    expect(review.planned).toEqual([{ doctorId: doctor, date: to, start: "10:00", end: "14:00", note: null }]);
+    expect(review.skipped.map((x) => [x.date, x.reason]).sort()).toEqual(
+      [
+        [addDays(to, 1), "session_overlaps"],
+        [to, "doctor_inactive"],
+      ].sort(),
+    );
+    expect(await unscopedDb.availabilitySession.count({ where: { date: to } })).toBe(0);
+
+    const copied = await copyWeek(actor, clinic.id, { fromWeek: from, toWeek: to, doctorId: doctor, dryRun: false }, null);
+    expect(copied.planned).toHaveLength(1);
+    expect(await unscopedDb.availabilitySession.count({ where: { date: to, doctorId: doctor } })).toBe(1);
+    expect(await unscopedDb.auditLog.count({ where: { action: "availability.week_copied" } })).toBe(1);
+    // Copying again adds nothing: everything now overlaps.
+    const again = await copyWeek(actor, clinic.id, { fromWeek: from, toWeek: to, doctorId: doctor, dryRun: false }, null);
+    expect(again.planned).toEqual([]);
+
+    // Past days, the same week, and other clinics are refused or skipped.
+    const lastWeek = addDays(weekStart(today()), -7);
+    await add(doctor, addDays(lastWeek, -7), 10, 14);
+    const past = await copyWeek(actor, clinic.id, { fromWeek: addDays(lastWeek, -7), toWeek: lastWeek, dryRun: true }, null);
+    expect(past.skipped.map((x) => x.reason)).toEqual(["date_in_past"]);
+    await expect(copyWeek(actor, clinic.id, { fromWeek: from, toWeek: addDays(from, 2), dryRun: true }, null)).rejects.toMatchObject({ code: "same_week" });
+    await expect(copyWeek(otherActor, clinic.id, { fromWeek: from, toWeek: to, dryRun: true }, null)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(copyWeek(otherActor, other.id, { fromWeek: from, toWeek: to, doctorId: doctor, dryRun: true }, null)).rejects.toMatchObject({ code: "not_found" });
   });
 });

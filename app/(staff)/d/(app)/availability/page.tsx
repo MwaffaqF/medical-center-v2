@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { CopyWeek } from "@/components/staff/availability/copy-week";
 import { DaySessions } from "@/components/staff/availability/day-sessions";
 import { LinkSelect } from "@/components/staff/availability/link-select";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { freeTimes, listWeek, planningRules } from "@/server/clinics/availabilit
 import { BOOKING_TYPES, type BookingType, getDoctorServices } from "@/server/clinics/services";
 import { listDoctors } from "@/server/clinics/doctors";
 import { sectionPath } from "@/server/routing/urls";
-import { createSessionAction, deleteSessionAction, setSessionStatusAction, updateSessionAction } from "../../actions";
+import { copyWeekAction, createSessionAction, deleteSessionAction, setSessionStatusAction, updateSessionAction } from "../../actions";
 
 export default async function AvailabilityPage({ searchParams }: PageProps<"/d/availability">) {
   const { clinic, member } = await requireClinicAccess({ roles: ["manager", "receptionist"] });
@@ -95,6 +96,17 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/d/a
           </div>
         </nav>
       </div>
+      {addDays(first, 6) >= rules.today ? (
+        <CopyWeek
+          key={`${doctor.id}-${first}`}
+          doctorId={doctor.id}
+          fromWeek={addDays(first, -7)}
+          toWeek={first}
+          doctorNames={Object.fromEntries(doctors.map((d) => [d.id, name(d)]))}
+          dayNames={Object.fromEntries(week.map((d) => [d.date, dayName.format(asDate(d.date))]))}
+          action={copyWeekAction}
+        />
+      ) : null}
       <p className="text-sm text-muted-foreground">{t("freeTimesHint", { type: s(`types.${service.bookingType}`), minutes: service.durationMinutes })}</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="planner">
         {week.map((day) => (

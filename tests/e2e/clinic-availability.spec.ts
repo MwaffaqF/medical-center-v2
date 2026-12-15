@@ -74,6 +74,52 @@ test("a receptionist plans a doctor's week: add, refuse an overlap, edit, close 
   await expect(page.getByTestId("planner").getByText("لا دوام")).toHaveCount(7);
 });
 
+test("copying the previous week shows a review first, then copies", async ({ page }) => {
+  const clinic = createClinic();
+  const doctor = createDoctor(clinic.slug, { nameAr: "د. سامر" });
+  const manager = createUser({ clinics: [clinic.slug] });
+  await signIn(page, manager);
+  await page.goto(`${STAFF}/availability`);
+  const weekLabel = page.getByTestId("planner-week");
+  const go = async () => {
+    const before = await weekLabel.textContent();
+    await page.getByRole("link", { name: "الأسبوع التالي" }).click();
+    await expect(weekLabel).not.toHaveText(before ?? "");
+  };
+  const firstDay = () => page.getByTestId("planner").locator("section").first();
+  const addSession = async (start: string, end: string) => {
+    const day = firstDay();
+    await day.getByRole("button", { name: "إضافة فترة" }).click();
+    await day.getByTestId("session-form").getByLabel("من").fill(start);
+    await day.getByTestId("session-form").getByLabel("إلى").fill(end);
+    await day.getByRole("button", { name: "حفظ" }).click();
+    await expect(day.getByTestId(`session-${start}`)).toBeVisible();
+  };
+
+  // Next week: two sessions on Saturday. The week after: one that clashes with the second.
+  await go();
+  await addSession("10:00", "12:00");
+  await addSession("16:00", "18:00");
+  await go();
+  await expect(page).toHaveURL(new RegExp(`doctor=${doctor.id}`));
+  await addSession("17:00", "19:00");
+
+  await page.getByRole("button", { name: "نسخ الأسبوع السابق" }).click();
+  const panel = page.getByTestId("copy-week");
+  await panel.getByRole("button", { name: "عرض ما سيُنسخ" }).click();
+  await expect(panel.getByTestId("copy-planned").getByRole("listitem")).toHaveCount(1);
+  await expect(panel.getByTestId("copy-planned")).toContainText("د. سامر");
+  await expect(panel.getByTestId("copy-planned")).toContainText("10:00 – 12:00");
+  await expect(panel.getByTestId("copy-skipped")).toContainText("يتداخل مع فترة موجودة");
+  // Nothing is saved before the second button.
+  await expect(firstDay().getByTestId("session-10:00")).toHaveCount(0);
+  await panel.getByRole("button", { name: "نسخ فترة واحدة" }).click();
+  await expect(page.getByRole("status")).toContainText("تم النسخ: فترة واحدة.");
+  await expect(firstDay().getByTestId("session-10:00")).toBeVisible();
+  await expect(firstDay().getByTestId("session-17:00")).toBeVisible();
+  await expect(firstDay().getByTestId("session-16:00")).toHaveCount(0);
+});
+
 test("a clinic without doctors is told to add one first", async ({ page }) => {
   const clinic = createClinic();
   const manager = createUser({ clinics: [clinic.slug] });

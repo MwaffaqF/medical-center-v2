@@ -528,7 +528,25 @@
       "sessionLabel": "Session {start} to {end}",
       "bookingType": "Free times for",
       "freeTimes": "{count, plural, one {# free time} other {# free times}}",
-      "freeTimesHint": "A {type} takes {minutes} minutes. Booked and past times are not shown."
+      "freeTimesHint": "A {type} takes {minutes} minutes. Booked and past times are not shown.",
+      "copy": {
+        "open": "Copy previous week",
+        "title": "Copy last week's sessions into this week",
+        "scope": "What do you want to copy?",
+        "thisDoctor": "This doctor only",
+        "allDoctors": "Every doctor",
+        "review": "Review what will be copied",
+        "planned": "Will be added ({count})",
+        "skipped": "Will be skipped ({count})",
+        "nothing": "There is nothing to copy.",
+        "confirm": "Copy {count, plural, one {# session} other {# sessions}}",
+        "done": "Copied: {count, plural, one {# session} other {# sessions}}.",
+        "reasons": {
+          "date_in_past": "the day has passed",
+          "session_overlaps": "overlaps an existing session",
+          "doctor_inactive": "the doctor is hidden"
+        }
+      }
     }
   },
   "clinic": {
@@ -606,7 +624,8 @@
     "time_invalid": "The time is not valid.",
     "end_before_start": "The end must be after the start.",
     "time_off_step": "Choose a time that matches the time between slots in Settings.",
-    "session_overlaps": "This time overlaps another session of the same doctor."
+    "session_overlaps": "This time overlaps another session of the same doctor.",
+    "same_week": "Choose a different week from the one being copied."
   },
   "members": {
     "title": "Staff",
