@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { DEMO_CLINIC } from "@/lib/demo";
+import { DEFAULT_TEMPLATES, TEMPLATE_KEYS } from "@/lib/message-templates";
 import { hashPassword, isStrongEnough, MIN_PASSWORD_LENGTH } from "@/server/auth/password";
 
 /**
@@ -56,6 +57,48 @@ export const DEMO_PROFILE = {
   brandSecondary: "#565656",
 } as const;
 
+/** DentaLine's sample specialties (from v1's demo). */
+export const DEMO_SPECIALTIES = [
+  { slug: "general", nameAr: "طب الأسنان العام", nameEn: "General dentistry", descriptionAr: "الفحص الدوري والتنظيف وحشوات الأسنان وعلاج الجذور.", descriptionEn: "Check-ups, cleaning, fillings and root canal treatment.", icon: "tooth" },
+  { slug: "orthodontics", nameAr: "تقويم الأسنان", nameEn: "Orthodontics", descriptionAr: "تقويم ثابت وشفاف لتصحيح ترتيب الأسنان والإطباق.", descriptionEn: "Fixed and clear aligners to straighten teeth and correct the bite.", icon: "tooth" },
+  { slug: "cosmetic", nameAr: "تجميل الأسنان", nameEn: "Cosmetic dentistry", descriptionAr: "تبييض الأسنان والقشور الخزفية وتصميم الابتسامة.", descriptionEn: "Whitening, veneers and smile design.", icon: "smile" },
+  { slug: "implants", nameAr: "الزرعات وجراحة الفم", nameEn: "Implants and oral surgery", descriptionAr: "زراعة الأسنان وقلع أضراس العقل والجراحة الفموية.", descriptionEn: "Dental implants, wisdom tooth removal and oral surgery.", icon: "tooth" },
+  { slug: "pediatric", nameAr: "طب أسنان الأطفال", nameEn: "Children's dentistry", descriptionAr: "رعاية لطيفة لأسنان الأطفال والوقاية من التسوس.", descriptionEn: "Gentle care for children's teeth and cavity prevention.", icon: "baby" },
+] as const;
+
+/**
+ * Sample content for the demo clinic. Added only while the clinic has no specialties and no doctors
+ * at all, so a later deployment never brings back what a manager removed on purpose (unless they
+ * removed everything).
+ */
+/** v1's four demo doctors; the first specialty listed is each doctor's main one. Prices are in SYP. */
+export const DEMO_DOCTORS = [
+  { slug: "rami", nameAr: "د. رامي الحسن", nameEn: "Dr. Rami Al-Hasan", gender: "male", yearsExperience: 12, specs: ["orthodontics", "general"], visitPrice: 300 },
+  { slug: "lama", nameAr: "د. لمى الأحمد", nameEn: "Dr. Lama Al-Ahmad", gender: "female", yearsExperience: 9, specs: ["cosmetic", "general"], visitPrice: 300 },
+  { slug: "samer", nameAr: "د. سامر خليل", nameEn: "Dr. Samer Khalil", gender: "male", yearsExperience: 15, specs: ["implants"], visitPrice: 400 },
+  { slug: "nour", nameAr: "د. نور الشامي", nameEn: "Dr. Nour Al-Shami", gender: "female", yearsExperience: 7, specs: ["pediatric", "general"], visitPrice: 250 },
+] as const;
+
+async function seedDemoContent(db: PrismaClient, clinicId: string): Promise<void> {
+  const [specialties, doctors] = await Promise.all([db.specialty.count({ where: { clinicId } }), db.doctor.count({ where: { clinicId } })]);
+  if (specialties > 0 || doctors > 0) return;
+  await db.specialty.createMany({ data: DEMO_SPECIALTIES.map((sp, i) => ({ ...sp, clinicId, sortOrder: i })) });
+  const specialtyIds = new Map((await db.specialty.findMany({ where: { clinicId }, select: { id: true, slug: true } })).map((sp) => [sp.slug, sp.id]));
+  for (const [i, { specs, visitPrice, ...doctor }] of DEMO_DOCTORS.entries()) {
+    const { id } = await db.doctor.create({ data: { ...doctor, clinicId, languages: ["ar", "en"], sortOrder: i }, select: { id: true } });
+    await db.doctorService.createMany({
+      data: [
+        { clinicId, doctorId: id, bookingType: "visit", durationMinutes: 30, price: visitPrice },
+        { clinicId, doctorId: id, bookingType: "revisit", durationMinutes: 20, price: visitPrice },
+        { clinicId, doctorId: id, bookingType: "session", durationMinutes: 60, price: visitPrice * 3 },
+      ],
+    });
+    await db.doctorSpecialty.createMany({
+      data: specs.map((slug, j) => ({ clinicId, doctorId: id, specialtyId: specialtyIds.get(slug)!, isPrimary: j === 0 })),
+    });
+  }
+}
+
 async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Promise<void> {
   const clinic = await db.clinic.upsert({
     where: { slug: DEMO_CLINIC.slug },
@@ -64,6 +107,11 @@ async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Pr
   });
   const missing = Object.fromEntries(Object.entries(DEMO_PROFILE).filter(([key]) => clinic[key as keyof typeof DEMO_PROFILE] === null));
   if (Object.keys(missing).length > 0) await db.clinic.update({ where: { id: clinic.id }, data: missing });
+  await db.messageTemplate.createMany({
+    data: TEMPLATE_KEYS.map((key) => ({ clinicId: clinic.id, key, bodyAr: DEFAULT_TEMPLATES[key].ar, bodyEn: DEFAULT_TEMPLATES[key].en })),
+    skipDuplicates: true,
+  });
+  await seedDemoContent(db, clinic.id);
   if (!staffPassword) return;
   if (!isStrongEnough(staffPassword)) throw new Error(`SEED_DEMO_PASSWORD must have at least ${MIN_PASSWORD_LENGTH} characters`);
   for (const staff of DEMO_STAFF) {

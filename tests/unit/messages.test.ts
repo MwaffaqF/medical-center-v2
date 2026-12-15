@@ -1,3 +1,4 @@
+import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import en from "@/messages/en.json";
@@ -16,6 +17,15 @@ function placeholders(text: string): string[] {
 describe("message files", () => {
   it("have the same keys in Arabic and English", () => {
     expect(keys(ar).sort()).toEqual(keys(en).sort());
+  });
+
+  it("are all valid message formats (a stray { or } breaks a text)", () => {
+    for (const [locale, tree] of [["ar", ar], ["en", en]] as const) {
+      for (const key of keys(tree)) {
+        const text = key.split(".").reduce((node: never, part) => node[part], tree as never) as string;
+        expect(() => new IntlMessageFormat(text, locale), `${locale} ${key}`).not.toThrow();
+      }
+    }
   });
 
   it("use the same placeholders in both languages, and no empty texts", () => {

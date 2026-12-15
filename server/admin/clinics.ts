@@ -2,6 +2,7 @@ import "server-only";
 import type { ClinicStatus, MemberRole, Prisma } from "@/generated/prisma/client";
 import { isValidClinicSlug } from "@/lib/clinic-slug";
 import { audit } from "@/server/audit/audit";
+import { defaultTemplateRows } from "@/server/clinics/templates";
 import { normalizeEmail } from "@/server/auth/login";
 import { hashPassword } from "@/server/auth/password";
 import { generateTempPassword } from "@/server/auth/temp-password";
@@ -177,6 +178,7 @@ export async function createClinic(
           ? person.userId
           : (await tx.user.create({ data: { email: person.email, name: person.name, passwordHash: person.passwordHash, mustChangePassword: true } })).id;
       await tx.clinicMember.create({ data: { clinicId: clinic.id, userId, role: "manager" } });
+      await tx.messageTemplate.createMany({ data: defaultTemplateRows().map((row) => ({ ...row, clinicId: clinic.id })) });
       return { clinicId: clinic.id, userId };
     });
   } catch (error) {

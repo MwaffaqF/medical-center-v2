@@ -15,7 +15,7 @@
  *     - a `clinicId` that differs from the scope in `where` or in `data`, or any write through a
  *       relation field, throws `ClinicScopeError` before a query is sent.
  *   Every other model operation is confined too (scopedDb is a confinement boundary):
- *     - platform reference models (`REFERENCE_MODELS`, none yet) are READ-ONLY and SCALAR-ONLY;
+ *     - platform reference models (`REFERENCE_MODELS`: Currency) are READ-ONLY and SCALAR-ONLY;
  *     - all other models (Clinic, User, and any model added later) throw `ClinicScopeError` and are
  *       absent from the `ScopedDb` type;
  *     - raw SQL throws `ClinicScopeError` and is absent from the type;
@@ -52,15 +52,15 @@ export const unscopedDb: PrismaClient = globalForPrisma.unscopedDb ?? createClie
 if (env.NODE_ENV !== "production") globalForPrisma.unscopedDb = unscopedDb;
 
 /** Models owned by a single clinic. Every one has a required `clinicId` column. */
-export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "GalleryImage"] as const satisfies readonly Prisma.ModelName[];
+export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate"] as const satisfies readonly Prisma.ModelName[];
 
 export type ClinicScopedModel = (typeof CLINIC_SCOPED_MODELS)[number];
 
 /**
  * Platform reference models that scoped code may read (never write) through scopedDb.
- * None yet: Currency joins in Plan 2. Add a model here together with its REFERENCE_SCALARS entry.
+ * Add a model here together with its REFERENCE_SCALARS entry.
  */
-export const REFERENCE_MODELS = [] as const satisfies readonly Prisma.ModelName[];
+export const REFERENCE_MODELS = ["Currency"] as const satisfies readonly Prisma.ModelName[];
 
 export type ReferenceModel = (typeof REFERENCE_MODELS)[number];
 
@@ -92,7 +92,9 @@ const REFERENCE = new Set<string>(REFERENCE_MODELS);
 const READ_OPERATIONS = new Set<string>(REFERENCE_READ_OPERATIONS);
 
 /** Scalar columns of each reference model; anything else in args is a relation (which could reach clinic data). */
-const REFERENCE_SCALARS: Record<ReferenceModel, ReadonlySet<string>> = {};
+const REFERENCE_SCALARS: Record<ReferenceModel, ReadonlySet<string>> = {
+  Currency: new Set(["code", "nameAr", "nameEn", "symbolAr", "symbolEn", "decimals", "enabled", "sortOrder", "createdAt", "updatedAt"]),
+};
 
 const LOGICAL_KEYS = new Set(["AND", "OR", "NOT"]);
 const AGGREGATE_KEYS = new Set(["_count", "_avg", "_sum", "_min", "_max"]);
@@ -150,9 +152,11 @@ function assertReferenceArgsScalarOnly(model: ReferenceModel, operation: string,
 export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.ModelName>> = {
   ClinicMember: { clinic: "Clinic", user: "User", doctor: "Doctor" },
   Specialty: { clinic: "Clinic", doctors: "DoctorSpecialty" },
-  Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty" },
+  Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty", services: "DoctorService" },
   DoctorSpecialty: { clinic: "Clinic", doctor: "Doctor", specialty: "Specialty" },
+  DoctorService: { clinic: "Clinic", doctor: "Doctor" },
   GalleryImage: { clinic: "Clinic" },
+  MessageTemplate: { clinic: "Clinic" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);

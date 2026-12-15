@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { toLatinDigits } from "@/lib/digits";
+import { MAX_MINOR, rescaleMinor } from "@/lib/money";
 import { normalizePhone } from "@/lib/phone";
 import { audit } from "@/server/audit/audit";
 import { unscopedDb } from "@/server/db/client";
@@ -50,6 +51,7 @@ const SETTINGS_SELECT = {
   privacyAr: true,
   privacyEn: true,
   countryCode: true,
+  currencyCode: true,
 } as const;
 
 export type ClinicSettings = Prisma.ClinicGetPayload<{ select: typeof SETTINGS_SELECT }>;
@@ -146,8 +148,12 @@ function parseSection(section: SettingsSection, raw: Raw, countryCode: string) {
       if (defaultLocale !== "ar" && defaultLocale !== "en") throw new ClinicSettingsError("invalid_input", "defaultLocale");
       const slotStepMinutes = wholeNumber(raw, "slotStepMinutes", 1, 60, false)!;
       if (!(SLOT_STEPS as readonly number[]).includes(slotStepMinutes)) throw new ClinicSettingsError("number_invalid", "slotStepMinutes");
+      // Left out of the form: the currency stays as it is.
+      const currencyCode = raw.currencyCode === undefined ? undefined : raw.currencyCode.trim().toUpperCase();
+      if (currencyCode !== undefined && !/^[A-Z]{3}$/.test(currencyCode)) throw new ClinicSettingsError("invalid_input", "currencyCode");
       return {
         defaultLocale,
+        ...(currencyCode ? { currencyCode } : {}),
         slotStepMinutes,
         minLeadMinutes: wholeNumber(raw, "minLeadMinutes", 0, 7 * 24 * 60, false)!,
         maxAdvanceDays: wholeNumber(raw, "maxAdvanceDays", 1, 180, false)!,
@@ -161,6 +167,27 @@ function parseSection(section: SettingsSection, raw: Raw, countryCode: string) {
         privacyEn: paragraph(raw, "privacyEn", 5000),
       };
   }
+}
+
+/**
+ * Saves settings that change the clinic's currency. Prices keep the number the manager typed
+ * (300 SYP becomes 300 USD, not 3.00), so they read the same and can be corrected on each doctor.
+ */
+async function changeCurrency(clinicId: string, fromCode: string, toCode: string, data: Record<string, unknown>): Promise<void> {
+  const [from, to] = await Promise.all([
+    unscopedDb.currency.findUnique({ where: { code: fromCode } }),
+    unscopedDb.currency.findFirst({ where: { code: toCode, enabled: true } }),
+  ]);
+  if (!from || !to) throw new ClinicSettingsError("invalid_input", "currencyCode");
+  await unscopedDb.$transaction(async (tx) => {
+    await tx.clinic.update({ where: { id: clinicId }, data });
+    if (from.decimals === to.decimals) return;
+    const priced = await tx.doctorService.findMany({ where: { clinicId, price: { not: null } }, select: { id: true, price: true } });
+    for (const row of priced) {
+      const price = rescaleMinor(row.price!, from.decimals, to.decimals);
+      await tx.doctorService.update({ where: { id: row.id }, data: { price: Math.min(price, MAX_MINOR) } });
+    }
+  });
 }
 
 /**
@@ -187,6 +214,10 @@ export async function updateClinicSettings(
     }
   }
   if (Object.keys(after).length === 0) return;
-  await unscopedDb.clinic.update({ where: { id: clinicId }, data: after });
+  if (typeof after.currencyCode === "string") {
+    await changeCurrency(clinicId, current.currencyCode, after.currencyCode, after);
+  } else {
+    await unscopedDb.clinic.update({ where: { id: clinicId }, data: after });
+  }
   await audit({ actorId, clinicId, action: "clinic.settings_updated", targetType: "Clinic", targetId: clinicId, before: { section, ...before }, after: { section, ...after }, ip });
 }

@@ -26,6 +26,8 @@ model Clinic {
   timeZone        String       @default("Asia/Damascus")
   /// ISO country for reading local phone numbers (e.g. 0944… in Syria).
   countryCode     String       @default("SY")
+  /// Prices are whole numbers in this currency's smallest unit (see Currency.decimals).
+  currencyCode    String       @default("SYP")
 
   // Profile (shown on the clinic website).
   taglineAr        String?
@@ -62,12 +64,39 @@ model Clinic {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members     ClinicMember[]
-  specialties Specialty[]
-  doctors     Doctor[]
-  doctorLinks DoctorSpecialty[]
-  gallery     GalleryImage[]
-  auditLogs   AuditLog[]
+  currency       Currency          @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
+  members        ClinicMember[]
+  specialties    Specialty[]
+  doctors        Doctor[]
+  doctorLinks    DoctorSpecialty[]
+  doctorServices DoctorService[]
+  templates      MessageTemplate[]
+  gallery        GalleryImage[]
+  auditLogs      AuditLog[]
+}
+
+/// Currencies a clinic can price in. Platform reference data, filled by the migration (SYP first, then USD).
+model Currency {
+  /// ISO 4217 code, e.g. SYP.
+  code      String   @id
+  nameAr    String
+  nameEn    String
+  symbolAr  String
+  symbolEn  String
+  /// Digits after the decimal point: SYP 0, USD 2.
+  decimals  Int
+  enabled   Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinics Clinic[]
+}
+
+enum BookingType {
+  visit
+  revisit
+  session
 }
 
 enum PlatformRole {
@@ -120,17 +149,21 @@ model ClinicMember {
   @@index([clinicId])
 }
 
-/// A medical specialty a clinic offers (fields grow in Plan 2).
+/// A medical specialty a clinic offers. `slug` is its address on the clinic website.
 model Specialty {
-  id        String   @id @default(cuid())
-  clinicId  String
-  slug      String
-  nameAr    String
-  nameEn    String?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  clinicId      String
+  slug          String
+  nameAr        String
+  nameEn        String?
+  descriptionAr String?
+  descriptionEn String?
+  /// A key from lib/specialty-icons.ts; null = chosen from the name.
+  icon          String?
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   clinic  Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   doctors DoctorSpecialty[]
@@ -139,23 +172,41 @@ model Specialty {
   @@unique([clinicId, id])
 }
 
-/// A doctor of a clinic (fields grow in Plan 2). `memberId` links an optional doctor sign-in.
+enum Gender {
+  male
+  female
+}
+
+/// A doctor of a clinic. `slug` is the doctor's page address; `memberId` links an optional doctor sign-in.
 model Doctor {
-  id        String   @id @default(cuid())
-  clinicId  String
-  slug      String
-  nameAr    String
-  nameEn    String?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
+  id               String   @id @default(cuid())
+  clinicId         String
+  slug             String
+  nameAr           String
+  nameEn           String?
+  titleAr          String?
+  titleEn          String?
+  /// Square WebP in our storage, shown round.
+  photoUrl         String?
+  bioAr            String?
+  bioEn            String?
+  qualificationsAr String?
+  qualificationsEn String?
+  /// Language codes the doctor speaks (see lib/doctor-languages.ts).
+  languages        String[] @default([])
+  gender           Gender?
+  yearsExperience  Int?
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
   /// Same-clinic member only: guarded by a database trigger (optional link).
-  memberId  String?  @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  memberId         String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   member      ClinicMember?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
   specialties DoctorSpecialty[]
+  services    DoctorService[]
 
   @@unique([clinicId, slug])
   @@unique([clinicId, id])
@@ -176,6 +227,27 @@ model DoctorSpecialty {
   @@id([doctorId, specialtyId])
   @@index([clinicId])
   @@index([specialtyId])
+}
+
+/// One booking type a doctor offers: its length and price. One row per doctor and type.
+model DoctorService {
+  id              String      @id @default(cuid())
+  clinicId        String
+  doctorId        String
+  bookingType     BookingType
+  durationMinutes Int
+  /// In the clinic currency's smallest unit; empty means "ask the clinic".
+  price           Int?
+  isActive        Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctor Doctor @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([doctorId, bookingType])
+  @@unique([clinicId, id])
+  @@index([clinicId])
 }
 
 /// A photo in a clinic's website gallery (at most 8 per clinic). `url` is a WebP in our storage.
@@ -257,4 +329,28 @@ model PlatformSetting {
   /// E.164, shown as the WhatsApp contact on the platform home page. Null = no button.
   whatsappNumber String?
   updatedAt      DateTime @updatedAt
+}
+
+enum MessageTemplateKey {
+  confirmation
+  reminder
+  rescheduled
+  cancelled
+  request_followup
+}
+
+/// A clinic's wording for one WhatsApp message, in both languages. Created with each clinic from v1's defaults.
+model MessageTemplate {
+  id        String             @id @default(cuid())
+  clinicId  String
+  key       MessageTemplateKey
+  bodyAr    String
+  bodyEn    String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, key])
+  @@unique([clinicId, id])
 }
