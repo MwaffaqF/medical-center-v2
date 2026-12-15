@@ -10,7 +10,10 @@ import { sectionPath } from "@/server/routing/urls";
 export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
   const { clinic, member, memberships } = await requireClinicAccess();
   const t = await getTranslations("staff");
-  const links = [{ href: sectionPath("staff", "/"), label: t("nav.home") }];
+  const links = [
+    { href: sectionPath("staff", "/"), label: t("nav.home") },
+    { href: sectionPath("staff", "/availability"), label: t("nav.availability") },
+  ];
   if (member.role === "manager") {
     links.push(
       { href: sectionPath("staff", "/doctors"), label: t("nav.doctors") },

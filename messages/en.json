@@ -228,7 +228,8 @@
       "branding": "Branding",
       "specialties": "Specialties",
       "doctors": "Doctors",
-      "messages": "WhatsApp messages"
+      "messages": "WhatsApp messages",
+      "availability": "Availability"
     },
     "settings": {
       "title": "Clinic settings",
@@ -500,6 +501,31 @@
         "time": "10:30 am",
         "reference": "K7M2Q"
       }
+    },
+    "availability": {
+      "title": "Doctors' availability",
+      "intro": "Add the times each doctor sees patients. Bookings are only possible inside an open session.",
+      "doctor": "Doctor",
+      "noDoctors": "No doctors yet. Add a doctor first.",
+      "addDoctor": "Add a doctor",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "thisWeek": "This week",
+      "today": "Today",
+      "noSessions": "Not working",
+      "add": "Add a session",
+      "start": "From",
+      "end": "To",
+      "note": "Note (optional)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "close": "Close",
+      "reopen": "Reopen",
+      "delete": "Delete",
+      "closed": "Closed",
+      "confirmDelete": "Delete this session?",
+      "sessionLabel": "Session {start} to {end}"
     }
   },
   "clinic": {
@@ -571,7 +597,13 @@
     "duration_invalid": "Enter the length in minutes, from 5 to 480.",
     "price_invalid": "The price is not valid. Type a number only, such as 1500.",
     "template_empty": "Write the message text.",
-    "placeholder_unknown": "The message has an unknown field in curly brackets. Use only the fields listed."
+    "placeholder_unknown": "The message has an unknown field in curly brackets. Use only the fields listed.",
+    "date_invalid": "The date is not valid.",
+    "date_in_past": "A day that has passed cannot be changed.",
+    "time_invalid": "The time is not valid.",
+    "end_before_start": "The end must be after the start.",
+    "time_off_step": "Choose a time that matches the time between slots in Settings.",
+    "session_overlaps": "This time overlaps another session of the same doctor."
   },
   "members": {
     "title": "Staff",

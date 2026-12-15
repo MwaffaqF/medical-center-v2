@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { DEMO_CLINIC } from "@/lib/demo";
 import { DEFAULT_TEMPLATES, TEMPLATE_KEYS } from "@/lib/message-templates";
+import { addDays, dayOfWeek, timeToMinutes, todayIn } from "@/lib/time";
 import { hashPassword, isStrongEnough, MIN_PASSWORD_LENGTH } from "@/server/auth/password";
 
 /**
@@ -73,10 +74,10 @@ export const DEMO_SPECIALTIES = [
  */
 /** v1's four demo doctors; the first specialty listed is each doctor's main one. Prices are in SYP. */
 export const DEMO_DOCTORS = [
-  { slug: "rami", nameAr: "د. رامي الحسن", nameEn: "Dr. Rami Al-Hasan", gender: "male", yearsExperience: 12, specs: ["orthodontics", "general"], visitPrice: 300 },
-  { slug: "lama", nameAr: "د. لمى الأحمد", nameEn: "Dr. Lama Al-Ahmad", gender: "female", yearsExperience: 9, specs: ["cosmetic", "general"], visitPrice: 300 },
-  { slug: "samer", nameAr: "د. سامر خليل", nameEn: "Dr. Samer Khalil", gender: "male", yearsExperience: 15, specs: ["implants"], visitPrice: 400 },
-  { slug: "nour", nameAr: "د. نور الشامي", nameEn: "Dr. Nour Al-Shami", gender: "female", yearsExperience: 7, specs: ["pediatric", "general"], visitPrice: 250 },
+  { slug: "rami", nameAr: "د. رامي الحسن", nameEn: "Dr. Rami Al-Hasan", gender: "male", yearsExperience: 12, specs: ["orthodontics", "general"], visitPrice: 300, hours: ["10:00", "15:00"] },
+  { slug: "lama", nameAr: "د. لمى الأحمد", nameEn: "Dr. Lama Al-Ahmad", gender: "female", yearsExperience: 9, specs: ["cosmetic", "general"], visitPrice: 300, hours: ["14:00", "20:00"] },
+  { slug: "samer", nameAr: "د. سامر خليل", nameEn: "Dr. Samer Khalil", gender: "male", yearsExperience: 15, specs: ["implants"], visitPrice: 400, hours: ["11:00", "17:00"] },
+  { slug: "nour", nameAr: "د. نور الشامي", nameEn: "Dr. Nour Al-Shami", gender: "female", yearsExperience: 7, specs: ["pediatric", "general"], visitPrice: 250, hours: ["10:00", "14:00"] },
 ] as const;
 
 async function seedDemoContent(db: PrismaClient, clinicId: string): Promise<void> {
@@ -84,7 +85,8 @@ async function seedDemoContent(db: PrismaClient, clinicId: string): Promise<void
   if (specialties > 0 || doctors > 0) return;
   await db.specialty.createMany({ data: DEMO_SPECIALTIES.map((sp, i) => ({ ...sp, clinicId, sortOrder: i })) });
   const specialtyIds = new Map((await db.specialty.findMany({ where: { clinicId }, select: { id: true, slug: true } })).map((sp) => [sp.slug, sp.id]));
-  for (const [i, { specs, visitPrice, ...doctor }] of DEMO_DOCTORS.entries()) {
+  for (const [i, { slug, nameAr, nameEn, gender, yearsExperience, specs, visitPrice }] of DEMO_DOCTORS.entries()) {
+    const doctor = { slug, nameAr, nameEn, gender, yearsExperience };
     const { id } = await db.doctor.create({ data: { ...doctor, clinicId, languages: ["ar", "en"], sortOrder: i }, select: { id: true } });
     await db.doctorService.createMany({
       data: [
@@ -96,6 +98,26 @@ async function seedDemoContent(db: PrismaClient, clinicId: string): Promise<void
     await db.doctorSpecialty.createMany({
       data: specs.map((slug, j) => ({ clinicId, doctorId: id, specialtyId: specialtyIds.get(slug)!, isPrimary: j === 0 })),
     });
+  }
+}
+
+/**
+ * v1's demo hours for the next 14 days (no Fridays; each doctor has one day off in four). Only for a
+ * demo doctor with no sessions from today on, so the clinic's own planning is never touched.
+ */
+async function seedDemoAvailability(db: PrismaClient, clinicId: string, timeZone: string): Promise<void> {
+  const today = todayIn(timeZone);
+  for (const [n, demo] of DEMO_DOCTORS.entries()) {
+    const doctor = await db.doctor.findFirst({ where: { clinicId, slug: demo.slug }, select: { id: true } });
+    if (!doctor) continue;
+    if (await db.availabilitySession.count({ where: { doctorId: doctor.id, date: { gte: today } } })) continue;
+    const rows = [];
+    for (let i = 0; i < 14; i++) {
+      const date = addDays(today, i);
+      if (dayOfWeek(date) === 5 || (i + n) % 4 === 3) continue;
+      rows.push({ clinicId, doctorId: doctor.id, date, startMinutes: timeToMinutes(demo.hours[0]), endMinutes: timeToMinutes(demo.hours[1]) });
+    }
+    await db.availabilitySession.createMany({ data: rows });
   }
 }
 
@@ -112,6 +134,7 @@ async function seedDemo(db: PrismaClient, staffPassword: string | undefined): Pr
     skipDuplicates: true,
   });
   await seedDemoContent(db, clinic.id);
+  await seedDemoAvailability(db, clinic.id, clinic.timeZone);
   if (!staffPassword) return;
   if (!isStrongEnough(staffPassword)) throw new Error(`SEED_DEMO_PASSWORD must have at least ${MIN_PASSWORD_LENGTH} characters`);
   for (const staff of DEMO_STAFF) {

@@ -43,6 +43,11 @@ async function main(): Promise<unknown> {
         }
         return { id: user.id };
       }
+      case "doctor": {
+        const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
+        const doctor = await unscopedDb.doctor.create({ data: { clinicId: clinic.id, slug: args.slug, nameAr: args.nameAr, nameEn: args.nameEn } });
+        return { id: doctor.id };
+      }
       default:
         throw new Error(`unknown fixture command: ${command}`);
     }

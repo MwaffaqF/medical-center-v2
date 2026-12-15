@@ -15,6 +15,7 @@ import {
   setClinicImage,
   updateGalleryCaptions,
 } from "@/server/clinics/branding";
+import { AvailabilityError, createSession, deleteSession, setSessionStatus, updateSession } from "@/server/clinics/availability";
 import { ContentError } from "@/server/clinics/content-fields";
 import {
   createDoctor,
@@ -277,4 +278,33 @@ export async function saveTemplateAction(fd: FormData): Promise<FormState> {
 
 export async function resetTemplateAction(fd: FormData): Promise<FormState> {
   return runContent((actor, clinicId, ip) => resetTemplate(actor, clinicId, text(fd, "key", 40), ip));
+}
+
+// ---- Availability (managers and receptionists) ----
+
+async function runPlanner(fn: (actorId: string, clinicId: string, ip: string | null) => Promise<unknown>): Promise<FormState> {
+  const { user, clinic } = await requireClinicAccess({ roles: ["manager", "receptionist"] });
+  try {
+    await fn(user.id, clinic.id, await requestClientIp());
+  } catch (error) {
+    return { error: errorKeyFor(error), field: error instanceof AvailabilityError ? error.field : undefined };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function createSessionAction(fd: FormData): Promise<FormState> {
+  return runPlanner((actor, clinicId, ip) => createSession(actor, clinicId, formRaw(fd), ip));
+}
+
+export async function updateSessionAction(fd: FormData): Promise<FormState> {
+  return runPlanner((actor, clinicId, ip) => updateSession(actor, clinicId, text(fd, "id", 64), formRaw(fd), ip));
+}
+
+export async function setSessionStatusAction(fd: FormData): Promise<FormState> {
+  return runPlanner((actor, clinicId, ip) => setSessionStatus(actor, clinicId, text(fd, "id", 64), fd.get("status") === "closed" ? "closed" : "open", ip));
+}
+
+export async function deleteSessionAction(fd: FormData): Promise<FormState> {
+  return runPlanner((actor, clinicId, ip) => deleteSession(actor, clinicId, text(fd, "id", 64), ip));
 }

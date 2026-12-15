@@ -64,13 +64,14 @@ model Clinic {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  currency       Currency          @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
+  currency       Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
   members        ClinicMember[]
   specialties    Specialty[]
   doctors        Doctor[]
   doctorLinks    DoctorSpecialty[]
   doctorServices DoctorService[]
   templates      MessageTemplate[]
+  sessions       AvailabilitySession[]
   gallery        GalleryImage[]
   auditLogs      AuditLog[]
 }
@@ -203,10 +204,11 @@ model Doctor {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  member      ClinicMember?     @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  clinic      Clinic                @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  member      ClinicMember?         @relation(fields: [memberId], references: [id], onDelete: SetNull)
   specialties DoctorSpecialty[]
   services    DoctorService[]
+  sessions    AvailabilitySession[]
 
   @@unique([clinicId, slug])
   @@unique([clinicId, id])
@@ -353,4 +355,33 @@ model MessageTemplate {
 
   @@unique([clinicId, key])
   @@unique([clinicId, id])
+}
+
+enum SessionStatus {
+  open
+  closed
+}
+
+/// A block of time on one date when a doctor sees patients, e.g. Saturday 2026-12-19, 10:00-15:00.
+/// Times are the clinic's local time. The database refuses two overlapping sessions of one doctor.
+model AvailabilitySession {
+  id           String        @id @default(cuid())
+  clinicId     String
+  doctorId     String
+  /// YYYY-MM-DD in the clinic's time zone.
+  date         String
+  /// Minutes since local midnight (600 = 10:00).
+  startMinutes Int
+  endMinutes   Int
+  status       SessionStatus @default(open)
+  note         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  doctor Doctor @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([clinicId, id])
+  @@index([clinicId, date])
+  @@index([doctorId, date])
 }

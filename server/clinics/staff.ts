@@ -27,6 +27,13 @@ export async function assertManager(actorId: string, clinicId: string): Promise<
   if (!member || clinic?.status !== "active") throw new ClinicAdminError("forbidden");
 }
 
+/** Any active staff member (manager or receptionist) of an active clinic. */
+export async function assertStaff(actorId: string, clinicId: string): Promise<void> {
+  const member = await scopedDb(clinicId).clinicMember.findFirst({ where: { userId: actorId, isActive: true }, select: { id: true } });
+  const clinic = await unscopedDb.clinic.findUnique({ where: { id: clinicId }, select: { status: true } });
+  if (!member || clinic?.status !== "active") throw new ClinicAdminError("forbidden");
+}
+
 async function otherClinicCount(userId: string, clinicId: string): Promise<number> {
   return unscopedDb.clinicMember.count({ where: { userId, clinicId: { not: clinicId } } });
 }

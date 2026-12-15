@@ -38,6 +38,14 @@ export function createClinic(opts: { defaultLocale?: "ar" | "en" } = {}): TestCl
   return clinic;
 }
 
+/** A doctor in a clinic (no specialties, photo or prices). */
+export function createDoctor(clinicSlug: string, opts: { nameAr?: string; nameEn?: string } = {}): { id: string; slug: string; nameAr: string } {
+  const tag = randomUUID().slice(0, 8);
+  const doctor = { slug: `dr-${tag}`, nameAr: opts.nameAr ?? `د. طبيب ${tag}`, nameEn: opts.nameEn ?? `Dr. Doctor ${tag}` };
+  const { id } = runFixture<{ id: string }>("doctor", { clinic: clinicSlug, ...doctor });
+  return { id, ...doctor };
+}
+
 export const suspendClinic = (slug: string) => runFixture("suspend", { slug });
 
 export type TestUser = { email: string; password: string; name: string };
