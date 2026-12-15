@@ -66,6 +66,13 @@ Plans 1 and 2's rules still apply:
 - **Warnings in the planner:** closing, shortening, moving or deleting a session that has booked appointments first lists the affected patients, with their phone numbers and booking codes. The change happens only after a second confirmation, and the audit log records the affected appointments.
 - Free times (Slice 2) leave out booked times.
 
+## As built (2026-12-15)
+
+- **Slice 1:** sessions store the local date plus minutes from midnight (not UTC instants as the design said): a session is a block on the clinic's calendar, and the slot engine turns it into instants. The database refuses overlapping sessions of one doctor (exclusion constraint, `btree_gist`) and checks the date and time shape. Receptionists can plan too.
+- **Slice 2:** `lib/slots.ts` is the v1 slot engine with its tests, adapted to minutes. The planner has a booking-type choice; each day shows a folded list of free start times (reception rules: from now, no booking window).
+- **Slice 3:** "Copy previous week" opens a panel: this doctor or every doctor, then a review list (to add / skipped with reason), then the copy button. The copy is one database statement, so a clash added meanwhile copies nothing.
+- **Slice 4:** `Patient` and `Appointment` tables. Appointments are matched to sessions by time, so there is no `sessionId` column yet. The guard is a database exclusion constraint on (clinic, doctor, time range) for pending, confirmed and checked-in appointments that are not overrides; `insertAppointment` turns a refusal into "This time was just taken". Closing, shortening or deleting a session with booked patients shows them (time, name, phone, booking code) and needs a second click; the audit log keeps the affected appointment ids. A doctor with appointments can no longer be deleted, only hidden. The v1 name-matching helper (`lib/names.ts`) is ported for Plan 4.
+
 ## After Plan 3
 
 Plan 4 builds the public website and the booking flow on top of these free times. It also brings the design refresh the owner asked for on 2026-12-15:
