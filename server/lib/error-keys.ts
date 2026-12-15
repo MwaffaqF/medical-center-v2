@@ -1,3 +1,4 @@
+import { AppointmentError } from "@/server/clinics/appointments";
 import "server-only";
 import { ZodError } from "zod";
 import type { ErrorKey } from "@/lib/form-state";
@@ -6,6 +7,7 @@ import { ClinicAdminError, type ClinicAdminErrorCode } from "@/server/admin/clin
 import { BrandingError } from "@/server/clinics/branding";
 import { ClinicSettingsError } from "@/server/clinics/settings";
 import { ContentError } from "@/server/clinics/content-fields";
+import { AvailabilityError } from "@/server/clinics/availability";
 import { ImageError } from "@/server/images/process";
 import { PlatformSettingsError } from "@/server/platform/settings";
 import { StorageError } from "@/server/storage/storage";
@@ -48,6 +50,8 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof ClinicSettingsError) return error.code;
   if (error instanceof BrandingError) return error.code;
   if (error instanceof ContentError) return error.code;
+  if (error instanceof AvailabilityError) return error.code;
+  if (error instanceof AppointmentError) return error.code;
   if (error instanceof ImageError) return error.code;
   if (error instanceof StorageError) {
     console.error(error);

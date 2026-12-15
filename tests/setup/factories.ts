@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type { Clinic } from "@/generated/prisma/client";
 import { unscopedDb } from "@/server/db/client";
 
@@ -29,4 +29,11 @@ export async function makeDoctor(clinicId: string, data: { memberId?: string } =
 export async function makeSpecialty(clinicId: string) {
   const tag = randomUUID().slice(0, 8);
   return unscopedDb.specialty.create({ data: { clinicId, slug: `sp-${tag}`, nameAr: `اختصاص ${tag}` } });
+}
+
+export async function makePatient(clinicId: string, data: { fullName?: string; phone?: string } = {}) {
+  const fullName = data.fullName ?? `مريض ${randomUUID().slice(0, 6)}`;
+  return unscopedDb.patient.create({
+    data: { clinicId, fullName, normalizedName: fullName, phone: data.phone ?? `+9639${String(randomInt(10_000_000, 99_999_999))}`, source: "phone" },
+  });
 }

@@ -5,6 +5,7 @@
  *
  * Usage: fixture-cli.ts <command> '<json args>'  → prints one JSON line with the result.
  */
+import { zonedToUtc } from "@/lib/time";
 import "dotenv/config";
 import { assertTestDatabaseUrl } from "../../setup/test-db-url";
 
@@ -42,6 +43,32 @@ async function main(): Promise<unknown> {
           await unscopedDb.clinicMember.create({ data: { userId: user.id, clinicId: clinic.id, role: (args.role as "manager" | "receptionist") ?? "manager" } });
         }
         return { id: user.id };
+      }
+      case "doctor": {
+        const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
+        const doctor = await unscopedDb.doctor.create({ data: { clinicId: clinic.id, slug: args.slug, nameAr: args.nameAr, nameEn: args.nameEn } });
+        return { id: doctor.id };
+      }
+      case "appointment": {
+        // A booked visit, in the clinic's time zone, with a new patient.
+        const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
+        const patient = await unscopedDb.patient.create({
+          data: { clinicId: clinic.id, fullName: args.name, normalizedName: args.name, phone: args.phone, source: "phone" },
+        });
+        const appointment = await unscopedDb.appointment.create({
+          data: {
+            clinicId: clinic.id,
+            referenceCode: args.code,
+            patientId: patient.id,
+            doctorId: args.doctorId,
+            bookingType: "visit",
+            startAt: new Date(zonedToUtc(args.date, args.start, clinic.timeZone)),
+            endAt: new Date(zonedToUtc(args.date, args.end, clinic.timeZone)),
+            status: "confirmed",
+            source: "phone",
+          },
+        });
+        return { id: appointment.id };
       }
       default:
         throw new Error(`unknown fixture command: ${command}`);

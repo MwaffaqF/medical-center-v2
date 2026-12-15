@@ -228,7 +228,8 @@
       "branding": "Branding",
       "specialties": "Specialties",
       "doctors": "Doctors",
-      "messages": "WhatsApp messages"
+      "messages": "WhatsApp messages",
+      "availability": "Availability"
     },
     "settings": {
       "title": "Clinic settings",
@@ -500,6 +501,58 @@
         "time": "10:30 am",
         "reference": "K7M2Q"
       }
+    },
+    "availability": {
+      "title": "Doctors' availability",
+      "intro": "Add the times each doctor sees patients. Bookings are only possible inside an open session.",
+      "doctor": "Doctor",
+      "noDoctors": "No doctors yet. Add a doctor first.",
+      "addDoctor": "Add a doctor",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "thisWeek": "This week",
+      "today": "Today",
+      "noSessions": "Not working",
+      "add": "Add a session",
+      "start": "From",
+      "end": "To",
+      "note": "Note (optional)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "close": "Close",
+      "reopen": "Reopen",
+      "delete": "Delete",
+      "closed": "Closed",
+      "confirmDelete": "Delete this session?",
+      "sessionLabel": "Session {start} to {end}",
+      "bookingType": "Free times for",
+      "freeTimes": "{count, plural, one {# free time} other {# free times}}",
+      "freeTimesHint": "A {type} takes {minutes} minutes. Booked and past times are not shown.",
+      "copy": {
+        "open": "Copy previous week",
+        "title": "Copy last week's sessions into this week",
+        "scope": "What do you want to copy?",
+        "thisDoctor": "This doctor only",
+        "allDoctors": "Every doctor",
+        "review": "Review what will be copied",
+        "planned": "Will be added ({count})",
+        "skipped": "Will be skipped ({count})",
+        "nothing": "There is nothing to copy.",
+        "confirm": "Copy {count, plural, one {# session} other {# sessions}}",
+        "done": "Copied: {count, plural, one {# session} other {# sessions}}.",
+        "reasons": {
+          "date_in_past": "the day has passed",
+          "session_overlaps": "overlaps an existing session",
+          "doctor_inactive": "the doctor is hidden"
+        }
+      },
+      "affected": {
+        "title": "These patients will be affected",
+        "hint": "Tell them about the change before you continue. Their appointments are not cancelled automatically.",
+        "code": "Booking code",
+        "confirm": "Make the change anyway"
+      }
     }
   },
   "clinic": {
@@ -571,7 +624,17 @@
     "duration_invalid": "Enter the length in minutes, from 5 to 480.",
     "price_invalid": "The price is not valid. Type a number only, such as 1500.",
     "template_empty": "Write the message text.",
-    "placeholder_unknown": "The message has an unknown field in curly brackets. Use only the fields listed."
+    "placeholder_unknown": "The message has an unknown field in curly brackets. Use only the fields listed.",
+    "date_invalid": "The date is not valid.",
+    "date_in_past": "A day that has passed cannot be changed.",
+    "time_invalid": "The time is not valid.",
+    "end_before_start": "The end must be after the start.",
+    "time_off_step": "Choose a time that matches the time between slots in Settings.",
+    "session_overlaps": "This time overlaps another session of the same doctor.",
+    "same_week": "Choose a different week from the one being copied.",
+    "has_appointments": "This session has booked appointments. Check the list below before you continue.",
+    "slot_taken": "This time was just taken. Choose another time.",
+    "doctor_has_appointments": "This doctor has appointments, so they cannot be deleted. You can hide them instead."
   },
   "members": {
     "title": "Staff",
