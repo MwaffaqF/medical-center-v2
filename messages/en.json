@@ -569,7 +569,23 @@
     "specialtiesTitle": "Our specialties",
     "doctorsTitle": "Our doctors",
     "yearsExperience": "{count, plural, one {# year of experience} other {# years of experience}}",
-    "visitPrice": "Visit: {price}"
+    "visitPrice": "Visit: {price}",
+    "nextTitle": "Next free times",
+    "nextNone": "Call us and we will find you a time.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nextFree": "Next free: {day}, {time}",
+    "statsYears": "{count, plural, one {year of experience} other {years of experience}}",
+    "statsPatients": "{count, plural, one {patient treated} other {patients treated}}",
+    "aboutTitle": "About the clinic",
+    "contactIntro": "Book by phone or WhatsApp, and we will confirm your time.",
+    "callNow": "Call now",
+    "sliderRegion": "Clinic photos",
+    "sliderPrevious": "Previous photo",
+    "sliderNext": "Next photo",
+    "sliderShow": "Photo #",
+    "specialtiesIntro": "Complete care under one roof.",
+    "doctorsIntro": "Meet the team and choose your doctor."
   },
   "auth": {
     "email": "Email",
@@ -672,5 +688,19 @@
     "ru": "Russian",
     "ku": "Kurdish",
     "hy": "Armenian"
+  },
+  "site": {
+    "menu": "Menu",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "book": "Book a visit",
+    "call": "Call the clinic",
+    "footerLinks": "Site links",
+    "copyright": "© {year} {name}",
+    "nav": {
+      "specialties": "Specialties",
+      "doctors": "Doctors",
+      "contact": "Contact"
+    }
   }
 }

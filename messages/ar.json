@@ -569,7 +569,23 @@
     "specialtiesTitle": "اختصاصاتنا",
     "doctorsTitle": "أطباؤنا",
     "yearsExperience": "{count, plural, one {سنة خبرة} two {سنتان خبرة} few {# سنوات خبرة} many {# سنة خبرة} other {# سنة خبرة}}",
-    "visitPrice": "الزيارة: {price}"
+    "visitPrice": "الزيارة: {price}",
+    "nextTitle": "أقرب المواعيد المتاحة",
+    "nextNone": "اتصل بنا لنحدد لك موعداً.",
+    "today": "اليوم",
+    "tomorrow": "غداً",
+    "nextFree": "أقرب موعد: {day}، {time}",
+    "statsYears": "{count, plural, one {سنة من الخبرة} two {سنتان من الخبرة} few {سنوات من الخبرة} many {سنة من الخبرة} other {سنة من الخبرة}}",
+    "statsPatients": "{count, plural, one {مريض وثق بنا} two {مريضان وثقا بنا} few {مرضى وثقوا بنا} many {مريضاً وثقوا بنا} other {مريض وثقوا بنا}}",
+    "aboutTitle": "عن العيادة",
+    "contactIntro": "احجز بالاتصال أو عبر واتساب، وسنؤكد موعدك.",
+    "callNow": "اتصل الآن",
+    "sliderRegion": "صور العيادة",
+    "sliderPrevious": "الصورة السابقة",
+    "sliderNext": "الصورة التالية",
+    "sliderShow": "الصورة #",
+    "specialtiesIntro": "رعاية متكاملة تحت سقف واحد.",
+    "doctorsIntro": "تعرّف على فريقنا واختر طبيبك."
   },
   "auth": {
     "email": "البريد الإلكتروني",
@@ -672,5 +688,19 @@
     "ru": "الروسية",
     "ku": "الكردية",
     "hy": "الأرمنية"
+  },
+  "site": {
+    "menu": "القائمة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "book": "احجز موعداً",
+    "call": "اتصل بالعيادة",
+    "footerLinks": "روابط الموقع",
+    "copyright": "© {year} {name}",
+    "nav": {
+      "specialties": "الاختصاصات",
+      "doctors": "الأطباء",
+      "contact": "التواصل"
+    }
   }
 }

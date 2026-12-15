@@ -39,6 +39,7 @@ describe("findClinicBySlug", () => {
       "status",
       "taglineAr",
       "taglineEn",
+      "timeZone",
       "whatsappPhone",
     ]);
   });

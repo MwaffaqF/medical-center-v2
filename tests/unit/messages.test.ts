@@ -11,7 +11,8 @@ function keys(tree: object, prefix = ""): string[] {
 }
 
 function placeholders(text: string): string[] {
-  return [...text.matchAll(/\{(\w+)/g)].map((match) => match[1]).sort();
+  // An argument is `{name}` or `{name, …}`; plural branches like `{year of experience}` are text.
+  return [...new Set([...text.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1]))].sort();
 }
 
 describe("message files", () => {
