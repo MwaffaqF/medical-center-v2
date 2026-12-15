@@ -1,7 +1,8 @@
 import "server-only";
-import { addDays, daysBetween, isValidDate, isValidTime, minutesToTime, timeToMinutes, todayIn, weekStart } from "@/lib/time";
-import { type BusyRange, computeSlots, type SlotSession } from "@/lib/slots";
+import { addDays, daysBetween, isValidDate, isValidTime, minutesToTime, timeToMinutes, todayIn, weekStart, zonedParts } from "@/lib/time";
+import { type BusyRange, computeSlots, sessionInstant, type SlotSession } from "@/lib/slots";
 import { audit } from "@/server/audit/audit";
+import { blockingAppointments } from "@/server/clinics/appointments";
 import { getDoctor } from "@/server/clinics/doctors";
 import { assertStaff } from "@/server/clinics/staff";
 import { scopedDb, unscopedDb } from "@/server/db/client";
@@ -20,13 +21,18 @@ export type AvailabilityErrorCode =
   | "time_off_step"
   | "session_overlaps"
   | "same_week"
+  | "has_appointments"
   | "text_too_long"
   | "not_found";
+
+/** A booked appointment that a change to a session would leave outside the doctor's hours. */
+export type AffectedAppointment = { id: string; code: string; name: string; phone: string; time: string };
 
 export class AvailabilityError extends Error {
   constructor(
     readonly code: AvailabilityErrorCode,
     readonly field?: string,
+    readonly affected?: AffectedAppointment[],
   ) {
     super(field ? `${code}:${field}` : code);
     this.name = "AvailabilityError";
@@ -130,12 +136,41 @@ async function getChangeable(clinicId: string, id: string) {
   return { row, rules };
 }
 
-export async function updateSession(actorId: string, clinicId: string, id: string, raw: Raw, ip: string | null): Promise<void> {
+/**
+ * Booked appointments inside the session that would fall outside it after the change: all of them
+ * when the session is closed or deleted, or those outside `keep` when its times change. Unless the
+ * planner has confirmed, the change is refused with the list so they can warn the patients first.
+ */
+async function checkAffected(
+  clinicId: string,
+  row: { doctorId: string; date: string; startMinutes: number; endMinutes: number },
+  timeZone: string,
+  confirmed: boolean,
+  keep?: { startMinutes: number; endMinutes: number },
+): Promise<string[]> {
+  const from = sessionInstant(row.date, row.startMinutes, timeZone);
+  const to = sessionInstant(row.date, row.endMinutes, timeZone);
+  const booked = await blockingAppointments(clinicId, row.doctorId, new Date(from), new Date(to));
+  const outside = keep
+    ? booked.filter((a) => a.startAt.getTime() < sessionInstant(row.date, keep.startMinutes, timeZone) || a.endAt.getTime() > sessionInstant(row.date, keep.endMinutes, timeZone))
+    : booked;
+  if (outside.length > 0 && !confirmed) {
+    throw new AvailabilityError(
+      "has_appointments",
+      undefined,
+      outside.map((a) => ({ id: a.id, code: a.referenceCode, name: a.patientName, phone: a.patientPhone, time: zonedParts(a.startAt.getTime(), timeZone).time })),
+    );
+  }
+  return outside.map((a) => a.id);
+}
+
+export async function updateSession(actorId: string, clinicId: string, id: string, raw: Raw, ip: string | null, confirmed = false): Promise<void> {
   await assertStaff(actorId, clinicId);
   const { row, rules } = await getChangeable(clinicId, id);
   const times = parseTimes(raw, rules.stepMinutes);
   if (times.startMinutes === row.startMinutes && times.endMinutes === row.endMinutes && times.note === row.note) return;
   await assertNoOverlap(clinicId, row.doctorId, row.date, times.startMinutes, times.endMinutes, id);
+  const affected = row.status === "open" ? await checkAffected(clinicId, row, rules.timeZone, confirmed, times) : [];
   await saveRow(() => scopedDb(clinicId).availabilitySession.update({ where: { id }, data: times }));
   await audit({
     actorId,
@@ -144,22 +179,32 @@ export async function updateSession(actorId: string, clinicId: string, id: strin
     targetType: "AvailabilitySession",
     targetId: id,
     before: { start: minutesToTime(row.startMinutes), end: minutesToTime(row.endMinutes % 1440), note: row.note },
-    after: { start: raw.start, end: raw.end, note: times.note },
+    after: { start: raw.start, end: raw.end, note: times.note, ...(affected.length ? { affectedAppointmentIds: affected } : {}) },
     ip,
   });
 }
 
-export async function setSessionStatus(actorId: string, clinicId: string, id: string, status: "open" | "closed", ip: string | null): Promise<void> {
+export async function setSessionStatus(actorId: string, clinicId: string, id: string, status: "open" | "closed", ip: string | null, confirmed = false): Promise<void> {
   await assertStaff(actorId, clinicId);
-  const { row } = await getChangeable(clinicId, id);
+  const { row, rules } = await getChangeable(clinicId, id);
   if (row.status === status) return;
+  const affected = status === "closed" ? await checkAffected(clinicId, row, rules.timeZone, confirmed) : [];
   await scopedDb(clinicId).availabilitySession.update({ where: { id }, data: { status } });
-  await audit({ actorId, clinicId, action: status === "closed" ? "availability.closed" : "availability.reopened", targetType: "AvailabilitySession", targetId: id, ip });
+  await audit({
+    actorId,
+    clinicId,
+    action: status === "closed" ? "availability.closed" : "availability.reopened",
+    targetType: "AvailabilitySession",
+    targetId: id,
+    ...(affected.length ? { after: { affectedAppointmentIds: affected } } : {}),
+    ip,
+  });
 }
 
-export async function deleteSession(actorId: string, clinicId: string, id: string, ip: string | null): Promise<void> {
+export async function deleteSession(actorId: string, clinicId: string, id: string, ip: string | null, confirmed = false): Promise<void> {
   await assertStaff(actorId, clinicId);
-  const { row } = await getChangeable(clinicId, id);
+  const { row, rules } = await getChangeable(clinicId, id);
+  const affected = row.status === "open" ? await checkAffected(clinicId, row, rules.timeZone, confirmed) : [];
   await scopedDb(clinicId).availabilitySession.delete({ where: { id } });
   await audit({
     actorId,
@@ -168,13 +213,14 @@ export async function deleteSession(actorId: string, clinicId: string, id: strin
     targetType: "AvailabilitySession",
     targetId: id,
     before: { doctorId: row.doctorId, date: row.date, start: minutesToTime(row.startMinutes), end: minutesToTime(row.endMinutes % 1440) },
+    ...(affected.length ? { after: { affectedAppointmentIds: affected } } : {}),
     ip,
   });
 }
 
 /**
  * Free start times for one booking type, per day, as reception sees them: from now on, with no
- * booking window. `busy` holds the doctor's booked times (filled in once appointments exist).
+ * booking window, leaving out the doctor's booked times.
  */
 export async function freeTimes(
   clinicId: string,
@@ -187,8 +233,17 @@ export async function freeTimes(
   const sessions: SlotSession[] = days.flatMap((d) =>
     d.sessions.map((s) => ({ id: s.id, date: s.date, startMinutes: timeToMinutes(s.start), endMinutes: s.end === "00:00" ? 1440 : timeToMinutes(s.end), status: s.status })),
   );
-  // Booked times come with appointments (Plan 3 Slice 4).
-  const busy: BusyRange[] = [];
+  const busy: BusyRange[] =
+    days.length === 0
+      ? []
+      : (
+          await blockingAppointments(
+            clinicId,
+            doctorId,
+            new Date(sessionInstant(days[0].date, 0, clinic.timeZone)),
+            new Date(sessionInstant(days[days.length - 1].date, 1440, clinic.timeZone)),
+          )
+        ).map((a) => ({ startAt: a.startAt.getTime(), endAt: a.endAt.getTime() }));
   const slots = computeSlots(sessions, busy, {
     timeZone: clinic.timeZone,
     durationMinutes,

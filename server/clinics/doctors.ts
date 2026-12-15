@@ -154,10 +154,11 @@ export async function setDoctorActive(actorId: string, clinicId: string, id: str
   await audit({ actorId, clinicId, action: active ? "doctor.activated" : "doctor.deactivated", targetType: "Doctor", targetId: id, ip });
 }
 
-/** Deletes a doctor and their photo. (From Plan 3, a doctor with appointments can only be hidden.) */
+/** Deletes a doctor and their photo. A doctor with appointments can only be hidden. */
 export async function deleteDoctor(actorId: string, clinicId: string, id: string, ip: string | null): Promise<void> {
   await assertManager(actorId, clinicId);
   const current = await getDoctor(clinicId, id);
+  if ((await scopedDb(clinicId).appointment.count({ where: { doctorId: id } })) > 0) throw new ContentError("doctor_has_appointments");
   await scopedDb(clinicId).doctor.delete({ where: { id } });
   await audit({ actorId, clinicId, action: "doctor.deleted", targetType: "Doctor", targetId: id, before: { nameAr: current.nameAr, slug: current.slug }, ip });
   await deleteObjectQuietly(current.photoUrl);

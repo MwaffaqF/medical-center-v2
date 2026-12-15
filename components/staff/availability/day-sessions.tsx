@@ -7,10 +7,11 @@ import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { ErrorKey, FormState } from "@/lib/form-state";
+import type { ErrorKey } from "@/lib/form-state";
 import { cn } from "@/lib/utils";
 
-type Action = (fd: FormData) => Promise<FormState>;
+type Affected = { id: string; code: string; name: string; phone: string; time: string };
+type Action = (fd: FormData) => Promise<{ error?: ErrorKey; field?: string; ok?: boolean; affected?: Affected[] } | undefined>;
 export type DaySession = { id: string; start: string; end: string; status: "open" | "closed"; note: string | null };
 
 /** One day of the planner: its sessions, with add, edit, close/reopen and delete. */
@@ -41,13 +42,25 @@ export function DaySessions({
   const [pending, start] = useTransition();
   const [error, setError] = useState<ErrorKey>();
   const [errorField, setErrorField] = useState<string>();
+  // A change that would leave booked patients outside the doctor's hours waits for a second click.
+  const [warning, setWarning] = useState<{ affected: Affected[]; retry: () => void }>();
 
   const run = (fn: Action, fd: FormData, after?: () => void) =>
     start(async () => {
       setError(undefined);
       setErrorField(undefined);
+      setWarning(undefined);
       const result = await fn(fd);
-      if (result?.error) {
+      if (result?.affected?.length) {
+        setError(result.error);
+        setWarning({
+          affected: result.affected,
+          retry: () => {
+            fd.set("confirm", "1");
+            run(fn, fd, after);
+          },
+        });
+      } else if (result?.error) {
         setError(result.error);
         setErrorField(result.field);
       } else after?.();
@@ -159,6 +172,46 @@ export function DaySessions({
       </ul>
       {editing === "new" ? form() : null}
       <FormError error={error} />
+      {warning ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-destructive/40 p-3 text-sm" data-testid="affected">
+          <p className="font-medium">{t("affected.title")}</p>
+          <ul className="flex flex-col gap-1">
+            {warning.affected.map((a) => (
+              <li key={a.id}>
+                <span dir="ltr" className="tabular-nums">
+                  {a.time}
+                </span>{" "}
+                · {a.name} ·{" "}
+                <a href={`tel:${a.phone}`} dir="ltr" className="text-link underline-offset-4 hover:underline">
+                  {a.phone}
+                </a>{" "}
+                · {t("affected.code")}{" "}
+                <span dir="ltr" className="font-mono">
+                  {a.code}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground">{t("affected.hint")}</p>
+          <div className="flex gap-2">
+            <Button type="button" size="sm" variant="destructive" disabled={pending} onClick={warning.retry}>
+              {t("affected.confirm")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => {
+                setWarning(undefined);
+                setError(undefined);
+              }}
+            >
+              {t("cancel")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {!isPast && sessions.some((s) => s.status === "open") ? (
         <details className="group text-sm" data-testid={`free-${date}`}>
           <summary className="cursor-pointer text-link">{t("freeTimes", { count: freeTimes.length })}</summary>

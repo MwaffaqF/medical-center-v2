@@ -52,7 +52,7 @@ export const unscopedDb: PrismaClient = globalForPrisma.unscopedDb ?? createClie
 if (env.NODE_ENV !== "production") globalForPrisma.unscopedDb = unscopedDb;
 
 /** Models owned by a single clinic. Every one has a required `clinicId` column. */
-export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession"] as const satisfies readonly Prisma.ModelName[];
+export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment"] as const satisfies readonly Prisma.ModelName[];
 
 export type ClinicScopedModel = (typeof CLINIC_SCOPED_MODELS)[number];
 
@@ -152,12 +152,14 @@ function assertReferenceArgsScalarOnly(model: ReferenceModel, operation: string,
 export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.ModelName>> = {
   ClinicMember: { clinic: "Clinic", user: "User", doctor: "Doctor" },
   Specialty: { clinic: "Clinic", doctors: "DoctorSpecialty" },
-  Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty", services: "DoctorService", sessions: "AvailabilitySession" },
+  Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty", services: "DoctorService", sessions: "AvailabilitySession", appointments: "Appointment" },
   DoctorSpecialty: { clinic: "Clinic", doctor: "Doctor", specialty: "Specialty" },
   DoctorService: { clinic: "Clinic", doctor: "Doctor" },
   GalleryImage: { clinic: "Clinic" },
   MessageTemplate: { clinic: "Clinic" },
   AvailabilitySession: { clinic: "Clinic", doctor: "Doctor" },
+  Patient: { clinic: "Clinic", appointments: "Appointment" },
+  Appointment: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", createdBy: "User", cancelledBy: "User" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);

@@ -546,6 +546,12 @@
           "session_overlaps": "overlaps an existing session",
           "doctor_inactive": "the doctor is hidden"
         }
+      },
+      "affected": {
+        "title": "These patients will be affected",
+        "hint": "Tell them about the change before you continue. Their appointments are not cancelled automatically.",
+        "code": "Booking code",
+        "confirm": "Make the change anyway"
       }
     }
   },
@@ -625,7 +631,10 @@
     "end_before_start": "The end must be after the start.",
     "time_off_step": "Choose a time that matches the time between slots in Settings.",
     "session_overlaps": "This time overlaps another session of the same doctor.",
-    "same_week": "Choose a different week from the one being copied."
+    "same_week": "Choose a different week from the one being copied.",
+    "has_appointments": "This session has booked appointments. Check the list below before you continue.",
+    "slot_taken": "This time was just taken. Choose another time.",
+    "doctor_has_appointments": "This doctor has appointments, so they cannot be deleted. You can hide them instead."
   },
   "members": {
     "title": "Staff",

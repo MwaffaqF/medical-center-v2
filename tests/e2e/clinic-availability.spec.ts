@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/test";
-import { STAFF, createClinic, createDoctor, createUser } from "./support/fixtures";
+import { STAFF, createAppointment, createClinic, createDoctor, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
   await page.goto(`${STAFF}/login`);
@@ -118,6 +118,39 @@ test("copying the previous week shows a review first, then copies", async ({ pag
   await expect(firstDay().getByTestId("session-10:00")).toBeVisible();
   await expect(firstDay().getByTestId("session-17:00")).toBeVisible();
   await expect(firstDay().getByTestId("session-16:00")).toHaveCount(0);
+});
+
+test("booked times are left out, and closing a session with patients warns first", async ({ page }) => {
+  const clinic = createClinic();
+  const doctor = createDoctor(clinic.slug, { nameAr: "د. نور" });
+  const manager = createUser({ clinics: [clinic.slug] });
+  await signIn(page, manager);
+  await page.goto(`${STAFF}/availability`);
+  const before = await page.getByTestId("planner-week").textContent();
+  await page.getByRole("link", { name: "الأسبوع التالي" }).click();
+  await expect(page.getByTestId("planner-week")).not.toHaveText(before ?? "");
+  const day = page.getByTestId("planner").locator("section").first();
+  const date = (await day.getAttribute("data-testid"))!.replace("day-", "");
+  await day.getByRole("button", { name: "إضافة فترة" }).click();
+  await day.getByTestId("session-form").getByLabel("من").fill("10:00");
+  await day.getByTestId("session-form").getByLabel("إلى").fill("12:00");
+  await day.getByRole("button", { name: "حفظ" }).click();
+  await expect(day.getByTestId("session-10:00")).toBeVisible();
+
+  createAppointment(clinic.slug, { doctorId: doctor.id, date, start: "11:00", end: "11:30", name: "هالة", phone: "+963933333333", code: "K7M-4QX" });
+  await page.reload();
+  // 30-minute visits from 10:00 to 11:30, less the five that would overlap the booking.
+  await expect(day.getByTestId(/^free-/).locator("summary")).toHaveText("5 أوقات متاحة");
+
+  await day.getByTestId("session-10:00").getByRole("button", { name: "إغلاق" }).click();
+  const warning = day.getByTestId("affected");
+  await expect(warning).toContainText("هالة");
+  await expect(warning).toContainText("+963933333333");
+  await expect(warning).toContainText("K7M-4QX");
+  await expect(day.getByTestId("session-10:00").getByText("مغلقة")).toHaveCount(0);
+  await warning.getByRole("button", { name: "متابعة التغيير" }).click();
+  await expect(day.getByTestId("session-10:00").getByText("مغلقة")).toBeVisible();
+  await expect(day.getByTestId("affected")).toHaveCount(0);
 });
 
 test("a clinic without doctors is told to add one first", async ({ page }) => {

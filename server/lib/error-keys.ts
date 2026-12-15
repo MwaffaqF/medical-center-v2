@@ -1,3 +1,4 @@
+import { AppointmentError } from "@/server/clinics/appointments";
 import "server-only";
 import { ZodError } from "zod";
 import type { ErrorKey } from "@/lib/form-state";
@@ -50,6 +51,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof BrandingError) return error.code;
   if (error instanceof ContentError) return error.code;
   if (error instanceof AvailabilityError) return error.code;
+  if (error instanceof AppointmentError) return error.code;
   if (error instanceof ImageError) return error.code;
   if (error instanceof StorageError) {
     console.error(error);

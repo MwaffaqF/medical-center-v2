@@ -46,6 +46,11 @@ export function createDoctor(clinicSlug: string, opts: { nameAr?: string; nameEn
   return { id, ...doctor };
 }
 
+/** A confirmed visit for a new patient (date and times in the clinic's time zone). */
+export function createAppointment(clinicSlug: string, a: { doctorId: string; date: string; start: string; end: string; name: string; phone: string; code: string }) {
+  return runFixture<{ id: string }>("appointment", { clinic: clinicSlug, ...a });
+}
+
 export const suspendClinic = (slug: string) => runFixture("suspend", { slug });
 
 export type TestUser = { email: string; password: string; name: string };

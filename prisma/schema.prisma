@@ -72,6 +72,8 @@ model Clinic {
   doctorServices DoctorService[]
   templates      MessageTemplate[]
   sessions       AvailabilitySession[]
+  patients       Patient[]
+  appointments   Appointment[]
   gallery        GalleryImage[]
   auditLogs      AuditLog[]
 }
@@ -119,9 +121,11 @@ model User {
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
 
-  memberships ClinicMember[]
-  sessions    Session[]
-  auditLogs   AuditLog[]
+  memberships           ClinicMember[]
+  appointmentsCreated   Appointment[]  @relation("AppointmentCreatedBy")
+  appointmentsCancelled Appointment[]  @relation("AppointmentCancelledBy")
+  sessions              Session[]
+  auditLogs             AuditLog[]
 }
 
 enum MemberRole {
@@ -204,11 +208,12 @@ model Doctor {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  clinic      Clinic                @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  member      ClinicMember?         @relation(fields: [memberId], references: [id], onDelete: SetNull)
-  specialties DoctorSpecialty[]
-  services    DoctorService[]
-  sessions    AvailabilitySession[]
+  clinic       Clinic                @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  member       ClinicMember?         @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  specialties  DoctorSpecialty[]
+  services     DoctorService[]
+  sessions     AvailabilitySession[]
+  appointments Appointment[]
 
   @@unique([clinicId, slug])
   @@unique([clinicId, id])
@@ -384,4 +389,90 @@ model AvailabilitySession {
   @@unique([clinicId, id])
   @@index([clinicId, date])
   @@index([doctorId, date])
+}
+
+enum AppointmentStatus {
+  pending
+  confirmed
+  checked_in
+  completed
+  no_show
+  cancelled
+}
+
+/// How a patient or an appointment reached the clinic.
+enum BookingSource {
+  website
+  whatsapp
+  phone
+  walk_in
+}
+
+/// A patient of one clinic: a name and a phone number (no account). One phone can belong to
+/// several patients (a parent and children). Administrative notes only, never medical data.
+model Patient {
+  id              String        @id @default(cuid())
+  clinicId        String
+  fullName        String
+  /// Lower-case, single-spaced, Arabic letter forms unified: used to match a returning patient.
+  normalizedName  String
+  /// E.164, e.g. +963912345678.
+  phone           String
+  gender          Gender?
+  /// YYYY-MM-DD.
+  dateOfBirth     String?
+  preferredLocale String        @default("ar")
+  notes           String?
+  source          BookingSource
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@unique([clinicId, id])
+  @@index([clinicId, phone])
+}
+
+/// A booked time with a doctor. Blocking appointments (pending, confirmed, checked in) of one
+/// doctor never overlap, unless reception marks one as an override: the database enforces it.
+model Appointment {
+  id            String            @id @default(cuid())
+  clinicId      String
+  /// Short code shown to the patient, unique within the clinic.
+  referenceCode String
+  patientId     String
+  doctorId      String
+  bookingType   BookingType
+  startAt       DateTime          @db.Timestamptz(3)
+  endAt         DateTime          @db.Timestamptz(3)
+  status        AppointmentStatus @default(pending)
+  source        BookingSource
+  /// The price when booked, in minor units of the clinic's currency (null = no price shown).
+  priceSnapshot Int?
+  revisitFlag   Boolean           @default(false)
+  isOverride    Boolean           @default(false)
+  patientNote   String?
+  internalNote  String?
+  cancelReason  String?
+  cancelledById String?
+  confirmedAt   DateTime?
+  checkedInAt   DateTime?
+  completedAt   DateTime?
+  /// Null when the patient booked on the website.
+  createdById   String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  clinic      Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient     Patient @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  doctor      Doctor  @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy   User?   @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledBy User?   @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@unique([clinicId, referenceCode])
+  @@index([doctorId, startAt])
+  @@index([clinicId, startAt])
+  @@index([patientId])
 }
