@@ -35,6 +35,16 @@
   --ring: #0f766e;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
+  /* Brand surfaces (lib/brand-colors.ts builds these per clinic; these are the platform teal's). */
+  --wash: #e7f6f5;
+  --wash-foreground: #195752;
+  --band: #1f7a73;
+  --band-foreground: #ffffff;
+  --soft: #d5f3f1;
+  --soft-foreground: #195752;
+  /* Status colours never follow the branding. */
+  --success: #15803d;
+  --warning: #b45309;
 }
 
 .dark {
@@ -61,6 +71,14 @@
   --ring: #5eead4;
   --destructive: #fca5a5;
   --destructive-foreground: #3a1416;
+  --wash: #12302e;
+  --wash-foreground: #bae8e4;
+  --band: #16413e;
+  --band-foreground: #f1f5f9;
+  --soft: #194d49;
+  --soft-foreground: #bae8e4;
+  --success: #86efac;
+  --warning: #fcd34d;
 }
 
 @theme inline {
@@ -85,6 +103,14 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-wash: var(--wash);
+  --color-wash-foreground: var(--wash-foreground);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-soft: var(--soft);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 0.875rem;

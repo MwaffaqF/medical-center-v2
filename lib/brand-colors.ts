@@ -1,8 +1,8 @@
 /**
  * A clinic's brand colours, made safe to read (WCAG contrast), for light and dark mode.
- * Adapted from Matjari's colour engine. The website keeps the platform's calm "porcelain" page;
- * only the action colour (buttons, links, focus ring) and the ink colour (filled secondary parts)
- * take the clinic's colours.
+ * Adapted from Matjari's colour engine. From the two colours it builds the whole page palette:
+ * neutrals tinted with the brand hue, a soft section wash, a strong brand band, chips, the action
+ * colour (buttons, links, focus ring) and the ink colour (filled secondary parts).
  */
 
 export const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -12,12 +12,11 @@ export const BRAND_PRESETS = ["#0F766E", "#1E3A5F", "#2563EB", "#9AB5C8", "#7C3A
 export const SECONDARY_PRESETS = ["#1E293B", "#565656", "#334155", "#3F3F46", "#1F2937", "#44403C"] as const;
 
 /** Page colours from app/globals.css that the brand colours must read against. */
-const LIGHT_PAGE = "#F8FAFC";
 const LIGHT_CARD = "#FFFFFF";
-const DARK_PAGE = "#0B1120";
-const DARK_CARD = "#111A2C";
 const LIGHT_TEXT = "#FFFFFF";
 const DARK_TEXT = "#0F172A";
+/** Body text in dark mode (app/globals.css). */
+const DARK_FOREGROUND = "#F1F5F9";
 
 type Rgb = [number, number, number];
 
@@ -94,6 +93,21 @@ function adjust(hex: string, step: number, ok: (c: string) => boolean): string {
 }
 
 export type BrandTokens = {
+  /** Page neutrals, tinted with the brand hue. */
+  background: string;
+  card: string;
+  muted: string;
+  mutedForeground: string;
+  border: string;
+  /** A soft section wash and the heading ink that reads on it. */
+  wash: string;
+  washForeground: string;
+  /** A strong full-width band of the brand colour, and the text on it. */
+  band: string;
+  bandForeground: string;
+  /** Chips and badges: a light tint with deep text (dark mode: a deep tint with light text). */
+  soft: string;
+  softForeground: string;
   /** Buttons and other main actions, and the text on them. */
   accent: string;
   accentForeground: string;
@@ -125,41 +139,95 @@ export function deriveClinicPalette(primaryInput: string, secondaryInput?: strin
   const ink = (secondaryInput && normalizeHex(secondaryInput)) || "#1E293B";
   const [, brandSat] = rgbToHsl(hexToRgb(brand));
   const [, inkSat] = rgbToHsl(hexToRgb(ink));
+  const readsOn = (c: string, ...fills: string[]) => fills.every((f) => contrast(c, f) >= 4.5);
 
-  // Light mode.
-  const lightAccent = adjust(brand, -0.03, (c) => contrast(c, bestText(c)) >= 4.5 && contrast(c, LIGHT_PAGE) >= 3);
-  const lightLink = adjust(brand, -0.03, (c) => contrast(c, LIGHT_CARD) >= 4.5 && contrast(c, LIGHT_PAGE) >= 4.5);
-  const lightInk = adjust(ink, -0.03, (c) => contrast(c, bestText(c)) >= 4.5);
-  const lightInkHover = shiftLightness(lightInk, bestText(lightInk) === LIGHT_TEXT ? -0.06 : 0.06);
+  // Light mode: near-white neutrals with a breath of the brand hue.
+  const lBackground = tone(brand, 0.982, Math.min(brandSat, 0.35));
+  const lCard = LIGHT_CARD;
+  const lMuted = tone(brand, 0.952, Math.min(brandSat, 0.3));
+  const lBorder = tone(brand, 0.89, Math.min(brandSat, 0.22));
+  const lWash = tone(brand, 0.935, Math.min(brandSat, 0.45));
+  const lSoft = tone(brand, 0.895, Math.min(brandSat, 0.55));
+  const lMutedFg = adjust(tone(brand, 0.38, Math.min(brandSat, 0.18)), -0.02, (c) => readsOn(c, lBackground, lMuted, lWash, lCard));
+  const lWashFg = adjust(tone(brand, 0.22, Math.min(brandSat, 0.55)), -0.02, (c) => readsOn(c, lWash, lSoft, lBackground));
+  const lBand = adjust(tone(brand, 0.3, Math.min(brandSat, 0.6)), -0.02, (c) => contrast(c, LIGHT_TEXT) >= 4.5);
+  const lAccent = adjust(brand, -0.03, (c) => contrast(c, bestText(c)) >= 4.5 && contrast(c, lBackground) >= 3 && contrast(c, lCard) >= 3);
+  const lLink = adjust(brand, -0.03, (c) => readsOn(c, lCard, lBackground, lMuted, lWash));
+  const lInk = adjust(ink, -0.03, (c) => contrast(c, bestText(c)) >= 4.5);
+  const lInkHover = shiftLightness(lInk, bestText(lInk) === LIGHT_TEXT ? -0.06 : 0.06);
 
-  // Dark mode.
-  const darkAccent = adjust(tone(brand, 0.66, Math.min(brandSat, 0.65)), 0.03, (c) => contrast(c, DARK_PAGE) >= 4.5 && contrast(c, bestText(c)) >= 4.5);
-  const darkLink = adjust(tone(brand, 0.7, Math.min(brandSat, 0.7)), 0.03, (c) => contrast(c, DARK_CARD) >= 4.5 && contrast(c, DARK_PAGE) >= 4.5);
-  const darkInk = adjust(tone(ink, 0.2, Math.min(inkSat, 0.4)), -0.02, (c) => contrast(c, "#F1F5F9") >= 4.5);
-  const darkInkHover = shiftLightness(darkInk, 0.05);
+  // Dark mode: deep navy-like neutrals carrying the hue; colour appears as soft tints, never bright blocks.
+  const dBackground = tone(brand, 0.075, Math.min(brandSat, 0.45));
+  const dCard = tone(brand, 0.105, Math.min(brandSat, 0.4));
+  const dMuted = tone(brand, 0.14, Math.min(brandSat, 0.35));
+  const dBorder = tone(brand, 0.22, Math.min(brandSat, 0.3));
+  const dWash = tone(brand, 0.13, Math.min(brandSat, 0.45));
+  const dSoft = tone(brand, 0.2, Math.min(brandSat, 0.5));
+  const dMutedFg = adjust(tone(brand, 0.72, Math.min(brandSat, 0.2)), 0.02, (c) => readsOn(c, dBackground, dCard, dMuted, dWash));
+  const dWashFg = adjust(tone(brand, 0.82, Math.min(brandSat, 0.5)), 0.02, (c) => readsOn(c, dWash, dSoft, dBackground));
+  const dBand = tone(brand, 0.17, Math.min(brandSat, 0.5));
+  const dAccent = adjust(tone(brand, 0.66, Math.min(brandSat, 0.65)), 0.03, (c) => contrast(c, dBackground) >= 4.5 && contrast(c, dCard) >= 3 && contrast(c, bestText(c)) >= 4.5);
+  const dLink = adjust(tone(brand, 0.7, Math.min(brandSat, 0.7)), 0.03, (c) => readsOn(c, dCard, dBackground, dMuted, dWash));
+  const dInk = adjust(tone(ink, 0.2, Math.min(inkSat, 0.4)), -0.02, (c) => contrast(c, DARK_FOREGROUND) >= 4.5);
+  const dInkHover = shiftLightness(dInk, 0.05);
 
   return {
     light: {
-      accent: lightAccent,
-      accentForeground: bestText(lightAccent),
-      link: lightLink,
-      primary: lightInk,
-      primaryHover: lightInkHover,
-      primaryForeground: bestText(lightInk),
+      background: lBackground,
+      card: lCard,
+      muted: lMuted,
+      mutedForeground: lMutedFg,
+      border: lBorder,
+      wash: lWash,
+      washForeground: lWashFg,
+      band: lBand,
+      bandForeground: LIGHT_TEXT,
+      soft: lSoft,
+      softForeground: lWashFg,
+      accent: lAccent,
+      accentForeground: bestText(lAccent),
+      link: lLink,
+      primary: lInk,
+      primaryHover: lInkHover,
+      primaryForeground: bestText(lInk),
     },
     dark: {
-      accent: darkAccent,
-      accentForeground: bestText(darkAccent),
-      link: darkLink,
-      primary: darkInk,
-      primaryHover: darkInkHover,
-      primaryForeground: "#F1F5F9",
+      background: dBackground,
+      card: dCard,
+      muted: dMuted,
+      mutedForeground: dMutedFg,
+      border: dBorder,
+      wash: dWash,
+      washForeground: dWashFg,
+      band: dBand,
+      bandForeground: DARK_FOREGROUND,
+      soft: dSoft,
+      softForeground: dWashFg,
+      accent: dAccent,
+      accentForeground: bestText(dAccent),
+      link: dLink,
+      primary: dInk,
+      primaryHover: dInkHover,
+      primaryForeground: DARK_FOREGROUND,
     },
   };
 }
 
 function block(t: BrandTokens): string {
   return [
+    `--background:${t.background}`,
+    `--card:${t.card}`,
+    `--popover:${t.card}`,
+    `--muted:${t.muted}`,
+    `--secondary:${t.muted}`,
+    `--muted-foreground:${t.mutedForeground}`,
+    `--border:${t.border}`,
+    `--wash:${t.wash}`,
+    `--wash-foreground:${t.washForeground}`,
+    `--band:${t.band}`,
+    `--band-foreground:${t.bandForeground}`,
+    `--soft:${t.soft}`,
+    `--soft-foreground:${t.softForeground}`,
     `--accent:${t.accent}`,
     `--accent-foreground:${t.accentForeground}`,
     `--link:${t.link}`,
