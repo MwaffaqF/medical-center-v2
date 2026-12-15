@@ -52,6 +52,17 @@ test("a receptionist plans a doctor's week: add, refuse an overlap, edit, close 
   await day.getByTestId("session-form").getByLabel("إلى").fill("12:00");
   await day.getByRole("button", { name: "حفظ" }).click();
   await expect(day.getByTestId("session-10:00")).toContainText("10:00 – 12:00");
+
+  // Free times for a 30-minute visit, then for a 20-minute revisit.
+  const free = day.getByTestId(/^free-/);
+  await expect(free.locator("summary")).toHaveText("20 وقتاً متاحاً");
+  await free.locator("summary").click();
+  await expect(free.getByRole("listitem").first()).toHaveText("10:00");
+  await expect(free.getByRole("listitem").last()).toHaveText("15:30");
+  await expect(page.getByTestId("planner-type").locator("option")).toHaveText(["زيارة", "مراجعة"]);
+  await page.getByTestId("planner-type").selectOption("revisit");
+  await expect(page).toHaveURL(/type=revisit/);
+  await expect(day.getByTestId(/^free-/).locator("summary")).toHaveText("22 وقتاً متاحاً");
   await day.getByTestId("session-14:00").getByRole("button", { name: "إغلاق" }).click();
   await expect(day.getByTestId("session-14:00").getByText("مغلقة")).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());

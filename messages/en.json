@@ -525,7 +525,10 @@
       "delete": "Delete",
       "closed": "Closed",
       "confirmDelete": "Delete this session?",
-      "sessionLabel": "Session {start} to {end}"
+      "sessionLabel": "Session {start} to {end}",
+      "bookingType": "Free times for",
+      "freeTimes": "{count, plural, one {# free time} other {# free times}}",
+      "freeTimesHint": "A {type} takes {minutes} minutes. Booked and past times are not shown."
     }
   },
   "clinic": {

@@ -525,7 +525,10 @@
       "delete": "حذف",
       "closed": "مغلقة",
       "confirmDelete": "حذف هذه الفترة؟",
-      "sessionLabel": "فترة {start} إلى {end}"
+      "sessionLabel": "فترة {start} إلى {end}",
+      "bookingType": "أوقات الحجز المتاحة لنوع",
+      "freeTimes": "{count, plural, =0 {لا أوقات متاحة} one {وقت متاح واحد} two {وقتان متاحان} few {# أوقات متاحة} many {# وقتاً متاحاً} other {# وقت متاح}}",
+      "freeTimesHint": "مدة {type}: {minutes} دقيقة. الأوقات المحجوزة والمنقضية لا تظهر."
     }
   },
   "clinic": {

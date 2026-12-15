@@ -1,5 +1,6 @@
 import "server-only";
 import { addDays, isValidDate, isValidTime, minutesToTime, timeToMinutes, todayIn, weekStart } from "@/lib/time";
+import { type BusyRange, computeSlots, type SlotSession } from "@/lib/slots";
 import { audit } from "@/server/audit/audit";
 import { getDoctor } from "@/server/clinics/doctors";
 import { assertStaff } from "@/server/clinics/staff";
@@ -169,3 +170,34 @@ export async function deleteSession(actorId: string, clinicId: string, id: strin
     ip,
   });
 }
+
+/**
+ * Free start times for one booking type, per day, as reception sees them: from now on, with no
+ * booking window. `busy` holds the doctor's booked times (filled in once appointments exist).
+ */
+export async function freeTimes(
+  clinicId: string,
+  doctorId: string,
+  days: { date: string; sessions: SessionView[] }[],
+  durationMinutes: number,
+  now = Date.now(),
+): Promise<Record<string, string[]>> {
+  const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { id: clinicId }, select: { timeZone: true, slotStepMinutes: true } });
+  const sessions: SlotSession[] = days.flatMap((d) =>
+    d.sessions.map((s) => ({ id: s.id, date: s.date, startMinutes: timeToMinutes(s.start), endMinutes: s.end === "00:00" ? 1440 : timeToMinutes(s.end), status: s.status })),
+  );
+  // Booked times come with appointments (Plan 3 Slice 4).
+  const busy: BusyRange[] = [];
+  const slots = computeSlots(sessions, busy, {
+    timeZone: clinic.timeZone,
+    durationMinutes,
+    stepMinutes: clinic.slotStepMinutes,
+    minLeadMinutes: 0,
+    maxAdvanceDays: null,
+    now,
+  });
+  const out: Record<string, string[]> = Object.fromEntries(days.map((d) => [d.date, []]));
+  for (const slot of slots) out[slot.date]?.push(slot.time);
+  return out;
+}
+

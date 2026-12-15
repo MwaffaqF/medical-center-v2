@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addDays, todayIn } from "@/lib/time";
-import { createSession, deleteSession, listWeek, setSessionStatus, updateSession } from "@/server/clinics/availability";
+import { addDays, todayIn, zonedToUtc } from "@/lib/time";
+import { createSession, deleteSession, freeTimes, listWeek, setSessionStatus, updateSession } from "@/server/clinics/availability";
 import { unscopedDb } from "@/server/db/client";
 import { truncateAll } from "@/tests/setup/db";
 import { makeClinics, makeDoctor } from "@/tests/setup/factories";
@@ -106,5 +106,19 @@ describe("availability sessions", () => {
     await expect(createSession(receptionist.id, clinic.id, { doctorId: otherDoctor.id, date: day, start: "13:00", end: "14:00" }, null)).rejects.toMatchObject({ code: "not_found" });
     await expect(deleteSession(otherActor, other.id, id, null)).rejects.toMatchObject({ code: "not_found" });
     expect((await listWeek(other.id, doctor, day)).every((d) => d.sessions.length === 0)).toBe(true);
+  });
+
+  it("lists free start times per day for a booking length, skipping closed sessions and past times", async () => {
+    const { clinic, actor, doctor } = await setup();
+    const day = addDays(today(), 1);
+    await createSession(actor, clinic.id, { doctorId: doctor, date: day, start: "10:00", end: "11:00" }, null);
+    const closed = await createSession(actor, clinic.id, { doctorId: doctor, date: day, start: "12:00", end: "13:00" }, null);
+    await setSessionStatus(actor, clinic.id, closed, "closed", null);
+    const days = await listWeek(clinic.id, doctor, day);
+    const all = { ...(await freeTimes(clinic.id, doctor, days, 30)) };
+    expect(all[day]).toEqual(["10:00", "10:10", "10:20", "10:30"]);
+    // Times that have already started are not offered.
+    const now = zonedToUtc(day, "10:15", "Asia/Damascus");
+    expect((await freeTimes(clinic.id, doctor, days, 30, now))[day]).toEqual(["10:20", "10:30"]);
   });
 });

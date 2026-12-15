@@ -22,6 +22,7 @@ export function DaySessions({
   doctorId,
   sessions,
   stepMinutes,
+  freeTimes,
   actions,
 }: {
   date: string;
@@ -31,6 +32,8 @@ export function DaySessions({
   doctorId: string;
   sessions: DaySession[];
   stepMinutes: number;
+  /** Free start times for the chosen booking type (none on past days). */
+  freeTimes: string[];
   actions: { create: Action; update: Action; setStatus: Action; remove: Action };
 }) {
   const t = useTranslations("staff.availability");
@@ -156,6 +159,20 @@ export function DaySessions({
       </ul>
       {editing === "new" ? form() : null}
       <FormError error={error} />
+      {!isPast && sessions.some((s) => s.status === "open") ? (
+        <details className="group text-sm" data-testid={`free-${date}`}>
+          <summary className="cursor-pointer text-link">{t("freeTimes", { count: freeTimes.length })}</summary>
+          {freeTimes.length > 0 ? (
+            <ul className="mt-2 flex flex-wrap gap-1" dir="ltr">
+              {freeTimes.map((time) => (
+                <li key={time} className="rounded-md border bg-muted px-2 py-0.5 tabular-nums">
+                  {time}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </details>
+      ) : null}
       {!isPast && editing === null ? (
         <Button type="button" size="sm" variant="outline" className="self-start" onClick={() => setEditing("new")}>
           <Plus aria-hidden />
