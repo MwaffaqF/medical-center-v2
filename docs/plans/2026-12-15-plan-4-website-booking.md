@@ -106,6 +106,13 @@ Section reveals are a light fade, one per section, not per card.
 - Browser tests open the dashboard menu through `staffMenu(page)`, because the tests run at phone width.
 - Node is pinned to `22.x`, which stops Vercel's "auto-upgrade" warning.
 
+### Part A, second pass (owner feedback: "more modern or active", and the admin screens were left out)
+
+- **Shared signed-in layout** (`components/app-shell/`): the staff dashboard and the platform console now share the side menu, the phone menu, a frosted top bar, number cards (`stat-card.tsx`) and a page-change glide (the `template.tsx` files).
+- **Console**: the home page shows number cards and the newest clinics. The clinics list is a grid of cards, each in its clinic's own colour (only checked `#RRGGBB` values reach the page). The clinic page shows the clinic's mark.
+- **Sign-in and password pages** (`components/auth/auth-layout.tsx`): a coloured welcome panel with drifting shapes, and the form on a card.
+- **Motion**: `components/reveal-observer.tsx` makes sections and cards glide in on scroll in every browser, iPhone Safari included (CSS scroll timelines do not run there). The website hero has a bigger name, drifting brand-coloured shapes, live dots beside free times, and cards that lift. Timeline bars grow in. Under reduced motion none of this moves, and without JavaScript everything shows.
+
 ## Part B: pages and booking
 
 ### Slice 5: Pages

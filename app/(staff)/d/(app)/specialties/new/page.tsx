@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ContentForm } from "@/components/staff/content-form";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { specialtyFields } from "@/server/clinics/specialty-fields";
 import { sectionPath } from "@/server/routing/urls";

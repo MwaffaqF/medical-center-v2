@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { AddStaffForm } from "@/components/members/add-staff-form";
 import { MemberActions } from "@/components/members/member-actions";
 import { Card, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { listClinicStaff } from "@/server/clinics/staff";
 import { addStaffAsManagerAction, resetStaffPasswordAsManagerAction, setStaffActiveAction, setStaffRoleAction } from "../../actions";

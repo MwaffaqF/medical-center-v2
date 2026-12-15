@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/app-shell/page-header";
+import { NameMark } from "@/components/app-shell/shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -38,13 +40,18 @@ export default async function ClinicPage({ params }: PageProps<"/a/clinics/[id]"
       <Link href={sectionPath("admin", "/clinics")} className="text-sm text-link underline-offset-4 hover:underline">
         {t("back")}
       </Link>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl" data-testid="clinic-name">
-          {name}
-        </h1>
-        <a href={clinicUrl(clinic.slug)} dir="ltr" className="self-start text-sm text-link underline-offset-4 hover:underline">
-          {clinicDisplayHost(clinic.slug)}
-        </a>
+      <div className="flex items-center gap-4">
+        <NameMark name={name} logoUrl={clinic.logoUrl} />
+        <div className="min-w-0 flex-1">
+          <PageHeader
+            title={<span data-testid="clinic-name">{name}</span>}
+            description={
+              <a href={clinicUrl(clinic.slug)} dir="ltr" className="text-link underline-offset-4 hover:underline">
+                {clinicDisplayHost(clinic.slug)}
+              </a>
+            }
+          />
+        </div>
       </div>
 
       <Card className="w-full max-w-3xl">

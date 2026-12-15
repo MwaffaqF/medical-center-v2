@@ -1,4 +1,4 @@
-import { expect, follow, test } from "./support/test";
+import { expect, follow, test, staffMenu } from "./support/test";
 import { ADMIN, ROOT, createUser } from "./support/fixtures";
 
 test("the platform home page lists the features, opens the demo clinic and stays out of search engines", async ({ page }) => {
@@ -23,7 +23,7 @@ test("the WhatsApp button appears once the super admin saves a contact number", 
   await page.getByLabel("البريد الإلكتروني").fill(admin.email);
   await page.getByLabel("كلمة المرور").fill(admin.password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
-  await page.getByRole("link", { name: "الإعدادات" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "الإعدادات" }).click();
   await page.getByLabel("رقم واتساب للتواصل").fill("12");
   await page.getByRole("button", { name: "حفظ الإعدادات" }).click();
   await expect(page.getByText("رقم الهاتف غير صحيح.")).toBeVisible();

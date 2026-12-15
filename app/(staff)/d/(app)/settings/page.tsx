@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClinicSettingsForm, type SettingsField } from "@/components/staff/clinic-settings-form";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { listCurrencies } from "@/server/clinics/services";
 import { getClinicSettings, SLOT_STEPS } from "@/server/clinics/settings";

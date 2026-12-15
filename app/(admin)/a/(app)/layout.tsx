@@ -1,30 +1,36 @@
 import { getTranslations } from "next-intl/server";
-import { SignOutButton } from "@/components/auth/sign-out-button";
-import { SectionNav } from "@/components/section-nav";
-import { SectionShell } from "@/components/section-shell";
+import type { StaffNavGroup } from "@/components/app-shell/nav";
+import { AppShell, NameMark } from "@/components/app-shell/shell";
 import { requirePlatformRole } from "@/server/auth/guards";
 import { sectionPath } from "@/server/routing/urls";
 
 // Layouts do not protect a page's data on their own: every page under (app) also calls its guard.
 export default async function ConsoleLayout({ children }: LayoutProps<"/a">) {
-  await requirePlatformRole("admin");
+  const user = await requirePlatformRole("admin");
   const t = await getTranslations("admin");
-  const links = [
-    { href: sectionPath("admin", "/"), label: t("nav.home") },
-    { href: sectionPath("admin", "/clinics"), label: t("nav.clinics") },
-    { href: sectionPath("admin", "/settings"), label: t("nav.settings") },
+  const c = await getTranslations("common");
+  const path = (p: string) => sectionPath("admin", p);
+  const home = path("/");
+  const groups: StaffNavGroup[] = [
+    {
+      items: [
+        { href: home, label: t("nav.home"), icon: "today" },
+        { href: path("/clinics"), label: t("nav.clinics"), icon: "clinics" },
+      ],
+    },
+    { label: t("nav.groupSetup"), items: [{ href: path("/settings"), label: t("nav.settings"), icon: "settings" }] },
   ];
   return (
-    <SectionShell
-      title={t("title")}
-      actions={
-        <>
-          <SectionNav label={t("nav.label")} links={links} />
-          <SignOutButton section="admin" />
-        </>
-      }
+    <AppShell
+      name={c("platformName")}
+      subtitle={user.name}
+      mark={<NameMark name={c("platformName")} />}
+      groups={groups}
+      home={home}
+      labels={{ nav: t("nav.label"), open: t("nav.open"), close: t("nav.close") }}
+      section="admin"
     >
       {children}
-    </SectionShell>
+    </AppShell>
   );
 }

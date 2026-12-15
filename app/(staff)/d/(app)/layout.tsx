@@ -1,9 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { SignOutButton } from "@/components/auth/sign-out-button";
-import { LocaleSwitch } from "@/components/locale-switch";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { AppShell, NameMark } from "@/components/app-shell/shell";
 import { ClinicSwitcher } from "@/components/staff/clinic-switcher";
-import { StaffMenuButton, StaffSidebarNav, type StaffNavGroup } from "@/components/staff/staff-nav";
+import type { StaffNavGroup } from "@/components/app-shell/nav";
 import type { Locale } from "@/i18n/locales";
 import { clinicBrandCss } from "@/lib/brand-colors";
 import { localized } from "@/lib/localized";
@@ -48,57 +46,21 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
   // The dashboard takes the clinic's colours too (only #RRGGBB values built by clinicBrandCss).
   const brandCss = clinicBrandCss(clinic.brandPrimary, clinic.brandSecondary);
 
-  const clinicMark = (
-    <span className="flex min-w-0 items-center gap-3">
-      {clinic.logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- the clinic's own uploaded logo
-        <img src={clinic.logoUrl} alt="" className="size-9 shrink-0 rounded-xl object-contain" />
-      ) : (
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-medium text-primary-foreground">
-          {clinicName.trim().charAt(0)}
-        </span>
-      )}
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="truncate font-medium">{clinicName}</span>
-        <span className="truncate text-xs text-muted-foreground">{t("title")}</span>
-      </span>
-    </span>
-  );
-
   return (
     <>
       {brandCss ? <style data-testid="clinic-brand" dangerouslySetInnerHTML={{ __html: brandCss }} /> : null}
-      <div className="flex min-h-full flex-1">
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto border-e bg-card px-3 py-5 lg:flex">
-          <div className="px-2">{clinicMark}</div>
-          <StaffSidebarNav groups={groups} home={home} label={t("nav.label")} />
-        </aside>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur-md">
-            <div className="flex h-16 items-center gap-2 px-4 lg:px-8">
-              <StaffMenuButton
-                groups={groups}
-                home={home}
-                clinicName={clinicName}
-                labels={{ nav: t("nav.label"), open: t("nav.open"), close: t("nav.close") }}
-              />
-              <div className="min-w-0 flex-1 lg:hidden">{clinicMark}</div>
-              <div className="hidden flex-1 lg:block" />
-              <div className="flex items-center gap-2">
-                <LocaleSwitch compact />
-                <ThemeToggle />
-                <SignOutButton section="staff" compact />
-              </div>
-            </div>
-            {clinics.length > 1 ? (
-              <div className="border-t px-4 py-2 lg:px-8">
-                <ClinicSwitcher clinics={clinics} currentId={clinic.id} />
-              </div>
-            ) : null}
-          </header>
-          <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 lg:px-8">{children}</main>
-        </div>
-      </div>
+      <AppShell
+        name={clinicName}
+        subtitle={t("title")}
+        mark={<NameMark name={clinicName} logoUrl={clinic.logoUrl} />}
+        groups={groups}
+        home={home}
+        labels={{ nav: t("nav.label"), open: t("nav.open"), close: t("nav.close") }}
+        section="staff"
+        below={clinics.length > 1 ? <ClinicSwitcher clinics={clinics} currentId={clinic.id} /> : undefined}
+      >
+        {children}
+      </AppShell>
     </>
   );
 }

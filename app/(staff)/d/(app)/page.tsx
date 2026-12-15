@@ -1,7 +1,8 @@
-import { CalendarClock } from "lucide-react";
+import { CalendarCheck, CalendarClock, Clock, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
+import { StatCard } from "@/components/app-shell/stat-card";
 import type { Locale } from "@/i18n/locales";
 import { localized } from "@/lib/localized";
 import { minutesToTime } from "@/lib/time";
@@ -49,7 +50,20 @@ export default async function DashboardHome() {
         }
       />
 
-      <section aria-labelledby="today-title" className="overflow-hidden rounded-3xl border bg-card" data-testid="today">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+        <StatCard icon={Stethoscope} tone="band" value={today.doctors.length} label={t("today.statDoctors")} locale={locale} testId="today-working" />
+        <StatCard icon={CalendarCheck} tone="soft" value={today.bookedTotal} label={t("today.statBooked")} locale={locale} index={1} testId="today-booked" />
+        <StatCard
+          icon={Clock}
+          tone="outline"
+          value={today.doctors.reduce((n, d) => n + d.periods.length, 0)}
+          label={t("today.statPeriods")}
+          locale={locale}
+          index={2}
+        />
+      </div>
+
+      <section data-reveal aria-labelledby="today-title" className="overflow-hidden rounded-3xl border bg-card" data-testid="today">
         <div className="flex flex-wrap items-end justify-between gap-4 bg-band px-5 py-6 text-band-foreground sm:px-7">
           <div className="flex flex-col gap-1">
             <p className="text-sm opacity-85">{dateLabel}</p>
@@ -57,12 +71,6 @@ export default async function DashboardHome() {
               {t("today.title")}
             </h2>
           </div>
-          <p className="flex flex-col items-end gap-0.5 text-sm">
-            <span data-testid="today-working">{t("today.working", { count: today.doctors.length })}</span>
-            <span className="opacity-85" data-testid="today-booked">
-              {t("today.booked", { count: today.bookedTotal })}
-            </span>
-          </p>
         </div>
 
         {today.doctors.length === 0 ? (
@@ -108,7 +116,7 @@ export default async function DashboardHome() {
                       {doctor.periods.map((p) => (
                         <span
                           key={p.startMinutes}
-                          className="absolute inset-y-0 rounded-full bg-band"
+                          className="bar-grow absolute inset-y-0 rounded-full bg-band"
                           style={{
                             insetInlineStart: pct(p.startMinutes),
                             width: `calc(${pct(p.endMinutes)} - ${pct(p.startMinutes)})`,

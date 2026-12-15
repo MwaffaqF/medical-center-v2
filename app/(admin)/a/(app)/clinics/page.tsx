@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
+import { ClinicCard } from "@/components/admin/clinic-card";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/locales";
@@ -19,41 +21,49 @@ export default async function ClinicsPage({ searchParams }: PageProps<"/a/clinic
   const date = new Intl.DateTimeFormat(locale === "ar" ? "ar-SY-u-nu-latn" : "en-GB", { dateStyle: "medium" });
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl">{t("title")}</h1>
-        <Button asChild>
-          <Link href={sectionPath("admin", "/clinics/new")} data-testid="new-clinic">
-            <Plus aria-hidden />
-            {t("new")}
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title={t("title")}
+        actions={
+          <Button asChild>
+            <Link href={sectionPath("admin", "/clinics/new")} data-testid="new-clinic">
+              <Plus aria-hidden />
+              {t("new")}
+            </Link>
+          </Button>
+        }
+      />
       <form role="search" className="flex gap-2">
         <label htmlFor="q" className="sr-only">
           {t("search")}
         </label>
-        <Input id="q" name="q" type="search" defaultValue={q} placeholder={t("search")} className="max-w-sm" />
-        <Button type="submit" variant="outline">
+        <div className="relative max-w-sm flex-1">
+          <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input id="q" name="q" type="search" defaultValue={q} placeholder={t("search")} className="rounded-full ps-9" />
+        </div>
+        <Button type="submit" variant="outline" className="rounded-full">
           {t("searchSubmit")}
         </Button>
       </form>
       {clinics.length === 0 ? (
-        <p className="text-muted-foreground">{q ? t("noResults") : t("empty")}</p>
+        <p className="rounded-3xl border border-dashed p-8 text-center text-muted-foreground">{q ? t("noResults") : t("empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-xl border bg-card" data-testid="clinic-list">
-          {clinics.map((clinic) => (
-            <li key={clinic.id}>
-              <Link href={sectionPath("admin", `/clinics/${clinic.id}`)} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 hover:bg-muted">
-                <span className="font-medium">{localized(locale, clinic.nameAr, clinic.nameEn)}</span>
-                <span dir="ltr" className="text-sm text-muted-foreground">
-                  {clinicDisplayHost(clinic.slug)}
-                </span>
-                <span className={clinic.status === "active" ? "text-sm text-link" : "text-sm text-destructive"}>{t(`status.${clinic.status}`)}</span>
-                <span className="ms-auto text-sm text-muted-foreground">
-                  {t("staffCount", { count: clinic.staffCount })} · {date.format(clinic.createdAt)}
-                </span>
-              </Link>
-            </li>
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="clinic-list">
+          {clinics.map((clinic, i) => (
+            <ClinicCard
+              key={clinic.id}
+              index={i}
+              clinic={{
+                href: sectionPath("admin", `/clinics/${clinic.id}`),
+                name: localized(locale, clinic.nameAr, clinic.nameEn),
+                host: clinicDisplayHost(clinic.slug),
+                status: clinic.status,
+                statusLabel: t(`status.${clinic.status}`),
+                staffLabel: t("staffCount", { count: clinic.staffCount }),
+                createdLabel: date.format(clinic.createdAt),
+                brandPrimary: clinic.brandPrimary,
+                logoUrl: clinic.logoUrl,
+              }}
+            />
           ))}
         </ul>
       )}

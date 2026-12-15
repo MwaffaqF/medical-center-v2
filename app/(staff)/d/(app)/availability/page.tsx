@@ -5,7 +5,7 @@ import { CopyWeek } from "@/components/staff/availability/copy-week";
 import { DaySessions } from "@/components/staff/availability/day-sessions";
 import { LinkSelect } from "@/components/staff/availability/link-select";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { addDays, isValidDate, weekStart } from "@/lib/time";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { freeTimes, listWeek, planningRules } from "@/server/clinics/availability";

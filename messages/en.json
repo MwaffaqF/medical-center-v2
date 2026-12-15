@@ -136,7 +136,10 @@
       "label": "Console sections",
       "home": "Home",
       "settings": "Settings",
-      "clinics": "Clinics"
+      "clinics": "Clinics",
+      "groupSetup": "Setup",
+      "open": "Open menu",
+      "close": "Close menu"
     },
     "settings": {
       "title": "Platform settings",
@@ -149,7 +152,9 @@
       "saved": "Settings saved."
     },
     "home": {
-      "manageClinics": "Manage clinics"
+      "manageClinics": "Manage clinics",
+      "statAll": "All clinics",
+      "newest": "Newest clinics"
     },
     "clinics": {
       "title": "Clinics",
@@ -560,13 +565,15 @@
     },
     "today": {
       "title": "Working today",
-      "working": "{count, plural, one {# doctor working today} other {# doctors working today}}",
       "booked": "{count, plural, =0 {No appointments booked yet} one {# appointment booked} other {# appointments booked}}",
       "period": "{start} to {end}",
       "emptyTitle": "No doctors are working today",
       "emptyBody": "Add working hours so doctors show here and on the clinic website.",
       "emptyAction": "Set working hours",
-      "plan": "Edit hours"
+      "plan": "Edit hours",
+      "statDoctors": "Doctors working today",
+      "statBooked": "Appointments booked today",
+      "statPeriods": "Working periods today"
     }
   },
   "clinic": {
@@ -612,7 +619,11 @@
     "passwordHint": "At least {min} characters.",
     "changePasswordTitle": "Change password",
     "changePasswordForced": "This is a temporary password. Choose a new one to continue.",
-    "changePasswordSubmit": "Save password"
+    "changePasswordSubmit": "Save password",
+    "panelStaffTitle": "Your whole clinic in one place",
+    "panelStaffBody": "Working hours, doctors, prices and the clinic website, from one dashboard.",
+    "panelAdminTitle": "Every clinic on the platform",
+    "panelAdminBody": "Create clinics and keep an eye on their status and staff."
   },
   "errors": {
     "invalid_input": "Check the fields and try again.",
