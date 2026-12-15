@@ -31,3 +31,15 @@ export async function follow(page: Page, link: ReturnType<Page["getByRole"]>): P
   await link.click();
   await ready(page);
 }
+
+/** The dashboard's menu: on phones (the tests' screen size) it opens from the menu button first. */
+export async function staffMenu(page: Page) {
+  const open = page.getByTestId("staff-menu-open");
+  // Wait for the dashboard to show one of the two before choosing.
+  await page.locator('[data-testid="staff-menu-open"]:visible, [data-testid="staff-nav"]:visible').first().waitFor();
+  if (await open.isVisible()) {
+    await open.click();
+    return page.getByTestId("staff-menu");
+  }
+  return page.getByTestId("staff-nav");
+}

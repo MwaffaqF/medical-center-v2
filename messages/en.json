@@ -212,7 +212,6 @@
       "receptionist": "Receptionist",
       "doctor": "Doctor"
     },
-    "homeBody": "Appointments and patients arrive in the next updates.",
     "switchClinic": "Clinic",
     "switchClinicSubmit": "Switch",
     "suspendedTitle": "The {clinic} dashboard is unavailable",
@@ -222,14 +221,19 @@
     "otherClinics": "Your other clinics",
     "nav": {
       "label": "Dashboard sections",
-      "home": "Home",
+      "home": "Today",
       "settings": "Settings",
       "staff": "Staff",
       "branding": "Branding",
       "specialties": "Specialties",
       "doctors": "Doctors",
       "messages": "WhatsApp messages",
-      "availability": "Availability"
+      "availability": "Availability",
+      "groupSchedule": "Schedule",
+      "groupClinic": "Clinic",
+      "groupSetup": "Setup",
+      "open": "Open menu",
+      "close": "Close menu"
     },
     "settings": {
       "title": "Clinic settings",
@@ -553,6 +557,16 @@
         "code": "Booking code",
         "confirm": "Make the change anyway"
       }
+    },
+    "today": {
+      "title": "Working today",
+      "working": "{count, plural, one {# doctor working today} other {# doctors working today}}",
+      "booked": "{count, plural, =0 {No appointments booked yet} one {# appointment booked} other {# appointments booked}}",
+      "period": "{start} to {end}",
+      "emptyTitle": "No doctors are working today",
+      "emptyBody": "Add working hours so doctors show here and on the clinic website.",
+      "emptyAction": "Set working hours",
+      "plan": "Edit hours"
     }
   },
   "clinic": {

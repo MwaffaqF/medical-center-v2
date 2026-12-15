@@ -96,6 +96,16 @@ Section reveals are a light fade, one per section, not per card.
 - The grouped side menu with icons, the phone drawer, the clinic-tinted active item, and a page header component used by every dashboard page.
 - The dashboard home ("Today") shows today's working doctors and their periods, as a first useful screen.
 
+### Part A as built
+
+- **Colour engine** (`lib/brand-colors.ts`): one or two brand colours build the whole palette, light and dark, including the page background, cards, borders, washes and the band colour. Unit tests check every pairing for readable contrast.
+- **Website shell** (`components/site/`): the header slims as you scroll; on phones a full-screen menu opens and the language switch stays in the header. A fixed bottom bar on phones holds Book and Call. The footer uses the band colour. Until Part B, Book goes to the contact section.
+- **Home page**: an arch-shaped hero with the photo slider; the next free times (`server/clinics/public-times.ts`, which only sends times and doctor ids, and only for doctors already on the page); counting numbers; a specialties band; doctor cards with each doctor's next free time; about and contact.
+- **Dashboard shell** (`components/staff/staff-nav.tsx`, `page-header.tsx`): the side menu groups pages (Schedule, Clinic, Setup) and shows icons. Managers alone see Clinic and Setup. The clinic's colour marks the current page. On phones and tablets the menu slides in from the side. Every dashboard page uses the same page header.
+- **Today** (`server/clinics/today.ts`): the dashboard home lists today's working doctors, each with a day timeline, their hours and how many patients are booked. With nobody working, it points to working hours.
+- Browser tests open the dashboard menu through `staffMenu(page)`, because the tests run at phone width.
+- Node is pinned to `22.x`, which stops Vercel's "auto-upgrade" warning.
+
 ## Part B: pages and booking
 
 ### Slice 5: Pages

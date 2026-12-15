@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, clinicSite, createClinic, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
@@ -21,7 +21,7 @@ test("a manager brands the clinic, and the website shows its colours, logo and g
   const clinic = createClinic();
   const manager = createUser({ clinics: [clinic.slug] });
   await signIn(page, manager);
-  await page.getByRole("link", { name: "الهوية والصور" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "الهوية والصور" }).click();
   await expect(page.getByRole("heading", { name: "الهوية والصور", level: 1 })).toBeVisible();
 
   // Colours: a wrong value is refused, a right one is saved.
@@ -74,7 +74,9 @@ test("receptionists cannot open branding", async ({ page }) => {
   const clinic = createClinic();
   const receptionist = createUser({ clinics: [clinic.slug], role: "receptionist" });
   await signIn(page, receptionist);
-  await expect(page.getByRole("link", { name: "الهوية والصور" })).toHaveCount(0);
+  const menu = await staffMenu(page);
+  await expect(menu.getByRole("link", { name: "أوقات الدوام" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "الهوية والصور" })).toHaveCount(0);
   const response = await page.goto(`${STAFF}/branding`);
   expect(response?.status()).toBe(404);
 });

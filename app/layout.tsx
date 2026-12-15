@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const raw = await getLocale();
   const locale = isLocale(raw) ? raw : "ar";
   return (
-    <html lang={locale} dir={directionOf(locale)} className={`${readex.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={locale} dir={directionOf(locale)} data-scroll-behavior="smooth" className={`${readex.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <Providers>{children}</Providers>

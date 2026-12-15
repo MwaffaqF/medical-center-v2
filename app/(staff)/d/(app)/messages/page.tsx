@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { TemplateEditor } from "@/components/staff/template-editor";
 import { Card, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/staff/page-header";
 import { formatMoney } from "@/lib/money";
 import { PLACEHOLDERS, type Placeholder } from "@/lib/message-templates";
 import { requireClinicAccess } from "@/server/auth/guards";
@@ -38,8 +39,7 @@ export default async function MessagesPage() {
 
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
-      <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
+      <PageHeader title={t("title")} description={t("intro")} />
       <details className="w-full max-w-5xl rounded-lg border bg-card p-4">
         <summary className="cursor-pointer font-medium">{t("placeholdersTitle")}</summary>
         <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2" data-testid="template-placeholders">

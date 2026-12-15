@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, clinicSite, createClinic, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
@@ -14,7 +14,7 @@ test("a manager adds, edits, hides and deletes specialties, and the website foll
   const clinic = createClinic();
   const manager = createUser({ clinics: [clinic.slug] });
   await signIn(page, manager);
-  await page.getByRole("link", { name: "الاختصاصات" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "الاختصاصات" }).click();
   await expect(page.getByText("لا توجد اختصاصات بعد.")).toBeVisible();
 
   // Add one: a missing address is refused, then made from the English name.
@@ -61,7 +61,9 @@ test("receptionists cannot open specialties", async ({ page }) => {
   const clinic = createClinic();
   const receptionist = createUser({ clinics: [clinic.slug], role: "receptionist" });
   await signIn(page, receptionist);
-  await expect(page.getByRole("link", { name: "الاختصاصات" })).toHaveCount(0);
+  const menu = await staffMenu(page);
+  await expect(menu.getByRole("link", { name: "أوقات الدوام" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "الاختصاصات" })).toHaveCount(0);
   expect((await page.goto(`${STAFF}/specialties`))?.status()).toBe(404);
   expect((await page.goto(`${STAFF}/specialties/new`))?.status()).toBe(404);
 });

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support/test";
+import { expect, test, staffMenu } from "./support/test";
 import { STAFF, createAppointment, createClinic, createDoctor, createUser } from "./support/fixtures";
 
 async function signIn(page: Page, user: { email: string; password: string }) {
@@ -17,7 +17,7 @@ test("a receptionist plans a doctor's week: add, refuse an overlap, edit, close 
   const receptionist = createUser({ clinics: [clinic.slug], role: "receptionist" });
   await signIn(page, receptionist);
 
-  await page.getByRole("link", { name: "أوقات الدوام" }).click();
+  await (await staffMenu(page)).getByRole("link", { name: "أوقات الدوام" }).click();
   await expect(page.getByTestId("planner").locator("section")).toHaveCount(7);
   // Plan next week, so every day is in the future.
   const thisWeek = await page.getByTestId("planner-week").textContent();
@@ -114,7 +114,8 @@ test("copying the previous week shows a review first, then copies", async ({ pag
   // Nothing is saved before the second button.
   await expect(firstDay().getByTestId("session-10:00")).toHaveCount(0);
   await panel.getByRole("button", { name: "نسخ فترة واحدة" }).click();
-  await expect(page.getByRole("status")).toContainText("تم النسخ: فترة واحدة.");
+  // (The dev server shows its own "Rendering…" status too.)
+  await expect(page.getByRole("status").filter({ hasText: "تم النسخ" })).toContainText("تم النسخ: فترة واحدة.");
   await expect(firstDay().getByTestId("session-10:00")).toBeVisible();
   await expect(firstDay().getByTestId("session-17:00")).toBeVisible();
   await expect(firstDay().getByTestId("session-16:00")).toHaveCount(0);

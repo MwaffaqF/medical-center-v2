@@ -5,6 +5,7 @@ import { CopyWeek } from "@/components/staff/availability/copy-week";
 import { DaySessions } from "@/components/staff/availability/day-sessions";
 import { LinkSelect } from "@/components/staff/availability/link-select";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/staff/page-header";
 import { addDays, isValidDate, weekStart } from "@/lib/time";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { freeTimes, listWeek, planningRules } from "@/server/clinics/availability";
@@ -24,8 +25,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/d/a
   if (doctors.length === 0) {
     return (
       <>
-        <h1 className="text-2xl">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("noDoctors")}</p>
+        <PageHeader title={t("title")} description={t("noDoctors")} />
         {member.role === "manager" ? (
           <Button asChild className="self-start">
             <Link href={sectionPath("staff", "/doctors/new")}>{t("addDoctor")}</Link>
@@ -55,8 +55,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/d/a
 
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
-      <p className="max-w-3xl text-muted-foreground">{t("intro")}</p>
+      <PageHeader title={t("title")} description={t("intro")} />
       <div className="flex flex-col gap-4 rounded-xl border bg-card p-4 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row md:w-[32rem]">
           <div className="flex-1">
