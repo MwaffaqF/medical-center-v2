@@ -26,6 +26,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
           ? [
               { href: path("/calendar"), label: tr("nav.calendar"), icon: "calendar" as const },
               { href: path("/patients"), label: tr("nav.patients"), icon: "patients" as const },
+              { href: path("/requests"), label: tr("nav.requests"), icon: "requests" as const },
             ]
           : []),
         { href: path("/availability"), label: t("nav.availability"), icon: "availability" },

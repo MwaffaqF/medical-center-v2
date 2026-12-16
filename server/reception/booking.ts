@@ -144,6 +144,8 @@ export type NewReceptionAppointment = {
   /** Book even when the time is not free (after the warning). */
   override: boolean;
   note?: string | null;
+  /** A call-back request this appointment answers: it becomes `converted` and links the appointment. */
+  requestId?: string | null;
 };
 
 function readWhen(date: string, time: string, timeZone: string): number {
@@ -214,6 +216,11 @@ export async function createReceptionAppointment(
         }
         const revisitFlag =
           input.bookingType === "revisit" && (await tx.appointment.count({ where: { patientId, doctorId: input.doctorId, status: "completed" } })) === 0;
+        if (input.requestId) {
+          const request = await tx.bookingRequest.findFirst({ where: { id: input.requestId }, select: { status: true } });
+          if (!request) throw new ReceptionError("not_found");
+          if (request.status === "converted" || request.status === "declined") throw new ReceptionError("invalid_transition");
+        }
         const code = await freeReferenceCode(tx);
         const at = new Date(now);
         const row = await tx.appointment.create({
@@ -238,6 +245,13 @@ export async function createReceptionAppointment(
         await tx.appointmentEvent.create({
           data: { appointmentId: row.id, kind: "created", toStatus: "confirmed", toStartAt: new Date(startAt), toDoctorId: input.doctorId, actorId, createdAt: at },
         });
+        if (input.requestId) {
+          const { count } = await tx.bookingRequest.updateMany({
+            where: { id: input.requestId, status: { in: ["new", "contacted"] } },
+            data: { status: "converted", appointmentId: row.id, handledById: actorId },
+          });
+          if (count !== 1) throw new ReceptionError("invalid_transition");
+        }
         return { ...row, patientId, revisitFlag };
       },
       { timeout: 15_000, maxWait: 10_000 },
@@ -261,6 +275,7 @@ export async function createReceptionAppointment(
       source: input.source,
       isOverride: created.isOverride,
       revisitFlag: created.revisitFlag,
+      ...(input.requestId ? { requestId: input.requestId } : {}),
     },
     ip,
   });

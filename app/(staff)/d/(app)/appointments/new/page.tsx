@@ -9,6 +9,7 @@ import { isValidDate, isValidTime } from "@/lib/time";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { RECEPTION_SOURCES, bookableDoctors } from "@/server/reception/booking";
 import { clinicNow } from "@/server/reception/appointments";
+import { requestForBooking } from "@/server/reception/requests";
 import { sectionPath } from "@/server/routing/urls";
 import { createAppointmentAction, findPatientsAction, freeTimesAction } from "../actions";
 
@@ -34,18 +35,21 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/d
   }
 
   const today = clinicNow(clinic.timeZone).date;
-  const date = typeof params.date === "string" && isValidDate(params.date) && params.date >= today ? params.date : today;
+  // Booking a call-back request starts with its patient, doctor, type and wished-for day.
+  const request = typeof params.request === "string" ? await requestForBooking(clinic.id, params.request.slice(0, 64)) : null;
+  const wantedDate = request?.preferredDate ?? (typeof params.date === "string" ? params.date : "");
+  const date = isValidDate(wantedDate) && wantedDate >= today ? wantedDate : today;
   const time = typeof params.time === "string" && isValidTime(params.time) ? params.time : undefined;
-  const doctorId = typeof params.doctor === "string" ? params.doctor : undefined;
-  const phone = typeof params.phone === "string" ? params.phone.slice(0, 40) : "";
-  const patientId = typeof params.patient === "string" ? params.patient.slice(0, 64) : undefined;
+  const doctorId = request?.doctorId ?? (typeof params.doctor === "string" ? params.doctor : undefined);
+  const phone = request?.patient.phone ?? (typeof params.phone === "string" ? params.phone.slice(0, 40) : "");
+  const patientId = request?.patient.id ?? (typeof params.patient === "string" ? params.patient.slice(0, 64) : undefined);
 
   return (
     <>
-      <PageHeader title={t("new.title")} description={t("new.intro")} />
+      <PageHeader title={t("new.title")} description={request ? t("new.fromRequest", { code: request.referenceCode }) : t("new.intro")} />
       <NewAppointmentForm
         doctors={doctors.map((d) => ({ id: d.id, name: localized(locale, d.nameAr, d.nameEn), types: d.services.map((s) => ({ bookingType: s.bookingType, label: tb(s.bookingType) })) }))}
-        initial={{ doctorId, date, time, phone, patientId }}
+        initial={{ doctorId, bookingType: request?.bookingType, date, time, phone, patientId, requestId: request?.id }}
         sources={RECEPTION_SOURCES.map((s) => ({ value: s, label: t(`source.${s}`) }))}
         locale={locale}
         actions={{ find: findPatientsAction, freeTimes: freeTimesAction, create: createAppointmentAction }}

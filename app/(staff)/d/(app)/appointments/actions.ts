@@ -95,6 +95,7 @@ export async function createAppointmentAction(fd: FormData): Promise<FormState> 
         source: text(fd, "source", 20) as ReceptionSource,
         override: text(fd, "override", 3) === "on",
         note: text(fd, "note", 2100),
+        requestId: text(fd, "requestId", 64) || null,
       },
       await requestClientIp(),
     ));

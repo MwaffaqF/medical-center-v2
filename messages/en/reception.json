@@ -1,7 +1,8 @@
 {
   "nav": {
     "calendar": "Calendar",
-    "patients": "Patients"
+    "patients": "Patients",
+    "requests": "Call-back requests"
   },
   "status": {
     "pending": "Pending",
@@ -124,7 +125,8 @@
     "source": "Booked by",
     "note": "Reception note (optional)",
     "save": "Book the appointment",
-    "noDoctors": "No doctor takes bookings yet. Add doctors and their booking types first."
+    "noDoctors": "No doctor takes bookings yet. Add doctors and their booking types first.",
+    "fromRequest": "Booking for call-back request {code}. The request closes when booked."
   },
   "move": {
     "title": "Move the appointment",
@@ -172,5 +174,36 @@
     "contacted": "Contacted",
     "converted": "Booked",
     "declined": "Declined"
+  },
+  "requests": {
+    "title": "Call-back requests",
+    "intro": "Requests from the website for doctors with no free time. Contact each patient, then book them or close the request.",
+    "filter": {
+      "open": "Open",
+      "new": "New",
+      "contacted": "Contacted",
+      "converted": "Booked",
+      "declined": "Declined",
+      "all": "All"
+    },
+    "filterLabel": "Show requests",
+    "empty": "No requests here.",
+    "wants": "{doctor} · {type} · {when}",
+    "anyDay": "Any day",
+    "received": "Received {date}",
+    "handledBy": "by {name}",
+    "messages": "{count, plural, =0 {} one {# message} other {# messages}}",
+    "whatsapp": "WhatsApp message",
+    "contacted": "Mark contacted",
+    "decline": "Decline",
+    "reopen": "Reopen",
+    "book": "Book",
+    "openAppointment": "Open the appointment"
+  },
+  "period": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "any": "Any time"
   }
 }

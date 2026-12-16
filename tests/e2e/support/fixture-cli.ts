@@ -104,6 +104,17 @@ async function main(): Promise<unknown> {
         });
         return { id: appointment.id };
       }
+      case "request": {
+        // Reception (workstream C): a call-back request from the website, with a new patient.
+        const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
+        const patient = await unscopedDb.patient.create({
+          data: { clinicId: clinic.id, fullName: args.name, normalizedName: args.name, phone: args.phone, source: "website" },
+        });
+        const request = await unscopedDb.bookingRequest.create({
+          data: { clinicId: clinic.id, referenceCode: args.code, patientId: patient.id, doctorId: args.doctorId, bookingType: "visit", preferredDate: args.date || null },
+        });
+        return { id: request.id };
+      }
       default:
         throw new Error(`unknown fixture command: ${command}`);
     }

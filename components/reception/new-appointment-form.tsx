@@ -26,7 +26,7 @@ export function NewAppointmentForm({
   actions,
 }: {
   doctors: PickerDoctor[];
-  initial: { doctorId?: string; date: string; time?: string; phone?: string; patientId?: string };
+  initial: { doctorId?: string; bookingType?: string; date: string; time?: string; phone?: string; patientId?: string; requestId?: string };
   sources: { value: string; label: string }[];
   locale: "ar" | "en";
   actions: { find: (fd: FormData) => Promise<Found>; freeTimes: FreeTimesAction; create: (fd: FormData) => Promise<FormState> };
@@ -64,6 +64,7 @@ export function NewAppointmentForm({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" data-testid="new-appointment-form">
+      {initial.requestId ? <input type="hidden" name="requestId" value={initial.requestId} /> : null}
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
         <h2 className="font-medium">{t("patientStep")}</h2>
         <div className="flex items-end gap-2">
