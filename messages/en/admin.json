@@ -1,0 +1,79 @@
+{
+  "title": "Platform console",
+  "signedInAs": "You are signed in as {name}.",
+  "nav": {
+    "label": "Console sections",
+    "home": "Home",
+    "settings": "Settings",
+    "clinics": "Clinics",
+    "groupSetup": "Setup",
+    "open": "Open menu",
+    "close": "Close menu"
+  },
+  "settings": {
+    "title": "Platform settings",
+    "intro": "The name and WhatsApp number appear on the platform home page.",
+    "nameAr": "Platform name in Arabic",
+    "nameEn": "Platform name in English",
+    "whatsapp": "WhatsApp contact number",
+    "whatsappHint": "For example 0944123456 or +963944123456. Leave it empty to hide the WhatsApp button.",
+    "save": "Save settings",
+    "saved": "Settings saved."
+  },
+  "home": {
+    "manageClinics": "Manage clinics",
+    "statAll": "All clinics",
+    "newest": "Newest clinics"
+  },
+  "clinics": {
+    "title": "Clinics",
+    "new": "New clinic",
+    "search": "Search by name or address",
+    "searchSubmit": "Search",
+    "empty": "No clinics yet. Create the first one.",
+    "noResults": "No clinic matches this search.",
+    "staffCount": "{count, plural, one {# staff member} other {# staff}}",
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "newTitle": "New clinic",
+    "newIntro": "Enter the clinic's name and address, then its first manager. The manager gets a temporary password, shown to you once.",
+    "nameAr": "Clinic name in Arabic",
+    "nameEn": "Clinic name in English",
+    "optional": "Optional",
+    "slug": "Clinic address",
+    "slugHint": "Small English letters, digits and hyphens, such as al-noor for {example}. It is hard to change later.",
+    "firstManager": "First manager",
+    "managerName": "Manager's name",
+    "managerEmail": "Manager's email",
+    "managerEmailHint": "Used to sign in to the clinic dashboard.",
+    "create": "Create clinic",
+    "created": "The clinic was created.",
+    "openClinic": "Open the clinic's page"
+  },
+  "clinic": {
+    "back": "← All clinics",
+    "statusTitle": "Status",
+    "suspendHint": "Suspending closes the clinic's dashboard and website until you reactivate it. Nothing is deleted.",
+    "reactivateHint": "Reactivating opens the dashboard and website again.",
+    "suspendReason": "Reason for suspending (only you see it)",
+    "suspend": "Suspend clinic",
+    "suspendConfirm": "Suspend this clinic? Its staff and patients will not be able to use it.",
+    "reactivate": "Reactivate clinic"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "empty": "No activity yet.",
+    "actions": {
+      "clinic_created": "Clinic created",
+      "clinic_suspended": "Clinic suspended",
+      "clinic_reactivated": "Clinic reactivated",
+      "staff_added": "Staff member added",
+      "staff_role_changed": "Staff role changed",
+      "staff_deactivated": "Staff member deactivated",
+      "staff_reactivated": "Staff member reactivated",
+      "staff_password_reset": "Staff password reset"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Staff",
+  "inactive": "Deactivated",
+  "mustChange": "Has not changed the temporary password yet",
+  "roleFor": "Role of {name}",
+  "deactivate": "Deactivate",
+  "reactivate": "Reactivate",
+  "resetPassword": "New password",
+  "resetConfirm": "Make a new temporary password for {name}? They will be signed out on every device.",
+  "addTitle": "Add a staff member",
+  "addIntro": "An email that already has an account is added with its current password; otherwise a new account gets a temporary password.",
+  "name": "Name",
+  "email": "Email",
+  "role": "Role",
+  "add": "Add",
+  "addAnother": "Add another",
+  "access": {
+    "newAccount": "Temporary password for {email}:",
+    "existingAccount": "{email} already has an account, so it was added to the clinic and keeps its password.",
+    "onceOnly": "It is shown only once. Send it to the person safely; they must change it at first sign-in.",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "you": "(you)",
+  "managerIntro": "Add your clinic's staff and manage their accounts. Every change is logged.",
+  "resetRule": "You can make a new password for receptionists who work only in this clinic. For managers, or people who also work at another clinic, ask the platform."
+}

@@ -44,15 +44,16 @@ describe("signIn", () => {
     const formerMember = await makeUser({ clinicId: clinic.id, memberActive: false });
     const admin = await makeUser({ platformRole: "admin" });
     const failures = [
-      attempt(member.email, "wrong password!"),
-      attempt("nobody@example.test", PASSWORD),
-      attempt("not an email", PASSWORD),
-      attempt(inactive.email, PASSWORD),
-      attempt(formerMember.email, PASSWORD),
-      attempt(member.email, PASSWORD, "admin"), // a clinic member is not a platform admin
-      attempt(admin.email, PASSWORD, "staff"), // an admin without a clinic has no dashboard
+      () => attempt(member.email, "wrong password!"),
+      () => attempt("nobody@example.test", PASSWORD),
+      () => attempt("not an email", PASSWORD),
+      () => attempt(inactive.email, PASSWORD),
+      () => attempt(formerMember.email, PASSWORD),
+      () => attempt(member.email, PASSWORD, "admin"), // a clinic member is not a platform admin
+      () => attempt(admin.email, PASSWORD, "staff"), // an admin without a clinic has no dashboard
     ];
-    for (const failure of failures) await expect(failure).rejects.toMatchObject({ code: "invalid_credentials" });
+    // Each attempt starts only when it is checked, so no rejection is left unhandled meanwhile.
+    for (const failure of failures) await expect(failure()).rejects.toMatchObject({ code: "invalid_credentials" });
     expect(await unscopedDb.session.count()).toBe(0);
     expect(await unscopedDb.auditLog.count({ where: { action: "auth.sign_in_failed" } })).toBe(failures.length);
   });

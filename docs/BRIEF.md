@@ -128,7 +128,7 @@ Study these Matjari files before writing the matching code here.
 - **Vercel build**
   - Matjari: `scripts/vercel-build.mjs`, `vercel.json` region `fra1`.
   - Migrations and seed run **only** when `VERCEL_ENV=production`. Preview builds get placeholder environment values and never touch the production database.
-- **Text:** all user-facing copy lives in `messages/ar.json` and `messages/en.json`. Edit those JSON files with a small script file, not with shell quoting.
+- **Text:** all user-facing copy lives in `messages/ar/<area>.json` and `messages/en/<area>.json`. Edit those JSON files with a small script file, not with shell quoting.
 
 ## 6. Working method (the owner relies on this; keep it)
 

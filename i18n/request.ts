@@ -13,11 +13,17 @@ export async function currentLocale(): Promise<Locale> {
   return isLocale(fromCookie) ? fromCookie : DEFAULT_LOCALE;
 }
 
+/** Each language's texts, split into one file per area under `messages/<locale>/`. */
+const MESSAGES = {
+  ar: () => import("../messages/ar"),
+  en: () => import("../messages/en"),
+} satisfies Record<Locale, () => Promise<{ default: object }>>;
+
 export default getRequestConfig(async () => {
   const locale = await currentLocale();
   return {
     locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
+    messages: (await MESSAGES[locale]()).default,
     timeZone: "Asia/Damascus",
     formats: { number: { latn: { numberingSystem: "latn" } } },
   };

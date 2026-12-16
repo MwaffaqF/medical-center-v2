@@ -63,7 +63,7 @@ Requirements: Node 22 and PostgreSQL 16. `docker compose up -d` starts one, and 
 
 ### Texts
 
-All user-facing copy lives in `messages/ar.json` and `messages/en.json`. Add or change texts with a JSON file of changes and the script, not by hand-quoting in a shell:
+All user-facing copy lives in `messages/ar/<area>.json` and `messages/en/<area>.json` (one file per area). Add or change texts with a JSON file of changes and the script, not by hand-quoting in a shell:
 
 ```bash
 node scripts/messages.mjs changes.json

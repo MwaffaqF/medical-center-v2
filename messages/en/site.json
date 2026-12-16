@@ -1,0 +1,14 @@
+{
+  "menu": "Menu",
+  "openMenu": "Open the menu",
+  "closeMenu": "Close the menu",
+  "book": "Book a visit",
+  "call": "Call the clinic",
+  "footerLinks": "Site links",
+  "copyright": "© {year} {name}",
+  "nav": {
+    "specialties": "Specialties",
+    "doctors": "Doctors",
+    "contact": "Contact"
+  }
+}
