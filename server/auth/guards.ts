@@ -6,6 +6,7 @@ import { scopedDb, unscopedDb, type ScopedDb } from "@/server/db/client";
 import { sectionPath } from "@/server/routing/urls";
 import { getCookieSession } from "./session-cookie";
 import type { AuthSection } from "./session";
+import { needsTwoFactor } from "./two-factor";
 
 /** Remembers which clinic a member of several clinics is working in. Honoured only for real memberships. */
 export const CURRENT_CLINIC_COOKIE = "mc_clinic";
@@ -46,12 +47,20 @@ export async function getCurrentSession(section: AuthSection): Promise<{ session
   return getCookieSession(section);
 }
 
-/** The signed-in user, or a redirect to the section's sign-in (or to the forced password change). */
-export async function requireUser(section: AuthSection, opts: { allowMustChange?: boolean } = {}): Promise<User> {
+/**
+ * The signed-in user, or a redirect to the section's sign-in, to the forced password change, or (in
+ * the console, once two-factor is on) to the code step. A forced password change comes first.
+ * `allowMustChange` lets a user with a temporary password through (the change-password page);
+ * `allowPendingTwoFactor` lets an unverified console session through (the code page).
+ */
+export async function requireUser(section: AuthSection, opts: { allowMustChange?: boolean; allowPendingTwoFactor?: boolean } = {}): Promise<User> {
   const current = await getCurrentSession(section);
   if (!current) redirect(sectionPath(section, "/login"));
-  if (current.user.mustChangePassword && !opts.allowMustChange) redirect(sectionPath(section, "/change-password"));
-  return current.user;
+  const { user, session } = current;
+  if (user.mustChangePassword && !opts.allowMustChange) redirect(sectionPath(section, "/change-password"));
+  const changingForcedPassword = user.mustChangePassword && opts.allowMustChange;
+  if (needsTwoFactor(section, session) && !opts.allowPendingTwoFactor && !changingForcedPassword) redirect(sectionPath(section, "/two-factor"));
+  return user;
 }
 
 /** Console pages: the platform admin only. Anyone else signed in gets a 404, so nothing is revealed. */

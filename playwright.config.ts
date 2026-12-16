@@ -15,6 +15,8 @@ if (process.env.MC_E2E_MODE !== "preview") {
 }
 process.env.AUDIT_SALT ??= "test-audit-salt-0123456789";
 process.env.TRUSTED_PROXY_HOPS ??= "0";
+// Console two-factor on, as in production once the owner sets it.
+process.env.SECRETS_KEY ??= "e2e-secrets-key-0123456789-abcdefghij";
 
 export default defineConfig({
   testDir: "tests/e2e",

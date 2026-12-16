@@ -116,7 +116,12 @@ Each pull request that needs a new setting says so. You add it on Vercel (Produc
   - Optional, `SEED_DEMO_PASSWORD` (at least 10 characters): adds two demo accounts to the DentaLine clinic, `manager@dentaline.example` and `reception@dentaline.example`, both with this password. They are for showing the product, so they are not asked to change it.
   - If a password is shorter than 10 characters, or only one of the two admin settings is set, the deployment fails on purpose and the build log says why.
 - **Plan 2, Slice 4 (images and branding):** no setting to type. Only the photo storage from step 4 must exist and be connected, which adds `BLOB_STORE_ID` by itself.
-- **Two-factor sign-in (postponed):** `SECRETS_KEY`. It is a random value made with your password manager, like the audit salt.
+- **Plan 7, Slice 1 (two-step sign-in for your console):** `SECRETS_KEY`.
+  - Make it like the audit salt: a **40-character password of letters and numbers** from your password manager. Keep it in the same private note.
+  - **Never change or delete it later.** It locks the authenticator keys stored in the database; a new value makes every admin set up their app again (see "Lost phone" below).
+  - After you add it and redeploy, your next console sign-in shows a QR code. Scan it with an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or 2FAS), then type the 6-digit code. From then on, every console sign-in asks for a code from the app.
+  - Clinic staff are not affected: the clinic dashboard signs in as before.
+  - **Lost phone:** add `SEED_ADMIN_RESET_2FA` with your admin email, then redeploy. Your next sign-in shows a new QR code. Then **delete** `SEED_ADMIN_RESET_2FA` and redeploy once more.
 - **Plan 4:** the Cloudflare Turnstile keys, for the booking form's bot check.
 
 ## Switching to a real domain

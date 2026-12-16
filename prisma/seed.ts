@@ -19,6 +19,7 @@ export { DEMO_CLINIC };
 
 export async function seed(db: PrismaClient, env: Record<string, string | undefined>): Promise<void> {
   await seedAdmin(db, env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
+  await resetAdminTwoFactor(db, env.SEED_ADMIN_RESET_2FA);
   if (env.SEED_DEMO === "true") await seedDemo(db, env.SEED_DEMO_PASSWORD);
 }
 
@@ -35,6 +36,24 @@ async function seedAdmin(db: PrismaClient, rawEmail: string | undefined, passwor
   await db.user.create({
     data: { email, name: "Super admin", passwordHash: await hashPassword(password), platformRole: "admin", mustChangePassword: true },
   });
+}
+
+/**
+ * Lost phone (Plan 7): with SEED_ADMIN_RESET_2FA set to a platform admin's email, the deployment
+ * removes that admin's authenticator and signs them out of the console, so their next sign-in sets
+ * up a new one. Only the owner can set it (on Vercel); they delete it again afterwards.
+ */
+export async function resetAdminTwoFactor(db: PrismaClient, rawEmail: string | undefined): Promise<void> {
+  const email = rawEmail?.trim().toLowerCase();
+  if (!email) return;
+  const user = await db.user.findUnique({ where: { email } });
+  if (!user || user.platformRole !== "admin") throw new Error("SEED_ADMIN_RESET_2FA must be a platform admin's email");
+  await db.$transaction([
+    db.user.update({ where: { id: user.id }, data: { totpSecret: null, totpPendingSecret: null, totpEnabledAt: null, totpLastStep: null } }),
+    db.session.deleteMany({ where: { userId: user.id, section: "admin" } }),
+    db.auditLog.create({ data: { actorId: null, action: "auth.two_factor_reset", targetType: "User", targetId: user.id } }),
+  ]);
+  console.log("Two-factor sign-in was reset for the admin in SEED_ADMIN_RESET_2FA. Delete that setting now.");
 }
 
 export const DEMO_STAFF = [

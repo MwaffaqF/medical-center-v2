@@ -1,18 +1,19 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support/test";
-import { ADMIN, STAFF, createClinic, createUser, suspendClinic, type TestUser } from "./support/fixtures";
+import { enterTwoFactorCode, expect, test } from "./support/test";
+import { ADMIN, STAFF, twoFactorCode, createClinic, createUser, suspendClinic, type TestUser } from "./support/fixtures";
 
-async function signIn(page: Page, origin: string, user: { email: string; password: string }) {
+async function signIn(page: Page, origin: string, user: { email: string; password: string; totpSecret?: string }) {
   await page.goto(`${origin}/login`);
   await page.getByLabel("البريد الإلكتروني").fill(user.email);
   await page.getByLabel("كلمة المرور").fill(user.password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  if (origin === ADMIN && user.totpSecret) await enterTwoFactorCode(page, twoFactorCode(user.totpSecret));
 }
 
 const WRONG = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
 
-test("the super admin signs in, must replace a temporary password, and signs out", async ({ page }) => {
-  const admin = createUser({ admin: true, mustChange: true });
+test("the super admin signs in, replaces a temporary password, sets up two-step sign-in, and signs out", async ({ page }) => {
+  const admin = createUser({ admin: true, mustChange: true, twoFactor: false });
 
   await signIn(page, ADMIN, { ...admin, password: "wrong-password" });
   await expect(page.getByText(WRONG)).toBeVisible();
@@ -32,6 +33,21 @@ test("the super admin signs in, must replace a temporary password, and signs out
   const fresh = "a fresh admin password";
   await page.getByLabel("كلمة المرور الجديدة").fill(fresh);
   await page.getByRole("button", { name: "حفظ كلمة المرور" }).click();
+
+  // Then the authenticator app: a QR code and the key written out.
+  await expect(page).toHaveURL(/\/two-factor$/);
+  await expect(page.getByRole("heading", { name: "تفعيل التحقق بخطوتين" })).toBeVisible();
+  await expect(page.getByTestId("two-factor-qr").locator("svg")).toBeVisible();
+  const secret = (await page.getByTestId("two-factor-key").textContent())!.replace(/\s/g, "");
+  // The console stays closed until a code is confirmed, and the key stays the same.
+  await page.goto(ADMIN);
+  await expect(page).toHaveURL(/\/two-factor$/);
+  await expect(page.getByTestId("two-factor-key")).toHaveText(secret.match(/.{1,4}/g)!.join(" "));
+
+  const code = twoFactorCode(secret);
+  await enterTwoFactorCode(page, code === "000000" ? "111111" : "000000");
+  await expect(page.getByText("الرمز غير صحيح أو مستخدم من قبل")).toBeVisible();
+  await enterTwoFactorCode(page, code);
   await expect(page.getByTestId("signed-in-as")).toContainText(admin.name);
 
   await page.getByTestId("sign-out").click();
@@ -39,7 +55,11 @@ test("the super admin signs in, must replace a temporary password, and signs out
   await page.goto(ADMIN);
   await expect(page).toHaveURL(/\/login$/);
 
+  // The next sign-in asks for a code, without the set-up.
   await signIn(page, ADMIN, { ...admin, password: fresh });
+  await expect(page.getByRole("heading", { name: "رمز التحقق" })).toBeVisible();
+  await expect(page.getByTestId("two-factor-key")).toHaveCount(0);
+  await enterTwoFactorCode(page, twoFactorCode(secret));
   await expect(page.getByTestId("signed-in-as")).toContainText(admin.name);
 });
 

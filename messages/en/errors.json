@@ -58,5 +58,6 @@
   "void_reason_required": "Write why the payment is being cancelled.",
   "time_not_free": "This time is not free for this doctor. Choose a free time, or tick “Book anyway” to override.",
   "service_unavailable": "This doctor does not offer this booking type now.",
-  "range_too_long": "Choose a range of one year or less."
+  "range_too_long": "Choose a range of one year or less.",
+  "invalid_code": "That code is wrong or was already used. Wait for a new code in the app and try again."
 }

@@ -124,6 +124,13 @@ model User {
   mustChangePassword Boolean      @default(true)
   isActive           Boolean      @default(true)
   lastLoginAt        DateTime?
+  /// Console two-factor (Plan 7): the authenticator secret, sealed with SECRETS_KEY.
+  totpSecret         String?
+  /// A secret shown during set-up, kept until its first code is confirmed.
+  totpPendingSecret  String?
+  totpEnabledAt      DateTime?
+  /// The last code step accepted, so a code cannot be used twice.
+  totpLastStep       Int?
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
 
@@ -303,6 +310,8 @@ model Session {
   section   AuthSection
   expiresAt DateTime
   userAgent String?
+  /// Console sessions: when the two-factor code was checked (Plan 7). Null = not yet.
+  mfaVerifiedAt DateTime?
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 

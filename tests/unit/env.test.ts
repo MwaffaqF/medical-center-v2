@@ -16,6 +16,12 @@ describe("parseEnv", () => {
     expect(env.TRUSTED_PROXY_HOPS).toBe(1);
   });
 
+  it("SECRETS_KEY (console two-factor) is optional, but at least 32 characters when set", () => {
+    expect(parseEnv({ ...base, SECRETS_KEY: "" }).SECRETS_KEY).toBeUndefined();
+    expect(parseEnv({ ...base, SECRETS_KEY: "a".repeat(32) }).SECRETS_KEY).toBe("a".repeat(32));
+    expect(() => parseEnv({ ...base, SECRETS_KEY: "too short" })).toThrow(/SECRETS_KEY/);
+  });
+
   it("refuses missing or short required values with a clear message", () => {
     expect(() => parseEnv({ ...base, DATABASE_URL: "" })).toThrow(/DATABASE_URL/);
     expect(() => parseEnv({ ...base, AUDIT_SALT: "short" })).toThrow(/AUDIT_SALT/);
