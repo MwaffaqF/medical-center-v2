@@ -19,7 +19,7 @@ test("on a phone, the menu opens, lists the sections and closes", async ({ page 
   await page.getByTestId("menu-open").click();
   await menu.getByRole("link", { name: "التواصل" }).click();
   await expect(menu).toBeHidden();
-  await expect(page).toHaveURL(/#contact$/);
+  await expect(page).toHaveURL(/\/ar\/contact$/);
 });
 
 test("on a phone, the booking bar stays at the bottom of the page", async ({ page }) => {

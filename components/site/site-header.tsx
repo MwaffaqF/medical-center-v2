@@ -2,9 +2,12 @@
 
 import { CalendarCheck, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
+
+const noSubscribe = () => () => {};
+const currentAddress = () => `${window.location.pathname}${window.location.search}`;
 
 export type SiteLink = { href: string; label: string };
 
@@ -18,6 +21,8 @@ type Props = {
   bookHref: string;
   localeHref: string;
   otherLocale: string;
+  /** This page language's home path; the language switch keeps the visitor on the same page. */
+  localeHome: string;
 };
 
 /**
@@ -25,11 +30,18 @@ type Props = {
  * once the page scrolls. On phones the links live in a full-screen menu (a modal <dialog>, so focus
  * stays inside and Escape closes it).
  */
-export function SiteHeader({ homeHref, name, showName, logoUrl, logoDarkUrl, links, bookHref, localeHref, otherLocale }: Props) {
+export function SiteHeader({ homeHref, name, showName, logoUrl, logoDarkUrl, links, bookHref, localeHref, otherLocale, localeHome }: Props) {
   const t = useTranslations("site");
   const tc = useTranslations("common");
   const [scrolled, setScrolled] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
+  // The current page (marks its link) and the same page in the other language. The address never
+  // changes without a page load here, so there is nothing to subscribe to.
+  const here = useSyncExternalStore(noSubscribe, currentAddress, () => null);
+  const path = here?.split("?")[0] ?? null;
+  const switchHref =
+    here && path && (path === localeHome || path.startsWith(`${localeHome}/`)) ? `${localeHref}${here.slice(localeHome.length)}` : localeHref;
+  const isCurrent = (href: string) => path !== null && (path === href || path.startsWith(`${href}/`));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -73,7 +85,11 @@ export function SiteHeader({ homeHref, name, showName, logoUrl, logoDarkUrl, lin
           <ul className="flex items-center gap-1">
             {links.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="relative flex min-h-11 items-center rounded-full px-4 text-sm text-foreground/80 transition-colors hover:bg-wash hover:text-wash-foreground">
+                <a
+                  href={link.href}
+                  aria-current={isCurrent(link.href) ? "page" : undefined}
+                  className="relative flex min-h-11 items-center rounded-full px-4 text-sm text-foreground/80 transition-colors hover:bg-wash hover:text-wash-foreground aria-[current=page]:bg-wash aria-[current=page]:font-medium aria-[current=page]:text-wash-foreground"
+                >
                   {link.label}
                 </a>
               </li>
@@ -83,7 +99,7 @@ export function SiteHeader({ homeHref, name, showName, logoUrl, logoDarkUrl, lin
         <div className="ms-auto flex items-center gap-2 md:ms-0">
           {/* A full page load: the page language and direction live on <html>, above this page. */}
           <a
-            href={localeHref}
+            href={switchHref}
             hrefLang={otherLocale}
             lang={otherLocale}
             data-testid="locale-switch"
@@ -140,7 +156,11 @@ export function SiteHeader({ homeHref, name, showName, logoUrl, logoDarkUrl, lin
             <ul className="flex flex-col gap-1">
               {links.map((link, i) => (
                 <li key={link.href} className="site-menu-item" style={{ animationDelay: `${60 + i * 40}ms` }}>
-                  <a href={link.href} className="flex min-h-14 items-center rounded-2xl px-4 text-2xl font-light hover:bg-wash hover:text-wash-foreground">
+                  <a
+                    href={link.href}
+                    aria-current={isCurrent(link.href) ? "page" : undefined}
+                    className="flex min-h-14 items-center rounded-2xl px-4 text-2xl font-light hover:bg-wash hover:text-wash-foreground aria-[current=page]:bg-wash aria-[current=page]:text-wash-foreground"
+                  >
                     {link.label}
                   </a>
                 </li>

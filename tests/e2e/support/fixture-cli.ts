@@ -50,6 +50,27 @@ async function main(): Promise<unknown> {
         const doctor = await unscopedDb.doctor.create({ data: { clinicId: clinic.id, slug: args.slug, nameAr: args.nameAr, nameEn: args.nameEn } });
         return { id: doctor.id };
       }
+      case "doctor-profile": {
+        // Website pages (workstream A): a doctor's bio, qualifications, languages and prices, and a specialty.
+        const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });
+        await unscopedDb.doctor.update({
+          where: { id: args.doctorId },
+          data: { bioAr: args.bioAr, qualificationsAr: args.qualificationsAr, languages: ["ar", "en"], yearsExperience: 7 },
+        });
+        const specialty = await unscopedDb.specialty.create({
+          data: { clinicId: clinic.id, slug: args.specialtySlug, nameAr: args.specialtyNameAr, descriptionAr: args.specialtyDescriptionAr },
+        });
+        await unscopedDb.doctorSpecialty.create({ data: { clinicId: clinic.id, doctorId: args.doctorId, specialtyId: specialty.id, isPrimary: true } });
+        // Exactly these booking types, replacing any defaults.
+        await unscopedDb.doctorService.deleteMany({ where: { doctorId: args.doctorId } });
+        await unscopedDb.doctorService.createMany({
+          data: [
+            { clinicId: clinic.id, doctorId: args.doctorId, bookingType: "visit", durationMinutes: 20, price: Number(args.visitPrice) },
+            { clinicId: clinic.id, doctorId: args.doctorId, bookingType: "session", durationMinutes: 45 },
+          ],
+        });
+        return { id: specialty.id };
+      }
       case "session": {
         // An open working period for a doctor (with the default booking types), in clinic time.
         const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug: args.clinic } });

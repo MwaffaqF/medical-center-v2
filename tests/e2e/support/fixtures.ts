@@ -46,6 +46,14 @@ export function createDoctor(clinicSlug: string, opts: { nameAr?: string; nameEn
   return { id, ...doctor };
 }
 
+/** Website pages: gives a doctor a bio, qualifications, languages, a visit price and a session, and a new main specialty. */
+export function createDoctorProfile(
+  clinicSlug: string,
+  a: { doctorId: string; bioAr: string; qualificationsAr: string; visitPrice: number; specialtySlug: string; specialtyNameAr: string; specialtyDescriptionAr: string },
+) {
+  return runFixture<{ id: string }>("doctor-profile", { clinic: clinicSlug, ...a, visitPrice: String(a.visitPrice) });
+}
+
 /** An open working period (date and times in the clinic's time zone); also gives the doctor the default booking types. */
 export function createSession(clinicSlug: string, a: { doctorId: string; date: string; start: string; end: string }) {
   return runFixture<{ id: string }>("session", { clinic: clinicSlug, ...a });

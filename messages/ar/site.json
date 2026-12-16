@@ -9,6 +9,9 @@
   "nav": {
     "specialties": "الاختصاصات",
     "doctors": "الأطباء",
-    "contact": "التواصل"
-  }
+    "contact": "التواصل",
+    "home": "الرئيسية",
+    "privacy": "الخصوصية"
+  },
+  "breadcrumbs": "أنت هنا"
 }
