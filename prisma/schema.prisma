@@ -79,6 +79,7 @@ model Clinic {
   appointmentEvents AppointmentEvent[]
   messageLogs       MessageLog[]
   auditLogs         AuditLog[]
+  pushSubscriptions PushSubscription[]
 }
 
 /// Currencies a clinic can price in. Platform reference data, filled by the migration (SYP first, then USD).
@@ -151,9 +152,10 @@ model ClinicMember {
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
-  clinic Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  doctor Doctor?
+  clinic            Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctor            Doctor?
+  pushSubscriptions PushSubscription[]
 
   @@unique([userId, clinicId])
   @@unique([clinicId, id])
@@ -602,4 +604,33 @@ model MessageLog {
   @@unique([clinicId, id])
   @@index([clinicId, appointmentId])
   @@index([clinicId, requestId])
+}
+
+/// The platform's VAPID key pair for web push, created on first use and kept on the server.
+model PushKey {
+  id         String   @id @default("vapid")
+  publicKey  String
+  privateKey String
+  createdAt  DateTime @default(now())
+}
+
+/// One browser of one staff member that receives web push (new website bookings and requests).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  clinicId  String
+  memberId  String
+  /// Only real push services are accepted (see server/notifications/push.ts).
+  endpoint  String
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  clinic Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  member ClinicMember @relation(fields: [clinicId, memberId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+
+  @@unique([clinicId, endpoint])
+  @@unique([clinicId, id])
+  @@index([clinicId, memberId])
 }

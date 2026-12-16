@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
@@ -10,6 +11,7 @@ import { checkPublicSubmission, HONEYPOT_FIELD } from "@/server/booking/guard";
 import { readBookingType, readDoctorId, readPreferredDate, readPreferredPeriod, readVisitor } from "@/server/booking/input";
 import { createCallBackRequest } from "@/server/booking/requests";
 import { findClinicBySlug } from "@/server/clinics/public";
+import { notifyStaff } from "@/server/notifications/push";
 import { env } from "@/server/env";
 import { requestClientIp } from "@/server/lib/request-ip";
 import { clinicPath } from "@/server/routing/urls";
@@ -69,6 +71,8 @@ export async function bookAction(slug: string, fd: FormData): Promise<BookingFor
     const ip = await requestClientIp();
     await checkPublicSubmission({ clinicId: clinic.id, phone: visitor.phone, ip, honeypot: raw[HONEYPOT_FIELD] || null, turnstileToken: raw["cf-turnstile-response"] || null });
     ({ id } = await createWebsiteBooking(clinic.id, { doctorId, bookingType, startAt, visitor }, ip));
+    const bookingId = id;
+    after(() => notifyStaff(clinic.id, { kind: "booking", id: bookingId }));
   } catch (error) {
     return failure(error);
   }
@@ -96,7 +100,8 @@ export async function requestAction(slug: string, fd: FormData): Promise<Request
     const preferredPeriod = readPreferredPeriod(raw.preferredPeriod);
     const ip = await requestClientIp();
     await checkPublicSubmission({ clinicId: clinic.id, phone: visitor.phone, ip, honeypot: raw[HONEYPOT_FIELD] || null, turnstileToken: raw["cf-turnstile-response"] || null });
-    const { referenceCode } = await createCallBackRequest(clinic.id, { doctorId, bookingType, preferredDate, preferredPeriod, visitor }, ip);
+    const { id, referenceCode } = await createCallBackRequest(clinic.id, { doctorId, bookingType, preferredDate, preferredPeriod, visitor }, ip);
+    after(() => notifyStaff(clinic.id, { kind: "request", id }));
     return { referenceCode };
   } catch (error) {
     return failure(error);

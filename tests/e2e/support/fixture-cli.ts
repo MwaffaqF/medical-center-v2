@@ -41,7 +41,7 @@ async function main(): Promise<unknown> {
         });
         for (const slug of (args.clinics ?? "").split(",").filter(Boolean)) {
           const clinic = await unscopedDb.clinic.findUniqueOrThrow({ where: { slug } });
-          await unscopedDb.clinicMember.create({ data: { userId: user.id, clinicId: clinic.id, role: (args.role as "manager" | "receptionist") ?? "manager" } });
+          await unscopedDb.clinicMember.create({ data: { userId: user.id, clinicId: clinic.id, role: (args.role as "manager" | "receptionist" | "doctor") ?? "manager" } });
         }
         return { id: user.id };
       }

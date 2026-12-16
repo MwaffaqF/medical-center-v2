@@ -1,1 +1,36 @@
-{}
+{
+  "push": {
+    "bookingTitle": "New website booking",
+    "requestTitle": "New call-back request"
+  },
+  "bell": {
+    "label": "Notifications",
+    "unread": "{count, plural, =0 {No new notifications} one {# new notification} other {# new notifications}}"
+  },
+  "nav": "Notifications",
+  "title": "Notifications",
+  "help": "Bookings and call-back requests from the website in the last 30 days.",
+  "empty": "Nothing from the website in the last 30 days.",
+  "markAll": "Mark all as read",
+  "new": "New",
+  "kind": {
+    "booking": "Website booking",
+    "request": "Call-back request"
+  },
+  "withDoctor": "with {doctor}",
+  "anyDay": "Any day",
+  "open": "Open",
+  "device": {
+    "title": "On this device",
+    "chime": "Play a sound when something new arrives",
+    "chimeHelp": "Works while the dashboard is open. Saved for this browser only.",
+    "push": "Phone and computer notifications",
+    "pushHelp": "Arrive even when the dashboard is closed.",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "on": "On for this device",
+    "unsupported": "This browser does not support notifications. On iPhone, add the dashboard to the Home Screen and open it from there.",
+    "denied": "Notifications are blocked for this site. Allow them in the browser's settings.",
+    "failed": "Could not turn notifications on. Please try again."
+  }
+}

@@ -52,7 +52,7 @@ export const unscopedDb: PrismaClient = globalForPrisma.unscopedDb ?? createClie
 if (env.NODE_ENV !== "production") globalForPrisma.unscopedDb = unscopedDb;
 
 /** Models owned by a single clinic. Every one has a required `clinicId` column. */
-export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment", "BookingRequest", "AppointmentEvent", "MessageLog"] as const satisfies readonly Prisma.ModelName[];
+export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment", "BookingRequest", "AppointmentEvent", "MessageLog", "PushSubscription"] as const satisfies readonly Prisma.ModelName[];
 
 export type ClinicScopedModel = (typeof CLINIC_SCOPED_MODELS)[number];
 
@@ -150,7 +150,7 @@ function assertReferenceArgsScalarOnly(model: ReferenceModel, operation: string,
  * reference models.
  */
 export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.ModelName>> = {
-  ClinicMember: { clinic: "Clinic", user: "User", doctor: "Doctor" },
+  ClinicMember: { clinic: "Clinic", user: "User", doctor: "Doctor", pushSubscriptions: "PushSubscription" },
   Specialty: { clinic: "Clinic", doctors: "DoctorSpecialty" },
   Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty", services: "DoctorService", sessions: "AvailabilitySession", appointments: "Appointment", requests: "BookingRequest" },
   DoctorSpecialty: { clinic: "Clinic", doctor: "Doctor", specialty: "Specialty" },
@@ -163,6 +163,7 @@ export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.M
   BookingRequest: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", appointment: "Appointment", handledBy: "User", messages: "MessageLog" },
   AppointmentEvent: { clinic: "Clinic", appointment: "Appointment", actor: "User" },
   MessageLog: { clinic: "Clinic", appointment: "Appointment", request: "BookingRequest", sentBy: "User" },
+  PushSubscription: { clinic: "Clinic", member: "ClinicMember" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);
