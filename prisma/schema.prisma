@@ -64,19 +64,21 @@ model Clinic {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  currency        Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
-  members         ClinicMember[]
-  specialties     Specialty[]
-  doctors         Doctor[]
-  doctorLinks     DoctorSpecialty[]
-  doctorServices  DoctorService[]
-  templates       MessageTemplate[]
-  sessions        AvailabilitySession[]
-  patients        Patient[]
-  appointments    Appointment[]
-  gallery         GalleryImage[]
-  bookingRequests BookingRequest[]
-  auditLogs       AuditLog[]
+  currency          Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
+  members           ClinicMember[]
+  specialties       Specialty[]
+  doctors           Doctor[]
+  doctorLinks       DoctorSpecialty[]
+  doctorServices    DoctorService[]
+  templates         MessageTemplate[]
+  sessions          AvailabilitySession[]
+  patients          Patient[]
+  appointments      Appointment[]
+  gallery           GalleryImage[]
+  bookingRequests   BookingRequest[]
+  appointmentEvents AppointmentEvent[]
+  messageLogs       MessageLog[]
+  auditLogs         AuditLog[]
 }
 
 /// Currencies a clinic can price in. Platform reference data, filled by the migration (SYP first, then USD).
@@ -123,9 +125,11 @@ model User {
   updatedAt          DateTime     @updatedAt
 
   memberships           ClinicMember[]
-  appointmentsCreated   Appointment[]    @relation("AppointmentCreatedBy")
-  appointmentsCancelled Appointment[]    @relation("AppointmentCancelledBy")
-  requestsHandled       BookingRequest[] @relation("BookingRequestHandledBy")
+  appointmentsCreated   Appointment[]      @relation("AppointmentCreatedBy")
+  appointmentsCancelled Appointment[]      @relation("AppointmentCancelledBy")
+  requestsHandled       BookingRequest[]   @relation("BookingRequestHandledBy")
+  appointmentEvents     AppointmentEvent[] @relation("AppointmentEventActor")
+  messagesSent          MessageLog[]       @relation("MessageLogSentBy")
   sessions              Session[]
   auditLogs             AuditLog[]
 }
@@ -463,17 +467,21 @@ model Appointment {
   confirmedAt   DateTime?
   checkedInAt   DateTime?
   completedAt   DateTime?
+  noShowAt      DateTime?
+  cancelledAt   DateTime?
   /// Null when the patient booked on the website.
   createdById   String?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
-  clinic      Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  patient     Patient          @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
-  doctor      Doctor           @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
-  createdBy   User?            @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  cancelledBy User?            @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  clinic      Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient     Patient            @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  doctor      Doctor             @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy   User?              @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledBy User?              @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
   requests    BookingRequest[]
+  events      AppointmentEvent[]
+  messages    MessageLog[]
 
   @@unique([clinicId, id])
   @@unique([clinicId, referenceCode])
@@ -525,10 +533,73 @@ model BookingRequest {
   doctor      Doctor       @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
   appointment Appointment? @relation(fields: [clinicId, appointmentId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
   handledBy   User?        @relation("BookingRequestHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+  messages    MessageLog[]
 
   @@unique([clinicId, id])
   @@unique([clinicId, referenceCode])
   @@index([clinicId, status, createdAt])
   @@index([doctorId])
   @@index([patientId])
+}
+
+// ---------------------------------------------------------------------------
+// Workstream C: Reception (Plan 5)
+// ---------------------------------------------------------------------------
+
+enum AppointmentEventKind {
+  created
+  status
+  rescheduled
+}
+
+/// One line of an appointment's history: a status change or a move to another time or doctor.
+model AppointmentEvent {
+  id            String               @id @default(cuid())
+  clinicId      String
+  appointmentId String
+  kind          AppointmentEventKind
+  fromStatus    AppointmentStatus?
+  toStatus      AppointmentStatus?
+  fromStartAt   DateTime?            @db.Timestamptz(3)
+  toStartAt     DateTime?            @db.Timestamptz(3)
+  fromDoctorId  String?
+  toDoctorId    String?
+  /// The cancel reason, or another short note that goes with the change.
+  reason        String?
+  /// Null when the patient did it on the website.
+  actorId       String?
+  createdAt     DateTime             @default(now())
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [clinicId, appointmentId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+  actor       User?       @relation("AppointmentEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@index([clinicId, appointmentId, createdAt])
+  @@index([clinicId, kind, createdAt])
+}
+
+enum MessageChannel {
+  whatsapp_link
+}
+
+/// A WhatsApp message reception opened for an appointment or a call-back request (click-to-chat).
+model MessageLog {
+  id            String             @id @default(cuid())
+  clinicId      String
+  appointmentId String?
+  requestId     String?
+  templateKey   MessageTemplateKey
+  channel       MessageChannel     @default(whatsapp_link)
+  sentById      String?
+  sentAt        DateTime           @default(now())
+
+  clinic      Clinic          @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointment Appointment?    @relation(fields: [clinicId, appointmentId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+  request     BookingRequest? @relation(fields: [clinicId, requestId], references: [clinicId, id], onDelete: Cascade, onUpdate: Restrict)
+  sentBy      User?           @relation("MessageLogSentBy", fields: [sentById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@index([clinicId, appointmentId])
+  @@index([clinicId, requestId])
 }

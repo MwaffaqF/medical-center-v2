@@ -12,13 +12,20 @@ import { sectionPath } from "@/server/routing/urls";
 export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
   const { clinic, member, memberships } = await requireClinicAccess();
   const t = await getTranslations("staff");
+  const tr = await getTranslations("reception");
   const locale = (await getLocale()) as Locale;
   const path = (p: string) => sectionPath("staff", p);
   const home = path("/");
 
   const groups: StaffNavGroup[] = [
     { items: [{ href: home, label: t("nav.home"), icon: "today" }] },
-    { label: t("nav.groupSchedule"), items: [{ href: path("/availability"), label: t("nav.availability"), icon: "availability" }] },
+    {
+      label: t("nav.groupSchedule"),
+      items: [
+        ...(member.role !== "doctor" ? [{ href: path("/calendar"), label: tr("nav.calendar"), icon: "calendar" as const }] : []),
+        { href: path("/availability"), label: t("nav.availability"), icon: "availability" },
+      ],
+    },
   ];
   // Only managers see (and may open) the clinic's content and setup pages.
   if (member.role === "manager") {

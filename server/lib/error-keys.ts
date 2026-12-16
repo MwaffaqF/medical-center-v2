@@ -10,6 +10,7 @@ import { ContentError } from "@/server/clinics/content-fields";
 import { AvailabilityError } from "@/server/clinics/availability";
 import { ImageError } from "@/server/images/process";
 import { PlatformSettingsError } from "@/server/platform/settings";
+import { ReceptionError } from "@/server/reception/errors";
 import { StorageError } from "@/server/storage/storage";
 
 export type { ErrorKey };
@@ -52,6 +53,7 @@ export function errorKeyFor(error: unknown): ErrorKey {
   if (error instanceof ContentError) return error.code;
   if (error instanceof AvailabilityError) return error.code;
   if (error instanceof AppointmentError) return error.code;
+  if (error instanceof ReceptionError) return error.code;
   if (error instanceof ImageError) return error.code;
   if (error instanceof StorageError) {
     console.error(error);
