@@ -85,3 +85,32 @@ test("reception takes cash after check-in; the manager sees the day, closes it a
   await expect(mpage.getByTestId("cash-day-state")).toHaveText("مفتوح");
   await context.close();
 });
+
+test("the manager sees the appointments summary for a range and downloads it", async ({ page }) => {
+  const clinic = createClinic();
+  const rami = createDoctor(clinic.slug, { nameAr: "د. رامي" });
+  const today = todayInDamascus();
+  createAppointment(clinic.slug, { doctorId: rami.id, date: today, start: "09:00", end: "09:30", name: "سعاد", phone: "+963911000021", code: "SUM-001" });
+  createAppointment(clinic.slug, { doctorId: rami.id, date: today, start: "09:30", end: "10:00", name: "خالد", phone: "+963911000022", code: "SUM-002" });
+  const manager = createUser({ clinics: [clinic.slug] });
+  await signIn(page, manager);
+
+  await (await staffMenu(page)).getByRole("link", { name: "التقارير" }).click();
+  await page.getByRole("link", { name: "اليوم" }).click();
+  await expect(page.getByTestId("summary-total")).toHaveText("2");
+  await expect(page.getByTestId("summary-status-confirmed")).toContainText("2");
+  await expect(page.getByTestId("summary-by-doctor")).toContainText("د. رامي");
+
+  const [type, body] = await page.evaluate(async (url) => {
+    const res = await fetch(url);
+    return [res.headers.get("content-type") ?? "", await res.text()];
+  }, `/reports/export?from=${today}&to=${today}`);
+  expect(type).toContain("text/csv");
+  expect(body).toContain("د. رامي");
+
+  // Receptionists don't have the reports.
+  const receptionist = createUser({ clinics: [clinic.slug], role: "receptionist" });
+  await page.context().clearCookies();
+  await signIn(page, receptionist);
+  await expect((await staffMenu(page)).getByRole("link", { name: "التقارير" })).toHaveCount(0);
+});

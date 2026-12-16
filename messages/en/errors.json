@@ -57,5 +57,6 @@
   "day_in_future": "A day that has not started yet cannot be closed.",
   "void_reason_required": "Write why the payment is being cancelled.",
   "time_not_free": "This time is not free for this doctor. Choose a free time, or tick “Book anyway” to override.",
-  "service_unavailable": "This doctor does not offer this booking type now."
+  "service_unavailable": "This doctor does not offer this booking type now.",
+  "range_too_long": "Choose a range of one year or less."
 }

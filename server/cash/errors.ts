@@ -15,6 +15,7 @@ export type CashErrorCode = Extract<
   | "day_not_closed"
   | "day_in_future"
   | "void_reason_required"
+  | "range_too_long"
 >;
 
 /** An expected refusal from the cash services; `code` is also the error text's key. */
