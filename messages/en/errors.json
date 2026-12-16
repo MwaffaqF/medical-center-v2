@@ -49,6 +49,13 @@
   "has_appointments": "This session has booked appointments. Check the list below before you continue.",
   "slot_taken": "This time was just taken. Choose another time.",
   "doctor_has_appointments": "This doctor has appointments, so they cannot be deleted. You can hide them instead.",
+  "amount_invalid": "The amount is not valid. Type a number more than zero, such as 1500.",
+  "amount_over_balance": "The amount is more than what is left to pay for this appointment.",
+  "payment_not_allowed": "Take the payment after the patient checks in.",
+  "day_closed": "This cash day is closed. A manager can reopen it.",
+  "day_not_closed": "This day is not closed. Refresh the page.",
+  "day_in_future": "A day that has not started yet cannot be closed.",
+  "void_reason_required": "Write why the payment is being cancelled.",
   "time_not_free": "This time is not free for this doctor. Choose a free time, or tick “Book anyway” to override.",
   "service_unavailable": "This doctor does not offer this booking type now."
 }
