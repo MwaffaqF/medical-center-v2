@@ -48,5 +48,7 @@
   "same_week": "Choose a different week from the one being copied.",
   "has_appointments": "This session has booked appointments. Check the list below before you continue.",
   "slot_taken": "This time was just taken. Choose another time.",
-  "doctor_has_appointments": "This doctor has appointments, so they cannot be deleted. You can hide them instead."
+  "doctor_has_appointments": "This doctor has appointments, so they cannot be deleted. You can hide them instead.",
+  "time_not_free": "This time is not free for this doctor. Choose a free time, or tick “Book anyway” to override.",
+  "service_unavailable": "This doctor does not offer this booking type now."
 }
