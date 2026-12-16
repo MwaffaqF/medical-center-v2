@@ -5,7 +5,7 @@ import { SpecialtyIcon } from "@/components/specialty-icon";
 import { RowActions } from "@/components/staff/row-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { specialtyIcon } from "@/lib/specialty-icons";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { listSpecialties } from "@/server/clinics/specialties";

@@ -55,10 +55,12 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
   return (
     <main className="flex flex-1 flex-col">
       {/* Hero: the arch with the clinic's photos, the name, and the next real free times. */}
-      <section className="relative overflow-hidden">
+      <section className="relative isolate overflow-hidden">
+        <span aria-hidden className="blob blob-a blob-wash" style={{ insetBlockStart: "3rem" }} />
+        <span aria-hidden className="blob blob-b" style={{ insetBlockEnd: "-4rem" }} />
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pt-6 pb-16 md:grid-cols-[1.1fr_1fr] md:gap-16 md:px-6 md:pt-10 md:pb-24">
           <div className="flex flex-col gap-6 text-center md:text-start">
-            <h1 className="hero-rise text-4xl leading-tight font-light text-balance text-wash-foreground sm:text-5xl lg:text-6xl" style={{ animationDelay: "500ms" }}>
+            <h1 className="hero-rise text-5xl leading-[1.05] font-medium tracking-tight text-balance text-wash-foreground sm:text-6xl lg:text-7xl" style={{ animationDelay: "500ms" }}>
               {name}
             </h1>
             {tagline ? (
@@ -67,16 +69,16 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
               </p>
             ) : null}
 
-            <div className="hero-rise flex flex-col gap-3 rounded-[1.75rem] border bg-card p-4 text-start shadow-[0_18px_40px_-24px_var(--band)]" style={{ animationDelay: "760ms" }} data-testid="next-times">
+            <div className="hero-rise flex flex-col gap-3 rounded-[1.75rem] border bg-card/80 p-4 text-start shadow-[0_18px_40px_-24px_var(--band)] backdrop-blur-md" style={{ animationDelay: "760ms" }} data-testid="next-times">
               <p className="flex items-center gap-2 text-sm font-medium text-wash-foreground">
-                <CalendarClock aria-hidden className="size-4" />
+                {upcoming.length > 0 ? <span aria-hidden className="live-dot" /> : <CalendarClock aria-hidden className="size-4" />}
                 {t("nextTitle")}
               </p>
               {upcoming.length > 0 ? (
                 <ul className="flex flex-col gap-2">
                   {upcoming.map(({ doctor, next }) => (
                     <li key={doctor.id}>
-                      <a href={`#doctor-${doctor.slug}`} className="flex items-center gap-3 rounded-2xl bg-soft px-3 py-2 text-soft-foreground transition-colors hover:bg-wash">
+                      <a href={`#doctor-${doctor.slug}`} className="group flex items-center gap-3 rounded-2xl bg-soft px-3 py-2 text-soft-foreground transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-wash active:scale-[0.98]">
                         <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-card">
                           {doctor.photoUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element -- already a resized WebP from our storage
@@ -148,7 +150,7 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
 
       {specialties.length > 0 ? (
         <section id="specialties" aria-labelledby="specialties-title" className="bg-band py-16 text-band-foreground md:py-20" data-testid="clinic-specialties">
-          <div className="reveal mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:px-6">
+          <div data-reveal className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:px-6">
             <div className="flex flex-col gap-2">
               <h2 id="specialties-title" className="text-3xl font-light md:text-4xl">
                 {t("specialtiesTitle")}
@@ -162,11 +164,16 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
                 specialties.length % 3 !== 0 && specialties.length % 4 !== 1 && "lg:grid-cols-4",
               )}
             >
-              {specialties.map((s) => {
+              {specialties.map((s, i) => {
                 const description = pick(s.descriptionAr, s.descriptionEn);
                 return (
-                  <li key={s.id} className="flex w-64 shrink-0 flex-col gap-4 rounded-[1.5rem] border border-band-foreground/15 bg-band-foreground/[0.06] p-5 md:w-auto">
-                    <span className="flex size-12 items-center justify-center rounded-t-full rounded-b-xl bg-band-foreground/12">
+                  <li
+                    key={s.id}
+                    data-reveal
+                    style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
+                    className="group flex w-64 shrink-0 flex-col gap-4 rounded-[1.5rem] border border-band-foreground/15 bg-band-foreground/[0.06] p-5 transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-band-foreground/[0.12] md:w-auto"
+                  >
+                    <span className="flex size-12 items-center justify-center rounded-t-full rounded-b-xl bg-band-foreground/12 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                       <SpecialtyIcon icon={specialtyIcon(s)} className="size-6" />
                     </span>
                     <div className="flex flex-col gap-1.5">
@@ -183,7 +190,7 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
 
       {doctors.length > 0 ? (
         <section id="doctors" aria-labelledby="doctors-title" className="py-16 md:py-24" data-testid="clinic-doctors">
-          <div className="reveal mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:px-6">
+          <div data-reveal className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 md:px-6">
             <div className="flex flex-col gap-2">
               <h2 id="doctors-title" className="text-3xl font-light text-wash-foreground md:text-4xl">
                 {t("doctorsTitle")}
@@ -191,20 +198,22 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
               <p className="text-muted-foreground">{t("doctorsIntro")}</p>
             </div>
             <ul className="swipe-row -mx-4 flex gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-              {doctors.map((d) => {
+              {doctors.map((d, i) => {
                 const title = pick(d.titleAr, d.titleEn);
                 const next = nextTimes.get(d.id);
                 return (
                   <li
                     key={d.id}
                     id={`doctor-${d.slug}`}
-                    className="flex w-64 shrink-0 scroll-mt-24 flex-col items-center gap-4 rounded-[1.75rem] border bg-card p-6 text-center transition-shadow hover:shadow-[0_18px_40px_-28px_var(--band)] sm:w-auto"
+                    data-reveal
+                    style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
+                    className="group flex w-64 shrink-0 scroll-mt-24 flex-col items-center gap-4 rounded-[1.75rem] border bg-card p-6 text-center transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-28px_var(--band)] sm:w-auto"
                     data-testid={`clinic-doctor-${d.slug}`}
                   >
                     <span className="flex size-28 items-center justify-center overflow-hidden rounded-full bg-soft text-soft-foreground ring-4 ring-wash ring-offset-2 ring-offset-card">
                       {d.photoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element -- already a resized WebP from our storage
-                        <img src={d.photoUrl} alt="" loading="lazy" className="size-full object-cover" />
+                        <img src={d.photoUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-110" />
                       ) : (
                         <UserRound aria-hidden className="size-10" />
                       )}
@@ -220,7 +229,8 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
                       ) : null}
                       {d.yearsExperience ? <p className="text-muted-foreground">{t("yearsExperience", { count: d.yearsExperience })}</p> : null}
                       {next ? (
-                        <p className="mt-2 rounded-full bg-soft px-3 py-1.5 text-soft-foreground" data-testid="clinic-doctor-next">
+                        <p className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-soft px-3 py-1.5 text-soft-foreground" data-testid="clinic-doctor-next">
+                          <span aria-hidden className="live-dot" />
                           {t("nextFree", { day: dayLabel(next.date), time: next.time })}
                         </p>
                       ) : null}
@@ -235,7 +245,7 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
 
       {about ? (
         <section aria-labelledby="about-title" className="bg-wash py-16 md:py-20">
-          <div className="reveal mx-auto grid w-full max-w-6xl gap-6 px-4 md:grid-cols-[1fr_2fr] md:px-6">
+          <div data-reveal className="mx-auto grid w-full max-w-6xl gap-6 px-4 md:grid-cols-[1fr_2fr] md:px-6">
             <h2 id="about-title" className="text-3xl font-light text-wash-foreground md:text-4xl">
               {t("aboutTitle")}
             </h2>
@@ -246,7 +256,7 @@ export default async function ClinicHome({ params }: PageProps<"/c/[clinic]/[loc
 
       {hasContact ? (
         <section id="contact" aria-labelledby="contact-title" className="py-16 md:py-24" data-testid="clinic-contact">
-          <div className="reveal mx-auto grid w-full max-w-6xl gap-10 px-4 md:grid-cols-2 md:px-6">
+          <div data-reveal className="mx-auto grid w-full max-w-6xl gap-10 px-4 md:grid-cols-2 md:px-6">
             <div className="flex flex-col gap-5">
               <h2 id="contact-title" className="text-3xl font-light text-wash-foreground md:text-4xl">
                 {t("contactTitle")}

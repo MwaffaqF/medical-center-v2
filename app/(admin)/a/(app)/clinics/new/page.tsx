@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/app-shell/page-header";
 import { getTranslations } from "next-intl/server";
 import { CreateClinicForm } from "@/components/admin/create-clinic-form";
 import { Card } from "@/components/ui/card";
@@ -10,8 +11,7 @@ export default async function NewClinicPage() {
   const t = await getTranslations("admin.clinics");
   return (
     <>
-      <h1 className="text-2xl">{t("newTitle")}</h1>
-      <p className="text-muted-foreground">{t("newIntro")}</p>
+      <PageHeader title={t("newTitle")} description={t("newIntro")} />
       <Card className="w-full max-w-lg">
         <CreateClinicForm action={createClinicAction} clinicsPath={sectionPath("admin", "/clinics")} addressExample={clinicDisplayHost("al-noor")} />
       </Card>

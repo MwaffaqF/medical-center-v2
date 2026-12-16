@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ContentForm } from "@/components/staff/content-form";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { ContentError } from "@/server/clinics/content-fields";
 import { getSpecialty } from "@/server/clinics/specialties";

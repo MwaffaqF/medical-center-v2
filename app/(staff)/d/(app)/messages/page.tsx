@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { TemplateEditor } from "@/components/staff/template-editor";
 import { Card, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { formatMoney } from "@/lib/money";
 import { PLACEHOLDERS, type Placeholder } from "@/lib/message-templates";
 import { requireClinicAccess } from "@/server/auth/guards";

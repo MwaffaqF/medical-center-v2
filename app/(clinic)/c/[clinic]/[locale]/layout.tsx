@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { isLocale } from "@/i18n/locales";
+import { RevealObserver } from "@/components/reveal-observer";
 import { BookingBar } from "@/components/site/booking-bar";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -50,6 +51,7 @@ export default async function ClinicLayout({ children, params }: LayoutProps<"/c
     <>
       {brandCss ? <style data-testid="clinic-brand" dangerouslySetInnerHTML={{ __html: brandCss }} /> : null}
       <div className="flex min-h-full flex-1 flex-col">
+        <RevealObserver />
         <SiteHeader
           homeHref={home}
           name={name}

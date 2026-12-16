@@ -63,7 +63,7 @@ export function SiteHeader({ homeHref, name, showName, logoUrl, logoDarkUrl, lin
     <header
       className={cn(
         "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
-        scrolled ? "border-border bg-card/90 shadow-[0_1px_0_0_var(--border)] backdrop-blur-md" : "border-transparent bg-background",
+        scrolled ? "border-border/70 bg-card/70 shadow-[0_8px_30px_-20px_var(--band)] backdrop-blur-xl" : "border-transparent bg-background/40 backdrop-blur-md",
       )}
       data-scrolled={scrolled || undefined}
     >

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/app-shell/page-header";
 import { getTranslations } from "next-intl/server";
 import { PlatformSettingsForm } from "@/components/admin/platform-settings-form";
 import { Card } from "@/components/ui/card";
@@ -11,8 +12,7 @@ export default async function PlatformSettingsPage() {
   const settings = await getPlatformSettings();
   return (
     <>
-      <h1 className="text-2xl">{t("title")}</h1>
-      <p className="text-muted-foreground">{t("intro")}</p>
+      <PageHeader title={t("title")} description={t("intro")} />
       <Card className="w-full max-w-lg">
         <PlatformSettingsForm
           action={savePlatformSettingsAction}

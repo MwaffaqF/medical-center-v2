@@ -3,7 +3,7 @@ import { BrandColorsForm } from "@/components/staff/branding/brand-colors-form";
 import { GalleryManager } from "@/components/staff/branding/gallery-manager";
 import { ImageSlot } from "@/components/staff/branding/image-slot";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { CLINIC_IMAGE_KINDS, GALLERY_MAX, getClinicBranding } from "@/server/clinics/branding";
 import { clinicUrl } from "@/server/routing/urls";

@@ -41,5 +41,5 @@ test("the dashboard home shows who is working today, or how to add working hours
   await expect(row).toContainText("د. سلمى");
   await expect(row).toContainText("من 09:00 إلى 13:00");
   await expect(row).toContainText("لا مواعيد محجوزة بعد");
-  await expect(page.getByTestId("today-working")).toHaveText("طبيب واحد يداوم اليوم");
+  await expect(page.getByTestId("today-working")).toHaveText("1");
 });

@@ -99,6 +99,8 @@ export async function listClinics(opts: { q?: string } = {}) {
       nameEn: true,
       status: true,
       createdAt: true,
+      brandPrimary: true,
+      logoUrl: true,
       _count: { select: { members: { where: { isActive: true } } } },
     },
   });

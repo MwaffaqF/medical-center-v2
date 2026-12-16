@@ -6,7 +6,7 @@ import { ImageSlot } from "@/components/staff/branding/image-slot";
 import { ContentForm } from "@/components/staff/content-form";
 import { ServicesForm } from "@/components/staff/services-form";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/staff/page-header";
+import { PageHeader } from "@/components/app-shell/page-header";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { ContentError } from "@/server/clinics/content-fields";
 import { doctorFields } from "@/server/clinics/doctor-fields";

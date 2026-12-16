@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Building2,
   CalendarClock,
   LayoutDashboard,
   Layers,
@@ -27,6 +28,7 @@ const ICONS = {
   staff: Users,
   branding: Palette,
   settings: Settings,
+  clinics: Building2,
 } satisfies Record<string, LucideIcon>;
 
 export type StaffNavItem = { href: string; label: string; icon: keyof typeof ICONS };
@@ -56,17 +58,21 @@ function NavList({ groups, home, large }: { groups: StaffNavGroup[]; home: strin
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group relative flex items-center gap-3 rounded-xl px-3 transition-colors",
-                      large ? "min-h-12 text-base" : "min-h-11 text-sm",
-                      active ? "bg-soft font-medium text-soft-foreground" : "text-foreground/80 hover:bg-wash hover:text-wash-foreground",
+                      "group flex items-center gap-3 rounded-2xl px-2 transition-[background-color,color,transform] duration-200 active:scale-[0.98]",
+                      large ? "min-h-13 text-base" : "min-h-11 text-sm",
+                      active ? "bg-band font-medium text-band-foreground shadow-sm" : "text-foreground/85 hover:bg-wash hover:text-wash-foreground",
                     )}
                   >
-                    {/* The clinic's colour marks where you are. */}
+                    {/* Each page has its icon in a small tinted tile; the current page's tile turns white on the clinic colour. */}
                     <span
                       aria-hidden
-                      className={cn("absolute inset-y-2 start-0 w-1 rounded-full bg-band transition-opacity", active ? "opacity-100" : "opacity-0")}
-                    />
-                    <Icon aria-hidden className={cn("size-[1.1rem] shrink-0", active ? "text-soft-foreground" : "text-muted-foreground group-hover:text-wash-foreground")} />
+                      className={cn(
+                        "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors",
+                        active ? "bg-white/15 text-band-foreground" : "bg-soft text-soft-foreground group-hover:bg-card",
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </span>
                     {item.label}
                   </Link>
                 </li>
