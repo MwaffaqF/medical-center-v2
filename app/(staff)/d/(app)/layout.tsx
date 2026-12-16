@@ -24,6 +24,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
       items: [
         ...(member.role !== "doctor" ? [{ href: path("/calendar"), label: tr("nav.calendar"), icon: "calendar" as const }] : []),
         { href: path("/availability"), label: t("nav.availability"), icon: "availability" },
+        ...(member.role !== "doctor" ? [{ href: path("/cash"), label: (await getTranslations("cash"))("nav.cash"), icon: "cash" as const }] : []),
       ],
     },
   ];

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app-shell/page-header";
+import { AppointmentPayments } from "@/components/cash/appointment-payments";
 import { NoteForm } from "@/components/reception/note-form";
 import { StatusActions } from "@/components/reception/status-actions";
 import { StatusBadge } from "@/components/reception/status-badge";
@@ -110,6 +111,8 @@ export default async function AppointmentPage({ params }: PageProps<"/d/appointm
             </h2>
             <StatusActions id={detail.id} actions={detail.actions} action={changeAppointmentStatusAction} />
           </section>
+
+          <AppointmentPayments appointmentId={detail.id} />
 
           <section aria-labelledby="panel-whatsapp" className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
             <div className="flex flex-col gap-0.5">

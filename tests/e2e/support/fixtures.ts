@@ -60,7 +60,7 @@ export function createSession(clinicSlug: string, a: { doctorId: string; date: s
 }
 
 /** A confirmed visit for a new patient (date and times in the clinic's time zone). */
-export function createAppointment(clinicSlug: string, a: { doctorId: string; date: string; start: string; end: string; name: string; phone: string; code: string }) {
+export function createAppointment(clinicSlug: string, a: { doctorId: string; date: string; start: string; end: string; name: string; phone: string; code: string; price?: string }) {
   return runFixture<{ id: string }>("appointment", { clinic: clinicSlug, ...a });
 }
 
