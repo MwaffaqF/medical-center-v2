@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app-shell/page-header";
@@ -43,7 +43,18 @@ export default async function CalendarPage({ searchParams }: PageProps<"/d/calen
 
   return (
     <>
-      <PageHeader title={t("calendar.title")} description={t("calendar.intro")} />
+      <PageHeader
+        title={t("calendar.title")}
+        description={t("calendar.intro")}
+        actions={
+          <Button asChild variant="brand">
+            <Link href={sectionPath("staff", `/appointments/new?date=${date}`)} data-testid="new-appointment">
+              <Plus aria-hidden />
+              {t("new.button")}
+            </Link>
+          </Button>
+        }
+      />
 
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 md:flex-row md:items-center md:justify-between">
         <p className="text-lg font-medium" data-testid="calendar-date">
@@ -116,10 +127,17 @@ export default async function CalendarPage({ searchParams }: PageProps<"/d/calen
                         {name.replace(/^(د\.|Dr\.)\s*/, "").charAt(0)}
                       </span>
                     )}
-                    <div className="flex min-w-0 flex-col">
+                    <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm font-medium">{name}</span>
                       <span className="text-xs text-muted-foreground">{t("calendar.count", { count: doctor.appointments.filter((a) => a.status !== "cancelled").length })}</span>
                     </div>
+                    <Link
+                      href={sectionPath("staff", `/appointments/new?doctor=${doctor.id}&date=${date}`)}
+                      aria-label={t("new.addFor", { name })}
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-wash"
+                    >
+                      <Plus aria-hidden className="size-4" />
+                    </Link>
                   </header>
                   <div className="relative" style={{ height: gridHeight }}>
                     {hours.map((h) => (

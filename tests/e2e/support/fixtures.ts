@@ -64,6 +64,11 @@ export function createAppointment(clinicSlug: string, a: { doctorId: string; dat
   return runFixture<{ id: string }>("appointment", { clinic: clinicSlug, ...a });
 }
 
+/** Reception: a new call-back request from the website for a new patient (visit; `date` is the wished-for day). */
+export function createRequest(clinicSlug: string, a: { doctorId: string; date: string; name: string; phone: string; code: string }) {
+  return runFixture<{ id: string }>("request", { clinic: clinicSlug, ...a });
+}
+
 export const suspendClinic = (slug: string) => runFixture("suspend", { slug });
 
 export type TestUser = { email: string; password: string; name: string };
