@@ -1,11 +1,13 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell, NameMark } from "@/components/app-shell/shell";
+import { NotificationBell } from "@/components/notifications/bell";
 import { ClinicSwitcher } from "@/components/staff/clinic-switcher";
 import type { StaffNavGroup } from "@/components/app-shell/nav";
 import type { Locale } from "@/i18n/locales";
 import { clinicBrandCss } from "@/lib/brand-colors";
 import { localized } from "@/lib/localized";
 import { requireClinicAccess } from "@/server/auth/guards";
+import { unreadSummary } from "@/server/notifications/feed";
 import { sectionPath } from "@/server/routing/urls";
 
 // Layouts do not protect a page's data on their own: every page under (app) also calls its guard.
@@ -58,6 +60,10 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
   const clinics = memberships.map((m) => ({ id: m.clinic.id, nameAr: m.clinic.nameAr, nameEn: m.clinic.nameEn }));
   const clinicName = localized(locale, clinic.nameAr, clinic.nameEn);
   // The dashboard takes the clinic's colours too (only #RRGGBB values built by clinicBrandCss).
+  // Managers and reception get the bell (doctors do not handle website bookings).
+  // Keyed by the count, so a server refresh (e.g. "Mark all as read") restarts it with fresh numbers.
+  const unread = member.role !== "doctor" ? await unreadSummary(clinic.id, member.id) : null;
+  const bell = unread ? <NotificationBell key={`${unread.count}-${unread.latest}`} href={path("/notifications")} initial={unread} /> : undefined;
   const brandCss = clinicBrandCss(clinic.brandPrimary, clinic.brandSecondary);
 
   return (
@@ -71,6 +77,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/d">) {
         home={home}
         labels={{ nav: t("nav.label"), open: t("nav.open"), close: t("nav.close") }}
         section="staff"
+        actions={bell}
         below={clinics.length > 1 ? <ClinicSwitcher clinics={clinics} currentId={clinic.id} /> : undefined}
       >
         {children}

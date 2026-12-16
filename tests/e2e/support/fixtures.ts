@@ -77,7 +77,7 @@ export type TestUser = { email: string; password: string; name: string };
  * A fresh user with a random password (never committed). `clinics` are slugs the user manages;
  * `admin` makes them the platform admin; `mustChange` gives them a temporary password.
  */
-export function createUser(opts: { admin?: boolean; clinics?: string[]; role?: "manager" | "receptionist"; mustChange?: boolean } = {}): TestUser {
+export function createUser(opts: { admin?: boolean; clinics?: string[]; role?: "manager" | "receptionist" | "doctor"; mustChange?: boolean } = {}): TestUser {
   const tag = randomUUID().slice(0, 8);
   const user = { email: `user-${tag}@example.test`, password: `pw-${randomUUID()}`, name: `User ${tag}` };
   runFixture("user", {

@@ -16,6 +16,8 @@ type Props = {
   home: string;
   labels: { nav: string; open: string; close: string };
   section: "admin" | "staff";
+  /** Optional buttons at the start of the top bar's controls (e.g. the notification bell). */
+  actions?: ReactNode;
   /** Optional row under the top bar (e.g. the clinic switch). */
   below?: ReactNode;
   children: ReactNode;
@@ -25,7 +27,7 @@ type Props = {
  * The signed-in layout shared by the clinic dashboard and the platform console: a side menu on
  * wide screens, a menu button on phones, and a frosted top bar with language, theme and sign-out.
  */
-export function AppShell({ name, subtitle, mark, groups, home, labels, section, below, children }: Props) {
+export function AppShell({ name, subtitle, mark, groups, home, labels, section, actions, below, children }: Props) {
   const brand = (
     <span className="flex min-w-0 items-center gap-3">
       {mark}
@@ -51,6 +53,7 @@ export function AppShell({ name, subtitle, mark, groups, home, labels, section, 
             <div className="min-w-0 flex-1 lg:hidden">{brand}</div>
             <div className="hidden flex-1 lg:block" />
             <div className="flex items-center gap-2">
+              {actions}
               <LocaleSwitch compact />
               <ThemeToggle />
               <SignOutButton section={section} compact />

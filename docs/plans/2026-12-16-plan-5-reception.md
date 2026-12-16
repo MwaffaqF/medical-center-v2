@@ -84,3 +84,9 @@ reopen: no_show or cancelled ──► confirmed (only if the time is still free
   device).
 - Web push when the dashboard is closed: `PushKey` (VAPID, created on first use) and
   `PushSubscription` tables, `public/sw.js`, endpoints limited to real push services.
+- Built: pushes go to managers and receptionists only (doctors have no bell). The notification
+  shows the doctor and reference code, never the patient's name (lock screens). The website's
+  booking actions call `notifyStaff` inside `after()`, so a slow or failing push never delays or
+  fails a booking. Gone subscriptions (404/410) are removed on send.
+- Later: a dashboard home-screen manifest, so iPhones (which only allow web push for apps added to
+  the Home Screen) can turn it on.
