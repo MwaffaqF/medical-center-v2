@@ -52,7 +52,7 @@ export const unscopedDb: PrismaClient = globalForPrisma.unscopedDb ?? createClie
 if (env.NODE_ENV !== "production") globalForPrisma.unscopedDb = unscopedDb;
 
 /** Models owned by a single clinic. Every one has a required `clinicId` column. */
-export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment"] as const satisfies readonly Prisma.ModelName[];
+export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment", "BookingRequest"] as const satisfies readonly Prisma.ModelName[];
 
 export type ClinicScopedModel = (typeof CLINIC_SCOPED_MODELS)[number];
 
@@ -152,14 +152,15 @@ function assertReferenceArgsScalarOnly(model: ReferenceModel, operation: string,
 export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.ModelName>> = {
   ClinicMember: { clinic: "Clinic", user: "User", doctor: "Doctor" },
   Specialty: { clinic: "Clinic", doctors: "DoctorSpecialty" },
-  Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty", services: "DoctorService", sessions: "AvailabilitySession", appointments: "Appointment" },
+  Doctor: { clinic: "Clinic", member: "ClinicMember", specialties: "DoctorSpecialty", services: "DoctorService", sessions: "AvailabilitySession", appointments: "Appointment", requests: "BookingRequest" },
   DoctorSpecialty: { clinic: "Clinic", doctor: "Doctor", specialty: "Specialty" },
   DoctorService: { clinic: "Clinic", doctor: "Doctor" },
   GalleryImage: { clinic: "Clinic" },
   MessageTemplate: { clinic: "Clinic" },
   AvailabilitySession: { clinic: "Clinic", doctor: "Doctor" },
-  Patient: { clinic: "Clinic", appointments: "Appointment" },
-  Appointment: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", createdBy: "User", cancelledBy: "User" },
+  Patient: { clinic: "Clinic", appointments: "Appointment", requests: "BookingRequest" },
+  Appointment: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", createdBy: "User", cancelledBy: "User", requests: "BookingRequest" },
+  BookingRequest: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", appointment: "Appointment", handledBy: "User" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);
@@ -412,6 +413,37 @@ function scopeOperation(
   }
 }
 
+// ---------------------------------------------------------------------------
+// The one raw statement scopedDb allows: a transaction-scoped advisory lock (design §5.3). It reads
+// and writes no rows, and its key must start with the scope's own clinic id.
+// ---------------------------------------------------------------------------
+
+const ADVISORY_LOCK_STRINGS = ["SELECT pg_advisory_xact_lock(hashtextextended(", ", 0))"] as const;
+
+function isClinicAdvisoryLock(operation: string, args: unknown, clinicId: string): boolean {
+  if (operation !== "$executeRaw" || !isObj(args)) return false;
+  const { strings, values } = args as { strings?: unknown; values?: unknown };
+  return (
+    Array.isArray(strings) &&
+    strings.length === ADVISORY_LOCK_STRINGS.length &&
+    strings.every((s, i) => s === ADVISORY_LOCK_STRINGS[i]) &&
+    Array.isArray(values) &&
+    values.length === 1 &&
+    typeof values[0] === "string" &&
+    values[0].startsWith(`${clinicId}:`)
+  );
+}
+
+/**
+ * Inside a scoped transaction, waits until no other transaction holds the lock named `name` in this
+ * clinic, then holds it until the transaction ends. Bookings use it per doctor, so two bookings of
+ * one doctor run one after the other (design §5.3).
+ */
+export async function lockInTransaction(tx: ScopedTransactionClient, clinicId: string, name: string): Promise<void> {
+  const raw = tx as unknown as { $executeRaw: (strings: TemplateStringsArray, ...values: unknown[]) => Promise<number> };
+  await raw.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${clinicId}:${name}`}, 0))`;
+}
+
 function buildScopedClient(clinicId: string) {
   return unscopedDb.$extends({
     name: "clinic-scope",
@@ -421,6 +453,7 @@ function buildScopedClient(clinicId: string) {
       $allOperations(params) {
         const { model, operation } = params;
         if (model === undefined) {
+          if (isClinicAdvisoryLock(operation, params.args, clinicId)) return params.query(params.args);
           throw new ClinicScopeError(`${operation}: raw queries are not available on scopedDb`);
         }
         if (SCOPED.has(model)) {
