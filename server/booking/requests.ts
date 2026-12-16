@@ -82,7 +82,7 @@ export type WebsiteActivity =
     };
 
 /** The newest website bookings and call-back requests, newest first (the dashboard home). Staff only. */
-export async function newestWebsiteActivity(clinicId: string, limit = 8): Promise<WebsiteActivity[]> {
+export async function newestWebsiteActivity(clinicId: string, limit = 8, now: number = Date.now()): Promise<(WebsiteActivity & { ageMinutes: number })[]> {
   const db = scopedDb(clinicId);
   const doctor = { select: { nameAr: true, nameEn: true } } as const;
   const patient = { select: { fullName: true, phone: true } } as const;
@@ -103,5 +103,8 @@ export async function newestWebsiteActivity(clinicId: string, limit = 8): Promis
     ...bookings.map(({ patient: p, ...b }) => ({ kind: "booking" as const, ...b, patientName: p.fullName, patientPhone: p.phone })),
     ...requests.map(({ patient: p, ...r }) => ({ kind: "request" as const, ...r, patientName: p.fullName, patientPhone: p.phone })),
   ];
-  return items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, limit);
+  return items
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, limit)
+    .map((item) => ({ ...item, ageMinutes: Math.max(0, Math.round((now - item.createdAt.getTime()) / 60_000)) }));
 }
