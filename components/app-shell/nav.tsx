@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Banknote,
   Building2,
   CalendarClock,
   CalendarDays,
@@ -35,6 +36,7 @@ const ICONS = {
   branding: Palette,
   settings: Settings,
   clinics: Building2,
+  cash: Banknote,
 } satisfies Record<string, LucideIcon>;
 
 export type StaffNavItem = { href: string; label: string; icon: keyof typeof ICONS };

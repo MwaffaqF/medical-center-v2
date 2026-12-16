@@ -78,6 +78,8 @@ model Clinic {
   bookingRequests   BookingRequest[]
   appointmentEvents AppointmentEvent[]
   messageLogs       MessageLog[]
+  payments          Payment[]
+  cashDayClosures   CashDayClosure[]
   auditLogs         AuditLog[]
   pushSubscriptions PushSubscription[]
 }
@@ -131,6 +133,9 @@ model User {
   requestsHandled       BookingRequest[]   @relation("BookingRequestHandledBy")
   appointmentEvents     AppointmentEvent[] @relation("AppointmentEventActor")
   messagesSent          MessageLog[]       @relation("MessageLogSentBy")
+  paymentsReceived      Payment[]          @relation("PaymentReceivedBy")
+  paymentsVoided        Payment[]          @relation("PaymentVoidedBy")
+  cashDaysClosed        CashDayClosure[]   @relation("CashDayClosedBy")
   sessions              Session[]
   auditLogs             AuditLog[]
 }
@@ -484,6 +489,7 @@ model Appointment {
   requests    BookingRequest[]
   events      AppointmentEvent[]
   messages    MessageLog[]
+  payments    Payment[]
 
   @@unique([clinicId, id])
   @@unique([clinicId, referenceCode])
@@ -605,6 +611,75 @@ model MessageLog {
   @@index([clinicId, appointmentId])
   @@index([clinicId, requestId])
 }
+
+// ---------------------------------------------------------------------------
+// Workstream D: Cash and reports (Plan 6)
+// ---------------------------------------------------------------------------
+
+/**
+ * Cash only (design §1): no online payment.
+ */
+enum PaymentMethod {
+  cash
+}
+
+/**
+ * Money taken at reception for an appointment. A payment is never edited or deleted: a mistake is
+ * voided (with a reason) and recorded again. Payments of a closed cash day cannot change at all
+ * (a database trigger refuses it) until a manager reopens the day.
+ */
+model Payment {
+  id            String        @id @default(cuid())
+  clinicId      String
+  appointmentId String
+  /// In minor units of the clinic's currency, more than zero.
+  amount        Int
+  method        PaymentMethod @default(cash)
+  /// The clinic's day the money was taken (YYYY-MM-DD in its time zone): the cash day it counts in.
+  cashDate      String
+  receivedById  String?
+  receivedAt    DateTime      @default(now()) @db.Timestamptz(3)
+  /// For example the reason for a discount.
+  note          String?
+  voidedAt      DateTime?     @db.Timestamptz(3)
+  voidedById    String?
+  voidReason    String?
+  createdAt     DateTime      @default(now())
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointment Appointment @relation(fields: [clinicId, appointmentId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  receivedBy  User?       @relation("PaymentReceivedBy", fields: [receivedById], references: [id], onDelete: SetNull)
+  voidedBy    User?       @relation("PaymentVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@index([clinicId, cashDate])
+  @@index([clinicId, appointmentId])
+}
+
+/**
+ * A manager closed this cash day: its payments are locked. Reopening deletes the row (audited).
+ */
+model CashDayClosure {
+  id           String   @id @default(cuid())
+  clinicId     String
+  /// YYYY-MM-DD in the clinic's time zone.
+  date         String
+  /// The day's cash when it was closed (voided payments left out), in minor units.
+  total        Int
+  paymentCount Int
+  closedById   String?
+  closedAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  closedBy User?  @relation("CashDayClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@unique([clinicId, date])
+}
+
+// ---------------------------------------------------------------------------
+// Workstream C: Reception (Plan 5), notifications and web push
+// ---------------------------------------------------------------------------
 
 /// The platform's VAPID key pair for web push, created on first use and kept on the server.
 model PushKey {

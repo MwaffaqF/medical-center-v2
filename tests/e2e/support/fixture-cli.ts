@@ -100,6 +100,8 @@ async function main(): Promise<unknown> {
             endAt: new Date(zonedToUtc(args.date, args.end, clinic.timeZone)),
             status: "confirmed",
             source: "phone",
+            // Optional price in minor units (cash tests).
+            ...(args.price ? { priceSnapshot: Number(args.price) } : {}),
           },
         });
         return { id: appointment.id };
