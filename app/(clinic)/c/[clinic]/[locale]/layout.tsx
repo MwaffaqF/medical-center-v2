@@ -71,8 +71,8 @@ export default async function ClinicLayout({ children, params }: LayoutProps<"/c
     { href: page("/doctors"), label: t("nav.doctors") },
     { href: page("/contact"), label: t("nav.contact") },
   ];
-  // Online booking arrives in Part B; until then "Book" leads to the call and WhatsApp buttons.
-  const bookHref = `${home}#contact`;
+  // "Book" opens the online booking steps (workstream B).
+  const bookHref = clinicPath(clinic.slug, `/${locale}/book`);
   return (
     <>
       <JsonLd data={clinicJsonLd(clinic, locale)} />

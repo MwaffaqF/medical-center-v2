@@ -2,6 +2,7 @@ import { CalendarCheck, CalendarClock, Clock, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app-shell/page-header";
+import { NewBookings } from "@/components/booking/new-bookings";
 import { StatCard } from "@/components/app-shell/stat-card";
 import type { Locale } from "@/i18n/locales";
 import { localized } from "@/lib/localized";
@@ -148,6 +149,8 @@ export default async function DashboardHome() {
           </div>
         )}
       </section>
+
+      <NewBookings clinicId={clinic.id} timeZone={clinic.timeZone} locale={locale} />
     </>
   );
 }

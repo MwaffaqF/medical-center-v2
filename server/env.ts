@@ -24,6 +24,9 @@ const envSchema = z
     // long-lived BLOB_READ_WRITE_TOKEN. Either one is enough.
     BLOB_STORE_ID: z.preprocess(optional, z.string().optional()),
     BLOB_READ_WRITE_TOKEN: z.preprocess(optional, z.string().optional()),
+    // Cloudflare Turnstile for the public booking forms. Without both keys the check is off (design §6.4).
+    TURNSTILE_SITE_KEY: z.preprocess(optional, z.string().optional()),
+    TURNSTILE_SECRET_KEY: z.preprocess(optional, z.string().optional()),
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === "production" && value.TRUSTED_PROXY_HOPS === undefined) {

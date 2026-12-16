@@ -158,7 +158,10 @@ export async function setDoctorActive(actorId: string, clinicId: string, id: str
 export async function deleteDoctor(actorId: string, clinicId: string, id: string, ip: string | null): Promise<void> {
   await assertManager(actorId, clinicId);
   const current = await getDoctor(clinicId, id);
-  if ((await scopedDb(clinicId).appointment.count({ where: { doctorId: id } })) > 0) throw new ContentError("doctor_has_appointments");
+  const db = scopedDb(clinicId);
+  // Website call-back requests keep the doctor too (Plan 4, Slice 8).
+  const [appointments, requests] = await Promise.all([db.appointment.count({ where: { doctorId: id } }), db.bookingRequest.count({ where: { doctorId: id } })]);
+  if (appointments + requests > 0) throw new ContentError("doctor_has_appointments");
   await scopedDb(clinicId).doctor.delete({ where: { id } });
   await audit({ actorId, clinicId, action: "doctor.deleted", targetType: "Doctor", targetId: id, before: { nameAr: current.nameAr, slug: current.slug }, ip });
   await deleteObjectQuietly(current.photoUrl);

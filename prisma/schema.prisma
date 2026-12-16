@@ -64,18 +64,19 @@ model Clinic {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  currency       Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
-  members        ClinicMember[]
-  specialties    Specialty[]
-  doctors        Doctor[]
-  doctorLinks    DoctorSpecialty[]
-  doctorServices DoctorService[]
-  templates      MessageTemplate[]
-  sessions       AvailabilitySession[]
-  patients       Patient[]
-  appointments   Appointment[]
-  gallery        GalleryImage[]
-  auditLogs      AuditLog[]
+  currency        Currency              @relation(fields: [currencyCode], references: [code], onUpdate: Cascade)
+  members         ClinicMember[]
+  specialties     Specialty[]
+  doctors         Doctor[]
+  doctorLinks     DoctorSpecialty[]
+  doctorServices  DoctorService[]
+  templates       MessageTemplate[]
+  sessions        AvailabilitySession[]
+  patients        Patient[]
+  appointments    Appointment[]
+  gallery         GalleryImage[]
+  bookingRequests BookingRequest[]
+  auditLogs       AuditLog[]
 }
 
 /// Currencies a clinic can price in. Platform reference data, filled by the migration (SYP first, then USD).
@@ -122,8 +123,9 @@ model User {
   updatedAt          DateTime     @updatedAt
 
   memberships           ClinicMember[]
-  appointmentsCreated   Appointment[]  @relation("AppointmentCreatedBy")
-  appointmentsCancelled Appointment[]  @relation("AppointmentCancelledBy")
+  appointmentsCreated   Appointment[]    @relation("AppointmentCreatedBy")
+  appointmentsCancelled Appointment[]    @relation("AppointmentCancelledBy")
+  requestsHandled       BookingRequest[] @relation("BookingRequestHandledBy")
   sessions              Session[]
   auditLogs             AuditLog[]
 }
@@ -214,6 +216,7 @@ model Doctor {
   services     DoctorService[]
   sessions     AvailabilitySession[]
   appointments Appointment[]
+  requests     BookingRequest[]
 
   @@unique([clinicId, slug])
   @@unique([clinicId, id])
@@ -427,8 +430,9 @@ model Patient {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  clinic       Clinic        @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  clinic       Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   appointments Appointment[]
+  requests     BookingRequest[]
 
   @@unique([clinicId, id])
   @@index([clinicId, phone])
@@ -464,15 +468,67 @@ model Appointment {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
-  clinic      Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
-  patient     Patient @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
-  doctor      Doctor  @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
-  createdBy   User?   @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  cancelledBy User?   @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  clinic      Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient     Patient          @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  doctor      Doctor           @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy   User?            @relation("AppointmentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  cancelledBy User?            @relation("AppointmentCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  requests    BookingRequest[]
 
   @@unique([clinicId, id])
   @@unique([clinicId, referenceCode])
   @@index([doctorId, startAt])
   @@index([clinicId, startAt])
+  @@index([patientId])
+}
+
+// ---- Workstream B: online booking (Plan 4, Slice 8) ----
+
+/// A visitor's preferred part of the day for a call-back request.
+enum PreferredPeriod {
+  morning
+  afternoon
+  evening
+  any
+}
+
+enum BookingRequestStatus {
+  new
+  contacted
+  converted
+  declined
+}
+
+/// "Request a call back": a website visitor asks for a time with a doctor who has no free time in
+/// the booking window. Reception calls back and books it (Plan 5's requests inbox).
+model BookingRequest {
+  id              String               @id @default(cuid())
+  clinicId        String
+  /// Short code shown to the visitor, unique within the clinic.
+  referenceCode   String
+  patientId       String
+  doctorId        String
+  bookingType     BookingType
+  /// YYYY-MM-DD in the clinic's time zone, or null for "any day".
+  preferredDate   String?
+  preferredPeriod PreferredPeriod      @default(any)
+  patientNote     String?
+  status          BookingRequestStatus @default(new)
+  /// The appointment reception made from this request.
+  appointmentId   String?
+  handledById     String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient     Patient      @relation(fields: [clinicId, patientId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  doctor      Doctor       @relation(fields: [clinicId, doctorId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  appointment Appointment? @relation(fields: [clinicId, appointmentId], references: [clinicId, id], onDelete: Restrict, onUpdate: Restrict)
+  handledBy   User?        @relation("BookingRequestHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, id])
+  @@unique([clinicId, referenceCode])
+  @@index([clinicId, status, createdAt])
+  @@index([doctorId])
   @@index([patientId])
 }
