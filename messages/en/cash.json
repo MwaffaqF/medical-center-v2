@@ -1,6 +1,7 @@
 {
   "nav": {
-    "cash": "Cash"
+    "cash": "Cash",
+    "reports": "Reports"
   },
   "panel": {
     "title": "Payment",
@@ -86,5 +87,48 @@
     "valid": "Counted",
     "voided": "Cancelled",
     "voidReason": "Cancel reason"
+  },
+  "summary": {
+    "title": "Appointments summary",
+    "intro": "Appointments by status, doctor, specialty, type and source for the days you choose, with the no-show rate and the cash taken.",
+    "from": "From",
+    "to": "To",
+    "show": "Show",
+    "today": "Today",
+    "last7": "Last 7 days",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "range": "{from} to {to}",
+    "appointments": "Appointments",
+    "completed": "Completed",
+    "noShowRate": "No-show rate",
+    "noShowHelp": "No-shows out of completed visits and no-shows.",
+    "cash": "Cash taken",
+    "byStatus": "By status",
+    "byDoctor": "By doctor",
+    "bySpecialty": "By specialty",
+    "bySpecialtyHelp": "Each doctor counts under their main specialty.",
+    "byType": "By booking type",
+    "bySource": "By source",
+    "noSpecialty": "No specialty",
+    "unknownDoctor": "Removed doctor",
+    "empty": "No appointments in these days.",
+    "none": "–",
+    "col": {
+      "name": "Name",
+      "total": "All",
+      "completed": "Completed",
+      "noShow": "No-show",
+      "cancelled": "Cancelled",
+      "noShowRate": "No-show rate",
+      "cash": "Cash",
+      "count": "Count"
+    },
+    "csv": {
+      "group": "Group",
+      "from": "From",
+      "to": "To",
+      "allAppointments": "All appointments"
+    }
   }
 }

@@ -28,7 +28,7 @@ Each slice is one pull request with unit tests, browser tests and the usual chec
 
 ## Slices
 
-### Slice 1: Payments and the daily cash report (this PR)
+### Slice 1: Payments and the daily cash report (PR 21, merged)
 - Tables: `Payment`, `CashDayClosure` (clinic-scoped, composite keys, clinic-id trigger, checks, the
   lock trigger).
 - Appointment panel: a self-contained payment card (`components/cash/appointment-payments.tsx`,
@@ -38,10 +38,12 @@ Each slice is one pull request with unit tests, browser tests and the usual chec
   prints), CSV download (`/cash/export?date=`). Side menu: "Cash" under Schedule.
 
 ### Slice 2: Appointments summary (managers)
-- `/reports?from=&to=`: counts by status, doctor, specialty, type and source for a date range; no-show
-  rate (no-shows ÷ (completed + no-shows)); cash for the range by doctor. CSV export.
-- Counts use the appointment's day; "completed" and "cancelled" can also be counted by the day they
-  happened, from the stamps.
+- `/reports?from=&to=` (menu "Reports", managers only): quick ranges (today, last 7 days, this month,
+  last month) or any range up to a year; appointments, completed, no-show rate (no-shows ÷
+  (completed + no-shows)) and cash; counts by status; by doctor and by specialty (the doctor's main
+  specialty) with completed, no-show, cancelled, no-show rate and cash; by booking type and by
+  source. Print and CSV (`/reports/export?from=&to=`, one row per group).
+- Appointments count on their own day in the clinic's time zone; cash on the day it was taken.
 
 ### Later (with the owner)
 - "Mark paid" in one tap on the dashboard home's queue (Plan 5's file: agree with that thread).
