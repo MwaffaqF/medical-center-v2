@@ -9,6 +9,9 @@
   "nav": {
     "specialties": "Specialties",
     "doctors": "Doctors",
-    "contact": "Contact"
-  }
+    "contact": "Contact",
+    "home": "Home",
+    "privacy": "Privacy"
+  },
+  "breadcrumbs": "You are here"
 }

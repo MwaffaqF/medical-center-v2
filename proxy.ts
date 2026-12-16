@@ -49,6 +49,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Skips Next internals, API routes and top-level static files only (e.g. /favicon.ico). Nested
-  // paths that end in a file extension (/_c/dentaline/sitemap.xml) still go through the proxy.
-  matcher: ["/((?!(?:api|_next)(?:/|$)|[^/]+\\.(?:ico|png|jpe?g|svg|webp|gif|css|js|map|txt|xml|woff2?|webmanifest)$).*)"],
+  // paths that end in a file extension (/_c/dentaline/sitemap.xml) still go through the proxy, and
+  // so do a clinic website's own /sitemap.xml, /robots.txt and /manifest.webmanifest.
+  matcher: ["/((?!(?:api|_next)(?:/|$)|(?!(?:sitemap\\.xml|robots\\.txt|manifest\\.webmanifest)$)[^/]+\\.(?:ico|png|jpe?g|svg|webp|gif|css|js|map|txt|xml|woff2?|webmanifest)$).*)"],
 };

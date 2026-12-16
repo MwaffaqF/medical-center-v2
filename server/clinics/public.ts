@@ -114,4 +114,72 @@ export const findClinicDoctors = cache(async (clinicId: string) => {
   return rows.map(({ specialties, services, ...d }) => ({ ...d, primarySpecialty: specialties[0]?.specialty ?? null, visitPrice: services[0]?.price ?? null }));
 });
 
+/** One shown specialty by its address, with the ids of its shown doctors (primary first). */
+export const findClinicSpecialty = cache(async (clinicId: string, slug: string) => {
+  const specialty = await scopedDb(clinicId).specialty.findFirst({
+    where: { slug: slug.toLowerCase(), isActive: true },
+    select: {
+      id: true,
+      slug: true,
+      nameAr: true,
+      nameEn: true,
+      descriptionAr: true,
+      descriptionEn: true,
+      icon: true,
+      doctors: { where: { doctor: { isActive: true } }, select: { doctorId: true } },
+    },
+  });
+  if (!specialty) return null;
+  const { doctors, ...rest } = specialty;
+  return { ...rest, doctorIds: doctors.map((d) => d.doctorId) };
+});
+
+/**
+ * One shown doctor's profile by its address: bio, qualifications, languages, their shown
+ * specialties (main one first) and the booking types they offer. Null for a hidden doctor.
+ */
+export const findClinicDoctor = cache(async (clinicId: string, slug: string) => {
+  const doctor = await scopedDb(clinicId).doctor.findFirst({
+    where: { slug: slug.toLowerCase(), isActive: true },
+    select: {
+      id: true,
+      slug: true,
+      nameAr: true,
+      nameEn: true,
+      titleAr: true,
+      titleEn: true,
+      photoUrl: true,
+      bioAr: true,
+      bioEn: true,
+      qualificationsAr: true,
+      qualificationsEn: true,
+      languages: true,
+      yearsExperience: true,
+      specialties: {
+        where: { specialty: { isActive: true } },
+        orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+        select: { specialty: { select: { id: true, slug: true, nameAr: true, nameEn: true } } },
+      },
+      services: { where: { isActive: true }, select: { bookingType: true, durationMinutes: true, price: true } },
+    },
+  });
+  if (!doctor) return null;
+  const order = ["visit", "revisit", "session"];
+  return {
+    ...doctor,
+    specialties: doctor.specialties.map((s) => s.specialty),
+    services: [...doctor.services].sort((a, b) => order.indexOf(a.bookingType) - order.indexOf(b.bookingType)),
+  };
+});
+
+/** Addresses and change dates of every shown page part, for the sitemap. */
+export async function findClinicSitemapEntries(clinicId: string) {
+  const db = scopedDb(clinicId);
+  const [specialties, doctors] = await Promise.all([
+    db.specialty.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { slug: true, updatedAt: true } }),
+    db.doctor.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { slug: true, updatedAt: true } }),
+  ]);
+  return { specialties, doctors };
+}
+
 export { localized } from "@/lib/localized";

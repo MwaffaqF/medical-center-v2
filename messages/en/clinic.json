@@ -28,5 +28,47 @@
   "sliderNext": "Next photo",
   "sliderShow": "Photo #",
   "specialtiesIntro": "Complete care under one roof.",
-  "doctorsIntro": "Meet the team and choose your doctor."
+  "doctorsIntro": "Meet the team and choose your doctor.",
+  "allSpecialties": "All specialties",
+  "allDoctors": "All doctors",
+  "noSpecialties": "The clinic's specialties will appear here soon.",
+  "noDoctors": "The clinic's doctors will appear here soon.",
+  "specialtyDoctors": "{name} doctors",
+  "specialtyNoDoctors": "No doctors are listed for this specialty yet. Call us and we will help.",
+  "specialtyIntro": "A specialty at {clinic}.",
+  "doctorIntro": "A doctor at {clinic}.",
+  "contactPageIntro": "Phone, WhatsApp, opening hours and address.",
+  "contactNone": "Contact details will appear here soon.",
+  "bookingTypes": {
+    "visit": "Visit",
+    "revisit": "Re-visit",
+    "session": "Session"
+  },
+  "profile": {
+    "about": "About",
+    "qualifications": "Qualifications",
+    "languages": "Languages",
+    "specialties": "Specialties",
+    "types": "Booking types",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "askPrice": "Ask the clinic for the price",
+    "freeTimes": "Coming free times",
+    "freeTimesHint": "You choose your time when you book.",
+    "freeTimesNone": "No free times in the coming days. Call us and we will find you one.",
+    "book": "Book with {name}"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "How {name} handles your information when you use this website.",
+    "collectTitle": "What we collect",
+    "collectBody": "When you book a visit or ask for a call back, we keep your name, your phone number, any note you write, and the doctor and time you chose. We ask for nothing else on this website.",
+    "useTitle": "Why we use it",
+    "useBody": "We use this information only to arrange your visit, to contact you about it, and for the clinic's record of your visits.",
+    "shareTitle": "Who sees it",
+    "shareBody": "Only the clinic's team sees your information. We never sell it or share it with anyone for advertising.",
+    "cookiesTitle": "Cookies",
+    "cookiesBody": "Your browser remembers only the language and the look (light or dark) you choose. We use no advertising trackers. The booking form may show a security check from Cloudflare to stop automated spam.",
+    "rightsTitle": "Your choices",
+    "rightsBody": "You can ask the clinic to show, correct or delete your information at any time, by phone or WhatsApp."
+  }
 }

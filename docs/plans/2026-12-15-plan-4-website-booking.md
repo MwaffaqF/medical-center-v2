@@ -122,6 +122,14 @@ Section reveals are a light fade, one per section, not per card.
 - Titles and descriptions, `hreflang`, sitemap, robots, schema.org (`MedicalClinic`, `Physician`), link previews.
 - Home-screen install for the website (manifest and icons in the clinic's colours).
 
+### Slices 5–6 as built
+
+- **Pages** (`app/(clinic)/c/[clinic]/[locale]/`): `specialties`, `specialties/[specialty]`, `doctors`, `doctors/[doctor]`, `contact`, `privacy`. Each inner page opens with a heading on the clinic's wash with breadcrumbs (`components/site/page-heading.tsx`). Doctor and specialty cards are shared with the home page (`doctor-card.tsx`, `specialty-tile.tsx`, `contact-section.tsx`); the whole card opens its page. The header and phone menu link to the pages and mark the current one; the language switch keeps the visitor on the same page.
+- **Doctor profile**: bio, qualifications (one per line), languages, specialties, booking types with length and price ("ask the clinic" when empty), the free times of the next three days with free times (`findDoctorFreeTimes` in `server/clinics/public-times.ts`, same public rules as the home page), and "Book with …" to `/{locale}/book?doctor={id}` (the address agreed with the booking workstream). The home page's free-time chips open the doctor's profile.
+- **Search** (`server/seo/`): every page has its title, description, canonical address, `hreflang` for Arabic, English and x-default, and Open Graph / X previews (the doctor's photo on a profile, else the cover). schema.org JSON-LD: `MedicalClinic` on every page, `Physician` on profiles, `BreadcrumbList` on inner pages.
+- **Site files** (route handlers under `app/(clinic)/c/[clinic]/`): `/sitemap.xml` (both languages, hreflang links, shown doctors and specialties only), `/robots.txt` (closed while the clinic is suspended), `/manifest.webmanifest` and `/icon/{180,192,512}` (the logo on the clinic's page colour, or the arch on its band colour, drawn with sharp). The proxy now lets these three top-level file names through on a clinic's own host.
+- **Privacy page**: a plain template (what is collected when booking, why, who sees it, cookies, choices). The owner should check it fits each clinic.
+
 ### Slice 7: Booking flow
 - Doctor, then booking type (with price and length), then a month calendar (days with free times are marked), then a time, then details (name, phone with +963 default, optional note), then confirm.
 - **Server, per design §5.3:**
