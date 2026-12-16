@@ -1,0 +1,14 @@
+{
+  "menu": "القائمة",
+  "openMenu": "فتح القائمة",
+  "closeMenu": "إغلاق القائمة",
+  "book": "احجز موعداً",
+  "call": "اتصل بالعيادة",
+  "footerLinks": "روابط الموقع",
+  "copyright": "© {year} {name}",
+  "nav": {
+    "specialties": "الاختصاصات",
+    "doctors": "الأطباء",
+    "contact": "التواصل"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "platformName": "منصة العيادات",
+  "switchLanguageTo": "English",
+  "theme": "المظهر",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "themeSystem": "تلقائي",
+  "notFoundTitle": "الصفحة غير موجودة",
+  "notFoundBody": "تحقق من العنوان وحاول مجدداً.",
+  "signOut": "تسجيل الخروج"
+}

@@ -60,7 +60,7 @@ Versions follow Matjari's `package.json` at the time of setup.
 | Database | PostgreSQL: Neon (Frankfurt) in production, a local Postgres for development and tests. |
 | ORM | Prisma 7 with `@prisma/adapter-pg`, client generated into `generated/prisma`. `prisma.config.ts` falls back to a placeholder `DATABASE_URL`, so preview builds without a database still generate the client. |
 | Styling | Tailwind CSS 4 using **logical properties only** (`ms-`, `pe-`, `start-`…), so Arabic right-to-left works without separate styles. Hand-written shadcn-style components on Radix. |
-| Text | `next-intl`. Arabic is the default. All copy lives in `messages/ar.json` and `messages/en.json`, which are edited with a small script, never with shell quoting. |
+| Text | `next-intl`. Arabic is the default. All copy lives in `messages/ar/<area>.json` and `messages/en/<area>.json`, which are edited with a small script, never with shell quoting. |
 | Theme | `next-themes`: light, dark, or follow the device. |
 | Validation | Zod 4, shared by forms and server. |
 | Passwords | `@node-rs/argon2`. |
@@ -85,7 +85,7 @@ medical-center-v2/
 ├── components/               shared UI (ui/, dashboard/, website/)
 ├── server/                   all back-end logic: db, auth, routing, audit, domain services
 ├── lib/                      code shared by browser and server (slot engine, names, phone, colour)
-├── messages/                 ar.json, en.json
+├── messages/                 ar/, en/ (one JSON file per area)
 ├── prisma/                   schema, migrations, seed
 ├── scripts/                  vercel-build.mjs, demo seed, message-edit helper
 ├── tests/                    unit/, e2e/ (+ e2e/preview/), setup/

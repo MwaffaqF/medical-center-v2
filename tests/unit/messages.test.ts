@@ -1,7 +1,8 @@
 import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
-import ar from "@/messages/ar.json";
-import en from "@/messages/en.json";
+import { readdirSync } from "node:fs";
+import ar from "@/messages/ar";
+import en from "@/messages/en";
 import { applyChange } from "@/scripts/messages.mjs";
 
 function keys(tree: object, prefix = ""): string[] {
@@ -16,6 +17,16 @@ function placeholders(text: string): string[] {
 }
 
 describe("message files", () => {
+  it("load every area file in both languages", () => {
+    for (const [locale, tree] of [["ar", ar], ["en", en]] as const) {
+      const files = readdirSync(new URL(`../../messages/${locale}/`, import.meta.url))
+        .filter((name) => name.endsWith(".json"))
+        .map((name) => name.replace(/\.json$/, ""))
+        .sort();
+      expect(Object.keys(tree).sort(), `messages/${locale}/index.ts`).toEqual(files);
+    }
+  });
+
   it("have the same keys in Arabic and English", () => {
     expect(keys(ar).sort()).toEqual(keys(en).sort());
   });
