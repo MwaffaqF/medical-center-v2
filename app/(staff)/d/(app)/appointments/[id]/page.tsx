@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app-shell/page-header";
+import { MoveForm } from "@/components/reception/move-form";
 import { NoteForm } from "@/components/reception/note-form";
 import { StatusActions } from "@/components/reception/status-actions";
 import { StatusBadge } from "@/components/reception/status-badge";
@@ -14,14 +15,20 @@ import { zonedParts } from "@/lib/time";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { findClinicBySlug } from "@/server/clinics/public";
 import { appointmentDetail } from "@/server/reception/appointments";
+import { bookableDoctors } from "@/server/reception/booking";
 import { appointmentMessages } from "@/server/reception/messages";
 import { sectionPath } from "@/server/routing/urls";
-import { changeAppointmentStatusAction, logAppointmentMessageAction, saveAppointmentNoteAction } from "../actions";
+import { changeAppointmentStatusAction, freeTimesAction, logAppointmentMessageAction, rescheduleAppointmentAction, saveAppointmentNoteAction } from "../actions";
 
 export default async function AppointmentPage({ params }: PageProps<"/d/appointments/[id]">) {
   const { clinic } = await requireClinicAccess({ roles: ["manager", "receptionist"] });
   const { id } = await params;
-  const [detail, messages, site] = await Promise.all([appointmentDetail(clinic.id, id), appointmentMessages(clinic.id, id), findClinicBySlug(clinic.slug)]);
+  const [detail, messages, site, doctors] = await Promise.all([
+    appointmentDetail(clinic.id, id),
+    appointmentMessages(clinic.id, id),
+    findClinicBySlug(clinic.slug),
+    bookableDoctors(clinic.id),
+  ]);
   if (!detail || !messages) notFound();
   const t = await getTranslations("reception");
   const tb = await getTranslations("booking.types");
@@ -35,6 +42,10 @@ export default async function AppointmentPage({ params }: PageProps<"/d/appointm
   const day = zonedParts(detail.startAt.getTime(), clinic.timeZone).date;
   const back = sectionPath("staff", `/calendar?date=${day}`);
   const BackIcon = locale === "ar" ? ArrowRight : ArrowLeft;
+  // Doctors who offer this booking type (moving keeps the type).
+  const movable = doctors
+    .filter((d) => d.services.some((s) => s.bookingType === detail.bookingType))
+    .map((d) => ({ id: d.id, name: localized(locale, d.nameAr, d.nameEn), types: [{ bookingType: detail.bookingType, label: tb(detail.bookingType) }] }));
 
   const rows: [string, React.ReactNode][] = [
     [t("panel.reference"), <span key="ref" dir="ltr" className="font-mono tabular-nums" data-testid="panel-reference">{detail.referenceCode}</span>],
@@ -109,6 +120,15 @@ export default async function AppointmentPage({ params }: PageProps<"/d/appointm
               {t("panel.actionsTitle")}
             </h2>
             <StatusActions id={detail.id} actions={detail.actions} action={changeAppointmentStatusAction} />
+            {movable.length > 0 && (detail.status === "pending" || detail.status === "confirmed") ? (
+              <MoveForm
+                id={detail.id}
+                doctors={movable}
+                initial={{ doctorId: detail.doctor.id, date: day }}
+                bookingType={detail.bookingType}
+                actions={{ freeTimes: freeTimesAction, move: rescheduleAppointmentAction }}
+              />
+            ) : null}
           </section>
 
           <section aria-labelledby="panel-whatsapp" className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
@@ -150,7 +170,9 @@ export default async function AppointmentPage({ params }: PageProps<"/d/appointm
                       ? t("panel.history.message", { template: t(`template.${h.templateKey as "reminder"}`) })
                       : h.event === "status" && h.fromStatus && h.toStatus
                         ? t("panel.history.status", { from: t(`status.${h.fromStatus}`), to: t(`status.${h.toStatus}`) })
-                        : t("panel.history.rescheduled")}
+                        : h.fromStartAt && h.toStartAt
+                          ? t("panel.history.rescheduledTo", { from: stamp.format(h.fromStartAt), to: stamp.format(h.toStartAt) })
+                          : t("panel.history.rescheduled")}
                   </span>
                   {h.kind === "event" && h.reason ? <span className="text-muted-foreground">“{h.reason}”</span> : null}
                   <span className="text-xs text-muted-foreground">

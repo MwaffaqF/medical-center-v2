@@ -75,7 +75,8 @@
       "status": "{from} → {to}",
       "rescheduled": "Moved",
       "message": "WhatsApp message: {template}",
-      "by": "by {name}"
+      "by": "by {name}",
+      "rescheduledTo": "Moved from {from} to {to}"
     }
   },
   "template": {
@@ -94,5 +95,41 @@
     "empty": "No appointments today yet.",
     "openCalendar": "Open the calendar",
     "open": "Open {name}'s appointment"
+  },
+  "new": {
+    "title": "New appointment",
+    "intro": "Find the patient by phone, then choose the doctor and time.",
+    "button": "New appointment",
+    "addFor": "New appointment with {name}",
+    "patientStep": "Patient",
+    "phone": "Phone number",
+    "find": "Find",
+    "found": "Patients with this number",
+    "noneFound": "No patient with this number yet. Add their name.",
+    "lastVisit": "Last appointment {date}",
+    "neverVisited": "No earlier appointments",
+    "newPatient": "A new patient with this number",
+    "fullName": "Full name",
+    "appointmentStep": "Appointment",
+    "doctor": "Doctor",
+    "type": "Booking type",
+    "date": "Day",
+    "freeTimes": "Free times ({minutes} min)",
+    "noFreeTimes": "No free times on this day.",
+    "loading": "Loading…",
+    "otherTime": "Another time",
+    "override": "Book anyway (override)",
+    "overrideWarning": "This time is outside the free times and may overlap another appointment. The override is logged under your name.",
+    "source": "Booked by",
+    "note": "Reception note (optional)",
+    "save": "Book the appointment",
+    "noDoctors": "No doctor takes bookings yet. Add doctors and their booking types first."
+  },
+  "move": {
+    "title": "Move the appointment",
+    "open": "Move to another time",
+    "save": "Move it",
+    "cancel": "Never mind",
+    "done": "Moved. Send the patient the “Rescheduled” message."
   }
 }

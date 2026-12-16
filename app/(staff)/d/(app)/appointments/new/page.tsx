@@ -1,0 +1,53 @@
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/app-shell/page-header";
+import { NewAppointmentForm } from "@/components/reception/new-appointment-form";
+import { Button } from "@/components/ui/button";
+import type { Locale } from "@/i18n/locales";
+import { localized } from "@/lib/localized";
+import { isValidDate, isValidTime } from "@/lib/time";
+import { requireClinicAccess } from "@/server/auth/guards";
+import { RECEPTION_SOURCES, bookableDoctors } from "@/server/reception/booking";
+import { clinicNow } from "@/server/reception/appointments";
+import { sectionPath } from "@/server/routing/urls";
+import { createAppointmentAction, findPatientsAction, freeTimesAction } from "../actions";
+
+export default async function NewAppointmentPage({ searchParams }: PageProps<"/d/appointments/new">) {
+  const { clinic, member } = await requireClinicAccess({ roles: ["manager", "receptionist"] });
+  const params = await searchParams;
+  const t = await getTranslations("reception");
+  const tb = await getTranslations("booking.types");
+  const locale = (await getLocale()) as Locale;
+  const doctors = await bookableDoctors(clinic.id);
+
+  if (doctors.length === 0) {
+    return (
+      <>
+        <PageHeader title={t("new.title")} description={t("new.noDoctors")} />
+        {member.role === "manager" ? (
+          <Button asChild className="self-start">
+            <Link href={sectionPath("staff", "/doctors")}>{t("calendar.planAvailability")}</Link>
+          </Button>
+        ) : null}
+      </>
+    );
+  }
+
+  const today = clinicNow(clinic.timeZone).date;
+  const date = typeof params.date === "string" && isValidDate(params.date) && params.date >= today ? params.date : today;
+  const time = typeof params.time === "string" && isValidTime(params.time) ? params.time : undefined;
+  const doctorId = typeof params.doctor === "string" ? params.doctor : undefined;
+
+  return (
+    <>
+      <PageHeader title={t("new.title")} description={t("new.intro")} />
+      <NewAppointmentForm
+        doctors={doctors.map((d) => ({ id: d.id, name: localized(locale, d.nameAr, d.nameEn), types: d.services.map((s) => ({ bookingType: s.bookingType, label: tb(s.bookingType) })) }))}
+        initial={{ doctorId, date, time }}
+        sources={RECEPTION_SOURCES.map((s) => ({ value: s, label: t(`source.${s}`) }))}
+        locale={locale}
+        actions={{ find: findPatientsAction, freeTimes: freeTimesAction, create: createAppointmentAction }}
+      />
+    </>
+  );
+}
