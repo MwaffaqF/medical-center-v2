@@ -8,7 +8,8 @@
     "clinics": "Clinics",
     "groupSetup": "Setup",
     "open": "Open menu",
-    "close": "Close menu"
+    "close": "Close menu",
+    "goLive": "Go live"
   },
   "settings": {
     "title": "Platform settings",
@@ -74,6 +75,93 @@
       "staff_deactivated": "Staff member deactivated",
       "staff_reactivated": "Staff member reactivated",
       "staff_password_reset": "Staff password reset"
+    }
+  },
+  "goLive": {
+    "title": "Before going live",
+    "intro": "What must be done before a real clinic takes real patients. The list updates by itself as each step is done.",
+    "done": "Done",
+    "todo": "Not done yet",
+    "progress": "{done} of {total} done",
+    "platformTitle": "Platform",
+    "clinicsTitle": "Clinics",
+    "clinicHint": "The clinic's manager completes these steps in the clinic dashboard.",
+    "openClinic": "Clinic page",
+    "noClinic": "There is no real clinic yet (the demo clinic does not count).",
+    "createClinic": "Create a clinic",
+    "decisionsTitle": "Decisions for you",
+    "decisionsIntro": "The platform cannot check these by itself. The details are in the go-live guide.",
+    "checks": {
+      "twoFactorOn": {
+        "title": "Two-step sign-in is on for the console",
+        "hint": "Add the SECRETS_KEY setting on Vercel (Production only), then redeploy."
+      },
+      "twoFactorSetUp": {
+        "title": "Your authenticator app is set up",
+        "hint": "Once two-step sign-in is on, sign out and in again, and scan the QR code with your authenticator app."
+      },
+      "turnstile": {
+        "title": "The booking form's bot check is on",
+        "hint": "Add the two Cloudflare Turnstile keys (TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY) on Vercel, then redeploy. The steps are in the go-live guide."
+      },
+      "storage": {
+        "title": "Photo storage is connected",
+        "hint": "Create a Vercel Blob store, connect it to Production only, then redeploy."
+      },
+      "demoClinic": {
+        "title": "The demo clinic is suspended",
+        "hint": "Suspend the DentaLine clinic from the Clinics page, and set SEED_DEMO to false on Vercel."
+      },
+      "demoAccounts": {
+        "title": "No demo accounts with a known password",
+        "hint": "Delete SEED_DEMO_PASSWORD on Vercel, and suspend the demo clinic or deactivate manager@dentaline.example and reception@dentaline.example."
+      },
+      "domain": {
+        "title": "The platform has its own domain",
+        "hint": "Recommended, not required: you can start on the vercel.app address. Once you buy a domain, follow \"Switching to a real domain\" in the deployment guide."
+      },
+      "contact": {
+        "title": "The clinic's phone, WhatsApp and address",
+        "hint": "Clinic dashboard → Settings."
+      },
+      "branding": {
+        "title": "Logo and colours",
+        "hint": "Clinic dashboard → Branding."
+      },
+      "specialties": {
+        "title": "At least one specialty",
+        "hint": "Clinic dashboard → Specialties."
+      },
+      "doctors": {
+        "title": "Doctors, each with a visit price",
+        "hint": "Clinic dashboard → Doctors: add each doctor and set their visit price."
+      },
+      "availability": {
+        "title": "Working periods in the next two weeks",
+        "hint": "Clinic dashboard → Availability. Without them, patients see no free times."
+      },
+      "staff": {
+        "title": "A manager and a receptionist account",
+        "hint": "Add them from the clinic page here, or Clinic dashboard → Staff."
+      },
+      "privacy": {
+        "title": "The clinic's own privacy notice",
+        "hint": "The website shows a general template now. Write the clinic's own text in Clinic dashboard → Settings once it is reviewed (ideally with a lawyer)."
+      }
+    },
+    "decisions": {
+      "vercelPlan": {
+        "title": "Vercel plan",
+        "hint": "The free Hobby plan is for non-commercial use. Pro is paid and needs a card. Decide before a clinic pays for the service."
+      },
+      "legal": {
+        "title": "Legal check",
+        "hint": "With a local lawyer: Law No. 12 of 2024 on personal data, hosting outside Syria, the consent wording, and the rules on publishing doctors' profiles and prices."
+      },
+      "domainBuy": {
+        "title": "Domain name",
+        "hint": "Buying a domain usually needs a payment card. You can launch on the vercel.app address and switch later without losing any data."
+      }
     }
   }
 }

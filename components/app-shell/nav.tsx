@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Contact,
   PhoneCall,
+  Rocket,
   LayoutDashboard,
   Layers,
   Menu,
@@ -39,6 +40,7 @@ const ICONS = {
   clinics: Building2,
   cash: Banknote,
   reports: ChartColumn,
+  goLive: Rocket,
 } satisfies Record<string, LucideIcon>;
 
 export type StaffNavItem = { href: string; label: string; icon: keyof typeof ICONS };

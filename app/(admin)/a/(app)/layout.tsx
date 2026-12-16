@@ -16,6 +16,7 @@ export default async function ConsoleLayout({ children }: LayoutProps<"/a">) {
       items: [
         { href: home, label: t("nav.home"), icon: "today" },
         { href: path("/clinics"), label: t("nav.clinics"), icon: "clinics" },
+        { href: path("/go-live"), label: t("nav.goLive"), icon: "goLive" },
       ],
     },
     { label: t("nav.groupSetup"), items: [{ href: path("/settings"), label: t("nav.settings"), icon: "settings" }] },
