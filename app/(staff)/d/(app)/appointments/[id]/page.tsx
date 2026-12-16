@@ -75,9 +75,9 @@ export default async function AppointmentPage({ params }: PageProps<"/d/appointm
                 <h2 id="panel-patient" className="text-sm text-muted-foreground">
                   {t("panel.patient")}
                 </h2>
-                <p className="text-lg font-medium" data-testid="panel-patient-name">
+                <Link href={sectionPath("staff", `/patients/${detail.patient.id}`)} className="text-lg font-medium underline-offset-4 hover:underline" data-testid="panel-patient-name">
                   {detail.patient.fullName}
-                </p>
+                </Link>
               </div>
               <a href={`tel:${detail.patient.phone}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-medium tabular-nums hover:bg-muted" dir="ltr" aria-label={`${t("panel.call")} ${detail.patient.phone}`}>
                 <Phone aria-hidden className="size-4" />

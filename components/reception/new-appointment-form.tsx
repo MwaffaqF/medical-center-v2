@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Field } from "@/components/form/field";
 import { FormError } from "@/components/form/form-error";
 import { SubmitButton } from "@/components/form/submit-button";
@@ -26,14 +26,14 @@ export function NewAppointmentForm({
   actions,
 }: {
   doctors: PickerDoctor[];
-  initial: { doctorId?: string; date: string; time?: string };
+  initial: { doctorId?: string; date: string; time?: string; phone?: string; patientId?: string };
   sources: { value: string; label: string }[];
   locale: "ar" | "en";
   actions: { find: (fd: FormData) => Promise<Found>; freeTimes: FreeTimesAction; create: (fd: FormData) => Promise<FormState> };
 }) {
   const t = useTranslations("reception.new");
   const { state, pending, onSubmit } = useServerForm(actions.create);
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(initial.phone ?? "");
   const [found, setFound] = useState<Found>();
   const [patientId, setPatientId] = useState("");
   const [searching, start] = useTransition();
@@ -46,9 +46,19 @@ export function NewAppointmentForm({
       const result = await actions.find(fd);
       start(() => {
         setFound(result);
-        setPatientId("ok" in result && result.patients.length > 0 ? result.patients[result.patients.length - 1]!.id : "");
+        const list = "ok" in result ? result.patients : [];
+        setPatientId(list.find((p) => p.id === initial.patientId)?.id ?? list[list.length - 1]?.id ?? "");
       });
     });
+
+  // Opened from a patient's page: look the number up straight away.
+  const searched = useRef(false);
+  useEffect(() => {
+    if (searched.current || !initial.phone) return;
+    searched.current = true;
+    search();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on open
+  }, []);
 
   const patients = found && "ok" in found ? found.patients : [];
 

@@ -26,7 +26,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/d
         <PageHeader title={t("new.title")} description={t("new.noDoctors")} />
         {member.role === "manager" ? (
           <Button asChild className="self-start">
-            <Link href={sectionPath("staff", "/doctors")}>{t("calendar.planAvailability")}</Link>
+            <Link href={sectionPath("staff", "/doctors")}>{(await getTranslations("staff"))("nav.doctors")}</Link>
           </Button>
         ) : null}
       </>
@@ -37,13 +37,15 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/d
   const date = typeof params.date === "string" && isValidDate(params.date) && params.date >= today ? params.date : today;
   const time = typeof params.time === "string" && isValidTime(params.time) ? params.time : undefined;
   const doctorId = typeof params.doctor === "string" ? params.doctor : undefined;
+  const phone = typeof params.phone === "string" ? params.phone.slice(0, 40) : "";
+  const patientId = typeof params.patient === "string" ? params.patient.slice(0, 64) : undefined;
 
   return (
     <>
       <PageHeader title={t("new.title")} description={t("new.intro")} />
       <NewAppointmentForm
         doctors={doctors.map((d) => ({ id: d.id, name: localized(locale, d.nameAr, d.nameEn), types: d.services.map((s) => ({ bookingType: s.bookingType, label: tb(s.bookingType) })) }))}
-        initial={{ doctorId, date, time }}
+        initial={{ doctorId, date, time, phone, patientId }}
         sources={RECEPTION_SOURCES.map((s) => ({ value: s, label: t(`source.${s}`) }))}
         locale={locale}
         actions={{ find: findPatientsAction, freeTimes: freeTimesAction, create: createAppointmentAction }}
