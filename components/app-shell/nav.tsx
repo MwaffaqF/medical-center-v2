@@ -3,6 +3,7 @@
 import {
   Building2,
   CalendarClock,
+  CalendarDays,
   LayoutDashboard,
   Layers,
   Menu,
@@ -21,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 const ICONS = {
   today: LayoutDashboard,
+  calendar: CalendarDays,
   availability: CalendarClock,
   doctors: Stethoscope,
   specialties: Layers,

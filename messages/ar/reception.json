@@ -1,1 +1,98 @@
-{}
+{
+  "nav": {
+    "calendar": "التقويم"
+  },
+  "status": {
+    "pending": "بانتظار التأكيد",
+    "confirmed": "مؤكد",
+    "checked_in": "حضر",
+    "completed": "انتهى",
+    "no_show": "لم يحضر",
+    "cancelled": "ملغى"
+  },
+  "action": {
+    "confirm": "تأكيد",
+    "check_in": "تسجيل الحضور",
+    "complete": "إنهاء الزيارة",
+    "no_show": "لم يحضر",
+    "cancel": "إلغاء الموعد",
+    "reopen": "إعادة فتح"
+  },
+  "source": {
+    "website": "الموقع",
+    "whatsapp": "واتساب",
+    "phone": "هاتف",
+    "walk_in": "حضور مباشر"
+  },
+  "calendar": {
+    "title": "التقويم",
+    "intro": "مواعيد اليوم لكل طبيب. اضغط على موعد لفتحه.",
+    "previous": "اليوم السابق",
+    "next": "اليوم التالي",
+    "today": "اليوم",
+    "pickDate": "اختر يوماً",
+    "go": "عرض",
+    "empty": "لا يعمل أي طبيب في هذا اليوم ولا توجد مواعيد.",
+    "planAvailability": "تخطيط الدوام",
+    "closed": "مغلق",
+    "override": "استثناء",
+    "count": "{count, plural, =0 {لا مواعيد} one {موعد واحد} two {موعدان} few {# مواعيد} many {# موعداً} other {# موعد}}",
+    "legend": "دليل الألوان"
+  },
+  "panel": {
+    "back": "العودة إلى التقويم",
+    "title": "موعد {name}",
+    "reference": "رقم الحجز",
+    "patient": "المريض",
+    "phone": "الهاتف",
+    "call": "اتصال",
+    "doctor": "الطبيب",
+    "type": "نوع الحجز",
+    "when": "الموعد",
+    "price": "السعر",
+    "noPrice": "غير محدد",
+    "source": "طريقة الحجز",
+    "status": "الحالة",
+    "revisitFlag": "مراجعة بلا زيارة سابقة مكتملة مع هذا الطبيب",
+    "overrideMark": "حُجز خارج الأوقات المتاحة (استثناء)",
+    "patientNote": "ملاحظة المريض",
+    "cancelReason": "سبب الإلغاء",
+    "actionsTitle": "تغيير الحالة",
+    "noActions": "انتهت هذه الزيارة. لا تغييرات أخرى على حالتها.",
+    "cancelTitle": "إلغاء الموعد",
+    "cancelReasonLabel": "السبب (اختياري)",
+    "cancelConfirm": "تأكيد الإلغاء",
+    "keep": "تراجع",
+    "noteTitle": "ملاحظة الاستقبال",
+    "noteHelp": "للاستقبال فقط، لا يراها المريض. لا تكتب معلومات طبية.",
+    "saveNote": "حفظ الملاحظة",
+    "saved": "تم الحفظ",
+    "whatsappTitle": "رسائل واتساب",
+    "whatsappHelp": "تفتح واتساب برسالة جاهزة بلغة المريض ({language}). تُسجَّل في السجل.",
+    "historyTitle": "السجل",
+    "history": {
+      "created": "حُجز ({source})",
+      "status": "{from} ← {to}",
+      "rescheduled": "نُقل الموعد",
+      "message": "رسالة واتساب: {template}",
+      "by": "بواسطة {name}"
+    }
+  },
+  "template": {
+    "confirmation": "تأكيد الموعد",
+    "reminder": "تذكير",
+    "rescheduled": "تغيير الموعد",
+    "cancelled": "إلغاء"
+  },
+  "language": {
+    "ar": "العربية",
+    "en": "الإنجليزية"
+  },
+  "queue": {
+    "title": "مواعيد اليوم",
+    "help": "حسب الوقت. الزر يقوم بالخطوة التالية للموعد.",
+    "empty": "لا مواعيد اليوم بعد.",
+    "openCalendar": "فتح التقويم",
+    "open": "فتح موعد {name}"
+  }
+}

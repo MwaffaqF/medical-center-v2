@@ -52,7 +52,7 @@ export const unscopedDb: PrismaClient = globalForPrisma.unscopedDb ?? createClie
 if (env.NODE_ENV !== "production") globalForPrisma.unscopedDb = unscopedDb;
 
 /** Models owned by a single clinic. Every one has a required `clinicId` column. */
-export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment", "BookingRequest"] as const satisfies readonly Prisma.ModelName[];
+export const CLINIC_SCOPED_MODELS = ["ClinicMember", "Specialty", "Doctor", "DoctorSpecialty", "DoctorService", "GalleryImage", "MessageTemplate", "AvailabilitySession", "Patient", "Appointment", "BookingRequest", "AppointmentEvent", "MessageLog"] as const satisfies readonly Prisma.ModelName[];
 
 export type ClinicScopedModel = (typeof CLINIC_SCOPED_MODELS)[number];
 
@@ -159,8 +159,10 @@ export const SCOPED_RELATIONS: Record<ClinicScopedModel, Record<string, Prisma.M
   MessageTemplate: { clinic: "Clinic" },
   AvailabilitySession: { clinic: "Clinic", doctor: "Doctor" },
   Patient: { clinic: "Clinic", appointments: "Appointment", requests: "BookingRequest" },
-  Appointment: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", createdBy: "User", cancelledBy: "User", requests: "BookingRequest" },
-  BookingRequest: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", appointment: "Appointment", handledBy: "User" },
+  Appointment: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", createdBy: "User", cancelledBy: "User", requests: "BookingRequest", events: "AppointmentEvent", messages: "MessageLog" },
+  BookingRequest: { clinic: "Clinic", patient: "Patient", doctor: "Doctor", appointment: "Appointment", handledBy: "User", messages: "MessageLog" },
+  AppointmentEvent: { clinic: "Clinic", appointment: "Appointment", actor: "User" },
+  MessageLog: { clinic: "Clinic", appointment: "Appointment", request: "BookingRequest", sentBy: "User" },
 };
 
 const RELATION_FILTER_OPS = new Set(["some", "every", "none", "is", "isNot"]);

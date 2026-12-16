@@ -1,1 +1,98 @@
-{}
+{
+  "nav": {
+    "calendar": "Calendar"
+  },
+  "status": {
+    "pending": "Pending",
+    "confirmed": "Confirmed",
+    "checked_in": "Arrived",
+    "completed": "Completed",
+    "no_show": "No-show",
+    "cancelled": "Cancelled"
+  },
+  "action": {
+    "confirm": "Confirm",
+    "check_in": "Check in",
+    "complete": "Complete",
+    "no_show": "No-show",
+    "cancel": "Cancel appointment",
+    "reopen": "Reopen"
+  },
+  "source": {
+    "website": "Website",
+    "whatsapp": "WhatsApp",
+    "phone": "Phone",
+    "walk_in": "Walk-in"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "intro": "The day's appointments for each doctor. Tap an appointment to open it.",
+    "previous": "Previous day",
+    "next": "Next day",
+    "today": "Today",
+    "pickDate": "Pick a day",
+    "go": "Show",
+    "empty": "No doctor works on this day and there are no appointments.",
+    "planAvailability": "Plan working hours",
+    "closed": "Closed",
+    "override": "Override",
+    "count": "{count, plural, =0 {No appointments} one {# appointment} other {# appointments}}",
+    "legend": "Colour key"
+  },
+  "panel": {
+    "back": "Back to the calendar",
+    "title": "{name}'s appointment",
+    "reference": "Reference",
+    "patient": "Patient",
+    "phone": "Phone",
+    "call": "Call",
+    "doctor": "Doctor",
+    "type": "Booking type",
+    "when": "When",
+    "price": "Price",
+    "noPrice": "Not set",
+    "source": "Booked by",
+    "status": "Status",
+    "revisitFlag": "Re-visit without an earlier completed visit with this doctor",
+    "overrideMark": "Booked outside the free times (override)",
+    "patientNote": "Patient's note",
+    "cancelReason": "Cancel reason",
+    "actionsTitle": "Change the status",
+    "noActions": "This visit is done. Its status cannot change any more.",
+    "cancelTitle": "Cancel the appointment",
+    "cancelReasonLabel": "Reason (optional)",
+    "cancelConfirm": "Cancel it",
+    "keep": "Keep it",
+    "noteTitle": "Reception note",
+    "noteHelp": "For reception only; the patient never sees it. No medical information.",
+    "saveNote": "Save note",
+    "saved": "Saved",
+    "whatsappTitle": "WhatsApp messages",
+    "whatsappHelp": "Opens WhatsApp with a ready message in the patient's language ({language}). Logged in the history.",
+    "historyTitle": "History",
+    "history": {
+      "created": "Booked ({source})",
+      "status": "{from} → {to}",
+      "rescheduled": "Moved",
+      "message": "WhatsApp message: {template}",
+      "by": "by {name}"
+    }
+  },
+  "template": {
+    "confirmation": "Confirmation",
+    "reminder": "Reminder",
+    "rescheduled": "Rescheduled",
+    "cancelled": "Cancelled"
+  },
+  "language": {
+    "ar": "Arabic",
+    "en": "English"
+  },
+  "queue": {
+    "title": "Today's appointments",
+    "help": "By time. The button takes each appointment's next step.",
+    "empty": "No appointments today yet.",
+    "openCalendar": "Open the calendar",
+    "open": "Open {name}'s appointment"
+  }
+}

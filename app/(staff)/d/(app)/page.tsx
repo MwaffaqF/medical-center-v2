@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { NewBookings } from "@/components/booking/new-bookings";
+import { TodayQueue } from "@/components/reception/today-queue";
 import { StatCard } from "@/components/app-shell/stat-card";
 import type { Locale } from "@/i18n/locales";
 import { localized } from "@/lib/localized";
@@ -10,6 +11,7 @@ import { minutesToTime } from "@/lib/time";
 import { requireClinicAccess } from "@/server/auth/guards";
 import { todayOverview, type TodayDoctor } from "@/server/clinics/today";
 import { sectionPath } from "@/server/routing/urls";
+import { changeAppointmentStatusAction } from "./appointments/actions";
 
 /** The visible span of the day's timeline: whole hours around today's periods, at least 08:00–20:00. */
 function daySpan(doctors: TodayDoctor[]): [number, number] {
@@ -149,6 +151,8 @@ export default async function DashboardHome() {
           </div>
         )}
       </section>
+
+      {member.role !== "doctor" ? <TodayQueue clinicId={clinic.id} timeZone={clinic.timeZone} date={today.date} locale={locale} action={changeAppointmentStatusAction} /> : null}
 
       <NewBookings clinicId={clinic.id} timeZone={clinic.timeZone} locale={locale} />
     </>
