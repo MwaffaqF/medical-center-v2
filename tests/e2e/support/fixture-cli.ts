@@ -37,6 +37,9 @@ async function main(): Promise<unknown> {
             passwordHash: await hashPassword(args.password),
             platformRole: args.platformRole === "admin" ? "admin" : "none",
             mustChangePassword: args.mustChangePassword === "true",
+            ...(args.totpSecret
+              ? { totpSecret: (await import("@/server/lib/secret-box")).seal(args.totpSecret, process.env.SECRETS_KEY!), totpEnabledAt: new Date() }
+              : {}),
           },
         });
         for (const slug of (args.clinics ?? "").split(",").filter(Boolean)) {

@@ -8,6 +8,7 @@ import { audit } from "@/server/audit/audit";
 import { changePassword } from "@/server/auth/change-password";
 import { activeMemberships, CURRENT_CLINIC_COOKIE, requireUser } from "@/server/auth/guards";
 import { signIn } from "@/server/auth/login";
+import { verifyTwoFactor } from "@/server/auth/two-factor";
 import type { AuthSection } from "@/server/auth/session";
 import { endCookieSession, getCookieSession, setSessionCookie } from "@/server/auth/session-cookie";
 import { env } from "@/server/env";
@@ -66,6 +67,21 @@ async function changePasswordIn(section: AuthSection, formData: FormData): Promi
     return { error: errorKeyFor(error) };
   }
   redirect(sectionPath(section, "/"));
+}
+
+/** The console's code step. The session comes from the cookie, never from the form. */
+export async function verifyAdminTwoFactorAction(formData: FormData): Promise<FormState> {
+  await requireUser("admin", { allowPendingTwoFactor: true });
+  const code = z.string().min(1).max(20).safeParse(formData.get("code"));
+  if (!code.success) return { error: "invalid_code" };
+  const current = await getCookieSession("admin");
+  if (!current) redirect(sectionPath("admin", "/login"));
+  try {
+    await verifyTwoFactor({ userId: current.user.id, sessionId: current.session.id, code: code.data, ip: await requestClientIp() });
+  } catch (error) {
+    return { error: errorKeyFor(error) };
+  }
+  redirect(sectionPath("admin", "/"));
 }
 
 async function signOutFrom(section: AuthSection): Promise<void> {

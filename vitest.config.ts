@@ -20,6 +20,8 @@ export default defineConfig({
       ROOT_DOMAIN: "mc.localhost:3000",
       PREVIEW_PATH_ROUTING: "false",
       AUDIT_SALT: "test-audit-salt-0123456789",
+      // Console two-factor on, as in production once the owner sets it.
+      SECRETS_KEY: "test-secrets-key-0123456789-abcdefghij",
     },
   },
 });

@@ -1,6 +1,8 @@
 import { test as base, type Page } from "@playwright/test";
 
-export { expect } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+export { expect };
 
 /** Waits until the current page has hydrated (see components/providers.tsx). */
 export async function ready(page: Page): Promise<void> {
@@ -42,4 +44,11 @@ export async function staffMenu(page: Page) {
     return page.getByTestId("staff-menu");
   }
   return page.getByTestId("staff-nav");
+}
+
+/** The console's code step after a password sign-in. */
+export async function enterTwoFactorCode(page: Page, code: string): Promise<void> {
+  await expect(page).toHaveURL(/\/two-factor$/);
+  await page.getByLabel("الرمز", { exact: true }).fill(code);
+  await page.getByRole("button", { name: "تأكيد" }).click();
 }

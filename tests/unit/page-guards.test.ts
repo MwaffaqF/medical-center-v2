@@ -20,6 +20,7 @@ const OPEN_PAGES: Record<string, RegExp> = {
   "app/(staff)/d/login/page.tsx": /<SignInPage section="staff"/,
   "app/(admin)/a/change-password/page.tsx": /<ChangePasswordPage section="admin"/,
   "app/(staff)/d/change-password/page.tsx": /<ChangePasswordPage section="staff"/,
+  "app/(admin)/a/two-factor/page.tsx": /await requireUser\("admin", \{ allowPendingTwoFactor: true \}\)/,
   "app/(staff)/d/unavailable/page.tsx": /await requireUser\("staff"\)/,
 };
 

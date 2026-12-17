@@ -65,7 +65,7 @@ test("reception takes cash after check-in; the manager sees the day, closes it a
   const [type, body] = await mpage.evaluate(async (url) => {
     const res = await fetch(url);
     return [res.headers.get("content-type") ?? "", await res.text()];
-  }, `/cash/export?date=${today}`);
+  }, `${STAFF}/cash/export?date=${today}`);
   expect(type).toContain("text/csv");
   expect(body).toContain("CSH-001");
   expect(body).toContain("سعاد");
@@ -104,7 +104,7 @@ test("the manager sees the appointments summary for a range and downloads it", a
   const [type, body] = await page.evaluate(async (url) => {
     const res = await fetch(url);
     return [res.headers.get("content-type") ?? "", await res.text()];
-  }, `/reports/export?from=${today}&to=${today}`);
+  }, `${STAFF}/reports/export?from=${today}&to=${today}`);
   expect(type).toContain("text/csv");
   expect(body).toContain("د. رامي");
 

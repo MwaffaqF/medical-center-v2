@@ -27,6 +27,9 @@ const envSchema = z
     // Cloudflare Turnstile for the public booking forms. Without both keys the check is off (design §6.4).
     TURNSTILE_SITE_KEY: z.preprocess(optional, z.string().optional()),
     TURNSTILE_SECRET_KEY: z.preprocess(optional, z.string().optional()),
+    // Turns on two-factor sign-in for the console (Plan 7). Random text, at least 32 characters; the
+    // encryption key for stored two-factor secrets is derived from it. Never change it once set.
+    SECRETS_KEY: z.preprocess(optional, z.string().min(32).optional()),
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === "production" && value.TRUSTED_PROXY_HOPS === undefined) {

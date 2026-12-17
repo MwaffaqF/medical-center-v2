@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support/test";
-import { ADMIN, STAFF, createUser } from "./support/fixtures";
+import { enterTwoFactorCode, expect, test } from "./support/test";
+import { ADMIN, STAFF, twoFactorCode, createUser } from "./support/fixtures";
 
-async function signIn(page: Page, origin: string, user: { email: string; password: string }) {
+async function signIn(page: Page, origin: string, user: { email: string; password: string; totpSecret?: string }) {
   await page.goto(`${origin}/login`);
   await page.getByLabel("البريد الإلكتروني").fill(user.email);
   await page.getByLabel("كلمة المرور").fill(user.password);
   await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  if (origin === ADMIN && user.totpSecret) await enterTwoFactorCode(page, twoFactorCode(user.totpSecret));
 }
 
 test("the owner creates a clinic; its new manager signs in with the temporary password", async ({ page, browser }) => {

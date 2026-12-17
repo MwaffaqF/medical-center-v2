@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { currentStep, generateTotpSecret, totpAt } from "../../../server/auth/totp";
 import { assertTestDatabaseUrl } from "../../setup/test-db-url";
 
 /**
@@ -71,15 +72,28 @@ export function createRequest(clinicSlug: string, a: { doctorId: string; date: s
 
 export const suspendClinic = (slug: string) => runFixture("suspend", { slug });
 
-export type TestUser = { email: string; password: string; name: string };
+const lastStep = new Map<string, number>();
+
+/** An authenticator code for `secret` that this test run has not used yet (a code works only once). */
+export function twoFactorCode(secret: string): string {
+  const step = Math.max(currentStep(), (lastStep.get(secret) ?? -1) + 1);
+  lastStep.set(secret, step);
+  return totpAt(secret, step);
+}
+
+export type TestUser = { email: string; password: string; name: string; totpSecret?: string };
 
 /**
  * A fresh user with a random password (never committed). `clinics` are slugs the user manages;
  * `admin` makes them the platform admin; `mustChange` gives them a temporary password.
  */
-export function createUser(opts: { admin?: boolean; clinics?: string[]; role?: "manager" | "receptionist" | "doctor"; mustChange?: boolean } = {}): TestUser {
+export function createUser(
+  opts: { admin?: boolean; clinics?: string[]; role?: "manager" | "receptionist" | "doctor"; mustChange?: boolean; twoFactor?: boolean } = {},
+): TestUser {
   const tag = randomUUID().slice(0, 8);
-  const user = { email: `user-${tag}@example.test`, password: `pw-${randomUUID()}`, name: `User ${tag}` };
+  // Admins get an authenticator already set up (the console needs a code), unless twoFactor is false.
+  const totpSecret = opts.admin && opts.twoFactor !== false ? generateTotpSecret() : undefined;
+  const user = { email: `user-${tag}@example.test`, password: `pw-${randomUUID()}`, name: `User ${tag}`, ...(totpSecret ? { totpSecret } : {}) };
   runFixture("user", {
     ...user,
     platformRole: opts.admin ? "admin" : "none",

@@ -22,6 +22,7 @@ export const AUTH_ERROR_KEYS: Record<AuthErrorCode, ErrorKey> = {
   weak_password: "weak_password",
   same_password: "same_password",
   forbidden: "forbidden",
+  invalid_code: "invalid_code",
 };
 
 export const CLINIC_ADMIN_ERROR_KEYS: Record<ClinicAdminErrorCode, ErrorKey> = {
